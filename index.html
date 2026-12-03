@@ -275,6 +275,13 @@ td.n{text-align:right;white-space:nowrap}
 .title .art svg{animation:idle 2.4s ease-in-out infinite}.title .art svg:nth-child(2){animation-delay:.4s}.title .art svg:nth-child(3){animation-delay:.8s}
 .btn.main:active,.card:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chip.rlc{display:none;border:0;font:inherit;font-size:12px;cursor:pointer}
+@media(max-width:560px){.top .chip.rl{display:none}.top .chip.rlc{display:inline-block}
+ .panel .hand:not(.bh){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:12px 10px}
+ .panel .hand:not(.bh) .card{min-height:0}
+ .hand.bh{padding-left:10px!important;padding-right:10px!important}}
+.mon .clue.open{-webkit-line-clamp:unset!important;display:block!important}
+.mon .clue{cursor:pointer}
 </style>
 </head>
 <body>
@@ -506,7 +513,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const has=id=>S&&S.relics.includes(id);
 const app=document.getElementById('app');
 /* ========== 动画 ========== */
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,fxL=document.getElementById('fx');let FXQ=[];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,fxL=document.getElementById('fx');let FXQ=[],FXG=0,lastScr=null;
 const TYC={risk:'#9a7bd6',ctrl:'#3f9c8a',subst:'#e2604c',skill:'#c88a2a',curse:'#6b5f73'};
 function fx(t,o={}){FXQ.push(Object.assign({t},o))}
 function monEl(mi){return app.querySelector(`[data-mi="${mi}"]`)}
@@ -519,7 +526,7 @@ function burst(el,colors,n=12){if(RM||!el)return;const r=el.getBoundingClientRec
 function ring(el,color){if(RM||!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='ring';d.style.borderColor=color;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';fxL.appendChild(d);setTimeout(()=>d.remove(),650)}
 function flash(el,cls,ms=500){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)}
 function runFX(){app.querySelectorAll('[data-to]').forEach(e=>requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.width=e.dataset.to})));
- const q=FXQ;FXQ=[];for(const f of q){f.delay?setTimeout(()=>doFX(f),f.delay):doFX(f)}}
+ const q=FXQ,g=FXG;FXQ=[];for(const f of q){f.delay?setTimeout(()=>{if(g===FXG)doFX(f)},f.delay):doFX(f)}}
 function doFX(f){const el=f.mi!=null?monEl(f.mi):null,sp=f.mi!=null?sprOf(f.mi):null;
  switch(f.t){
  case 'fly':{if(RM||!f.from)return;const g=document.createElement('div'),fr=f.from;g.className='ghost';g.style.borderColor=TYC[f.ty];g.textContent=f.name;
@@ -729,7 +736,7 @@ function end(win,why){const rec=store.get('auditYearBest')||{runs:0,wins:0};rec.
 function cardHTML(id,i,opts={}){const k=cid(id),c=CARD[k],up=upg(id),[cc,cd]=CCOL[k];const m=opts.m;const cost=opts.inBattle?costOf(id,m):c.c;const locked=opts.inBattle&&B&&B.locked===k;
  const ms=c.m&&c.m.length>1?`<div class="tg">${c.m.map(x=>x.n.replace(/：.*$/,'')).filter((x,q,a)=>a.indexOf(x)===q).join(' · ')}</div>`:'';
  const sub=c.ty==='curse'?'无法打出':c.m&&c.m.length>1?c.m.length+' 种做法':c.m?c.m[0].n:'无需目标';
- let fan='';if(opts.fan){const{i:fi,n}=opts.fan,c0=(n-1)/2,d=fi-c0,st=n>1?Math.min(4.5,18/(n-1)):0;fan=`--fan:translateY(${(d*d*3.5).toFixed(1)}px) rotate(${(d*st).toFixed(1)}deg);`}
+ let fan='';if(opts.fan){const{i:fi,n}=opts.fan,c0=(n-1)/2,d=fi-c0,st=n>1?Math.min(innerWidth<560?2.2:4.5,(innerWidth<560?9:18)/(n-1)):0;fan=`--fan:translateY(${(d*d*3.5).toFixed(1)}px) rotate(${(d*st).toFixed(1)}deg);`}
  return`<button class="card${opts.sel?' sel':''}${opts.no||locked?' no':''}${opts.deal!=null?' deal':''}${up?' up':''}" style="--cc:${cc};--cd:${cd};${fan}${opts.deal!=null?`animation-delay:${opts.deal*70}ms`:''}" data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}${up?'+':''}，${TYN[c.ty]}，工时 ${cost}">
  <span class="gem">${c.ty==='curse'?'×':cost}</span>${up?'<span class="upm">+</span>':''}
  <div class="art">${cardIcon(k,40)}</div>
@@ -779,14 +786,14 @@ function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis&&m.dead?'dis
  ${stamp}<div class="spr${m.sh&&!m.dead?' shielded':''}">${spr(m.sp,pal,m.boss?6:5)}${m.sh&&!m.dead?`<span class="shd">${shieldIcon()}${m.sh}</span>`:''}</div>
  <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · ':CYC[m.cy]===m.acct?'':CYC[m.cy]+' · '}${m.acct} · ${asr}</div></div>
  <div class="hpw"><div class="hpb" role="img" aria-label="${m.boss?'风险值 '+Math.max(0,m.hp)+'/'+m.max:'已取得证据 '+m.got.filter(Boolean).length+'/'+m.got.length}"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i><span class="hpn">${m.boss?`风险值 ${Math.max(0,m.hp)} / ${m.max}`:m.lim?'无法取得证据':`证据 ${m.got.filter(Boolean).length} / ${m.got.length}`}</span></div></div>
- <div class="row tags">${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}下回合 ${intentShort(m)}</span>`}${tags.join('')}</div><div class="clue">${m.clue}</div></${pickable?'button':'div'}>`}
+ <div class="row tags">${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}下回合 ${intentShort(m)}</span>`}${tags.join('')}</div><div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div></${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,LAYERS.length)}/${LAYERS.length}</span>
- ${S.relics.map(r=>`<span class="chip" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}<span class="sp"></span>
+ ${S.relics.map(r=>`<span class="chip rl" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}${S.relics.length?`<button class="chip rlc" data-a="view" data-v="deck" title="${S.relics.map(r=>RELIC[r].n).join('、')}">遗物 ${S.relics.length}</button>`:''}<span class="sp"></span>
  <button class="btn sm" data-a="view" data-v="deck" aria-label="查看卡组">卡组 ${S.deck.length}</button><button class="btn sm" data-a="view" data-v="help">规则</button></div>`}
 
-function render(){applySeason();{const sc=S&&B&&(S.screen==='battle'||S.screen==='report')?(B.boss?'boss':B.cs.elite?'elite':'case'):'';if(sc)document.documentElement.dataset.scene=sc;else delete document.documentElement.dataset.scene}if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
+function render(){if(S&&S.screen!==lastScr){if(lastScr!==null){FXG++;fxL.querySelectorAll('.banner,.fl,.bigstamp,.ghost,.bit,.ring').forEach(e=>e.remove())}lastScr=S.screen}applySeason();{const sc=S&&B&&(S.screen==='battle'||S.screen==='report')?(B.boss?'boss':B.cs.elite?'elite':'case'):'';if(sc)document.documentElement.dataset.scene=sc;else delete document.documentElement.dataset.scene}if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
  const sc=S.screen;
  if(sc!=='end')h+=topHTML();
  if(sc==='map')h+=mapHTML();else if(sc==='battle')h+=battleHTML();else if(sc==='report')h+=reportHTML();
@@ -935,10 +942,10 @@ function endHTML(){const e=UI.end,mins=Math.max(1,Math.round((Date.now()-S.t0)/6
  <div class="row actbar" style="margin-top:16px"><button class="btn main" data-a="start">再来一局</button></div></div>`}
 function viewHTML(){let h='';
  if(UI.view==='deck'){const cnt={};(S?S.deck:START).forEach(id=>cnt[id]=(cnt[id]||0)+1);
-  h=`<h2>卡组（${S?S.deck.length:START.length} 张）</h2><div class="hand" style="flex-wrap:wrap">${Object.keys(cnt).map(id=>cardHTML(id,0,{act:'none'}).replace('<div class="cn">',`<div class="cn">${cnt[id]>1?'×'+cnt[id]+' ':''}`)).join('')}</div>`}
+  h=`${S&&S.relics.length?`<h2>遗物（${S.relics.length}）</h2><table><tbody>${S.relics.map(r=>`<tr><td><b>${RELIC[r].n}</b></td><td>${RELIC[r].d}</td></tr>`).join('')}</tbody></table>`:''}<h2>卡组（${S?S.deck.length:START.length} 张）</h2><div class="hand" style="flex-wrap:wrap">${Object.keys(cnt).map(id=>cardHTML(id,0,{act:'none'}).replace('<div class="cn">',`<div class="cn">${cnt[id]>1?'×'+cnt[id]+' ':''}`)).join('')}</div>`}
  else h=`<h2>规则</h2>
  <p><b>目标</b>：走完审计年度地图，在每个案件中查清风险怪物、出具正确的审计意见，最后通过监管检查。声誉归零则失败。</p>
- <p><b>回合</b>：每回合 3 工时、抽 5 张牌。点卡牌再点怪物即可出牌。每个案件最多 5 回合，期限到时没查清的怪物算作审计范围受限。</p>
+ <p><b>回合</b>：每回合 3 工时、抽 5 张牌。点卡牌再点怪物即可出牌。每个案件有审计期限（普通 5 回合，高风险 6 回合）；期限到时还没得出结论的风险要加班补做（每项声誉 −2、审计费 −10），这不是审计范围受限。</p>
  <p><b>出牌</b>：卡牌是审计程序的类型（检查、观察、询问、函证、重新计算、复核估计、重新执行、分析程序）。点卡 → 选目标 → 选具体做法。</p>
  <p><b>证据格</b>：每只怪物都要取得几种关键证据才能得出结论（显示为“证据 1 / 2”）。做法恰当才能填格；同一种程序重复做补不上缺少的证据，需要换一种程序。询问可以了解情况、识别舞弊线索，但答复需要其他证据印证，不能填格。</p>
  <p><b>控制测试</b>：重新执行发现某循环控制有效时，该循环实质性程序工时 −1；舞弊属于特别风险，不减免。</p>
@@ -971,7 +978,8 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(UI.modal||UI.pick||UI.dec)return;
  if(a==='enter')enter(k);
  else if(a==='card')clickCard(i);
- else if((a==='mon'||a==='tgt'||a==='go')&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;goSel(a==='go'?null:i)}
+ else if(a==='clue'&&B&&B.sel==null){UI.clueOpen=UI.clueOpen||{};UI.clueOpen[i]=!UI.clueOpen[i];render()}
+ else if((a==='mon'||a==='tgt'||a==='go'||(a==='clue'&&el.closest('.mon.pick')))&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;goSel(a==='go'?null:i)}
  else if(a==='endturn')endTurn();
  else if(a==='cancel'){B.sel=null;render()}
  else if(a==='reason'){UI.rep.reason=k;UI.rep.err='';render()}
