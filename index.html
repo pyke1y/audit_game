@@ -140,7 +140,14 @@ td.n{text-align:right;white-space:nowrap}
 .card .tg,.card .ds{text-align:left}
 .card.up{border-style:double;border-width:5px}
 .card.sel{outline:3px solid var(--cc);outline-offset:2px;border-color:var(--cc)}
-.hand.bh .card .tg{display:none}.hand.bh .card{min-height:0}
+.hand.bh .card .tg,.hand.bh .card .ds{display:none}.hand.bh .card{min-height:0}
+/* 扇形手牌 */
+.hand.bh{padding-top:22px!important;padding-bottom:24px!important}
+.hand.bh .card{transform:var(--fan,none);transform-origin:50% 220%;transition:transform .2s ease-out}
+.hand.bh .card:hover{transform:var(--fan,none) translateY(-8px)}
+.hand.bh .card.sel{transform:translateY(-18px) scale(1.06);z-index:5}
+.hand.bh .card.deal{animation:dealfan .45s ease-out both}
+@keyframes dealfan{0%{opacity:0;transform:translateY(90px) rotate(14deg) scale(.8)}100%{opacity:1;transform:var(--fan,none)}}
 .card.no{filter:grayscale(.7)}
 .card .sh{font-size:12px;color:var(--soft)}
 .field{background:var(--ground);border:3px solid var(--line);border-radius:20px;padding:10px}
@@ -192,7 +199,7 @@ td.n{text-align:right;white-space:nowrap}
  .card{flex-basis:128px;min-height:170px;padding:8px;border-radius:15px}.card .cn{font-size:15px}.card .ds{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
  .bwrap{display:flex;flex-direction:column;min-height:calc(100svh - 62px)}.bwrap .tray{margin-top:auto}
  .hand.bh{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;padding:8px 0 6px}
- .hand.bh{padding:12px 2px 6px}
+ .hand.bh{padding:12px 20px 6px;gap:2px!important}
  .hand.bh .card{min-height:0;padding:12px 3px 6px;border-radius:12px;gap:2px;border-width:2.5px}.hand.bh .card.up{border-width:4px}
  .hand.bh .card .gem{width:24px;height:24px;font-size:13px;left:-5px;top:-7px;border-width:2px}
  .hand.bh .card .upm{font-size:16px;right:3px}
@@ -327,7 +334,7 @@ const CARD={
  analytic:{n:'分析程序',c:1,ty:'risk',tgt:1,m:[
   {k:'an_rev',n:'分析收入趋势与毛利率',d:'把本期收入、毛利率与上期、预算和同行业比较。',t:[['营业收入','发生',3],['营业收入','完整性',3]],dis:['营业收入']},
   {k:'an_inv',n:'分析存货周转与库龄',d:'比较存货周转天数、库龄结构的变化。',t:[['存货','准确性、计价和分摊',3]],dis:['存货']},
-  {k:'an_pur',n:'分析采购与应付变动',d:'比较采购量、应付账款余额与生产规模的关系。',t:[['应付账款','完整性',2],['采购交易','发生',2]],dis:['采购交易','应付账款']}],d:'揭示目标并标记“异常”：下一次针对它的实质性程序伤害 +2。打出时选择分析对象。'},
+  {k:'an_pur',n:'分析采购与应付变动',d:'比较采购量、应付账款余额与生产规模的关系。',t:[['应付账款','完整性',2],['采购交易','发生',2]],dis:['采购交易','应付账款']}],d:'揭示目标；分析对象与风险相关时标记“异常”，下一次为它取得证据返还 1 工时。打出时选择分析对象。'},
  inspect:{n:'检查',c:1,ty:'subst',tgt:1,m:[
   {k:'vouch',n:'逆查：从账簿到凭证',d:'从明细账选取记录，追查至合同、发运或验收单据、发票。',t:[['营业收入','发生',4],['采购交易','发生',4],['应收账款','存在',2]]},
   {k:'trace',n:'顺查：从凭证到账簿',d:'从发运凭证或验收单出发，追查至发票和明细账。',t:[['营业收入','完整性',4],['应付账款','完整性',3]]},
@@ -342,7 +349,7 @@ const CARD={
  confirm:{n:'函证',c:2,ty:'subst',tgt:1,ext:1,m:[
   {k:'conf_ar',n:'函证应收账款',d:'向债务人函证应收账款余额。',t:[['应收账款','存在',5]],reply:1},
   {k:'conf_ap',n:'函证应付账款',d:'向债权人函证，包括余额很小甚至为零的重要供应商。',t:[['应付账款','完整性',4]]},
-  {k:'conf_inv',n:'函证存货',d:'向保管存货的第三方，或委托代销的一方，函证存货的数量和归属。',t:[['存货','存在',3],['存货','权利和义务',4]]}],d:'从外部独立来源获取证据，伤害 +1。打出时选择函证对象。'},
+  {k:'conf_inv',n:'函证存货',d:'向保管存货的第三方，或委托代销的一方，函证存货的数量和归属。',t:[['存货','存在',3],['存货','权利和义务',4]]}],d:'从外部独立来源获取证据，通常比内部证据更可靠。打出时选择函证对象。'},
  recalc:{n:'重新计算',c:1,ty:'subst',tgt:1,m:[
   {k:'rc_bad',n:'重新计算坏账准备',d:'按账龄和计提政策重新计算坏账准备。',t:[['应收账款','准确性、计价和分摊',5]]},
   {k:'rc_nrv',n:'重新计算存货可变现净值',d:'按估计售价减去估计成本、销售费用和相关税费重新测算。',t:[['存货','准确性、计价和分摊',5]]}],d:'对记录或文件中的计算重新核算。只能验证计算是否准确，不能单独证明估计是否合理。'},
@@ -722,7 +729,8 @@ function end(win,why){const rec=store.get('auditYearBest')||{runs:0,wins:0};rec.
 function cardHTML(id,i,opts={}){const k=cid(id),c=CARD[k],up=upg(id),[cc,cd]=CCOL[k];const m=opts.m;const cost=opts.inBattle?costOf(id,m):c.c;const locked=opts.inBattle&&B&&B.locked===k;
  const ms=c.m&&c.m.length>1?`<div class="tg">${c.m.map(x=>x.n.replace(/：.*$/,'')).filter((x,q,a)=>a.indexOf(x)===q).join(' · ')}</div>`:'';
  const sub=c.ty==='curse'?'无法打出':c.m&&c.m.length>1?c.m.length+' 种做法':c.m?c.m[0].n:'无需目标';
- return`<button class="card${opts.sel?' sel':''}${opts.no||locked?' no':''}${opts.deal!=null?' deal':''}${up?' up':''}" style="--cc:${cc};--cd:${cd};${opts.deal!=null?`animation-delay:${opts.deal*70}ms`:''}" data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}${up?'+':''}，${TYN[c.ty]}，工时 ${cost}">
+ let fan='';if(opts.fan){const{i:fi,n}=opts.fan,c0=(n-1)/2,d=fi-c0,st=n>1?Math.min(4.5,18/(n-1)):0;fan=`--fan:translateY(${(d*d*3.5).toFixed(1)}px) rotate(${(d*st).toFixed(1)}deg);`}
+ return`<button class="card${opts.sel?' sel':''}${opts.no||locked?' no':''}${opts.deal!=null?' deal':''}${up?' up':''}" style="--cc:${cc};--cd:${cd};${fan}${opts.deal!=null?`animation-delay:${opts.deal*70}ms`:''}" data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}${up?'+':''}，${TYN[c.ty]}，工时 ${cost}">
  <span class="gem">${c.ty==='curse'?'×':cost}</span>${up?'<span class="upm">+</span>':''}
  <div class="art">${cardIcon(k,40)}</div>
  <div class="cn">${c.n}</div><span class="rib">${TYN[c.ty]}</span><div class="sh">${locked?'<span class="bad">被调阅</span>':sub}</div>
@@ -864,13 +872,13 @@ function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=
   else if(locked)acts='<p class="small bad" style="margin:6px 0 0">本回合这类底稿被调阅，不能使用。</p>';
   else if(!c.tgt)acts='<div class="acts"><button class="btn main" data-a="go">使用</button></div>';
   else if(al.length===1)acts=`<div class="acts"><button class="btn main" data-a="go">打出 → ${al[0].n}</button></div>`;
-  else acts=`<div class="small muted" style="margin:6px 0 4px">选择目标（也可以直接点上方的怪物）</div><div class="tgts">${al.map(m=>{const pal=m.boss?'boss':m.elite?'elite':m.cy;return`<button class="tgtc" data-a="tgt" data-i="${B.mons.indexOf(m)}"><span class="tsp">${spr(m.sp,pal,3)}</span><span class="tnm"><b>${m.n}</b><small>${m.boss?'监管检查':m.acct+' · '+(m.rev?m.asr:'？')} · ${Math.max(0,m.hp)}/${m.max}</small></span></button>`}).join('')}</div>`;
+  else acts=`<div class="small muted" style="margin:6px 0 4px">选择目标（也可以直接点上方的怪物）</div><div class="tgts">${al.map(m=>{const pal=m.boss?'boss':m.elite?'elite':m.cy;return`<button class="tgtc" data-a="tgt" data-i="${B.mons.indexOf(m)}"><span class="tsp">${spr(m.sp,pal,3)}</span><span class="tnm"><b>${m.n}</b><small>${m.boss?'监管检查 · 风险值 '+Math.max(0,m.hp)+'/'+m.max:m.acct+' · '+(m.rev?m.asr:'？')+' · 证据 '+m.got.filter(Boolean).length+'/'+m.got.length}</small></span></button>`}).join('')}</div>`;
   det=`<div class="cdetail" style="--cc:${cc}"><div class="cdh"><span class="gem2">${c.ty==='curse'?'×':cost}</span><span class="cdi">${cardIcon(k,22)}</span><div class="cdt"><b>${c.n}${upg(sel)?'+':''}</b> <span class="small muted">${TYN[c.ty]}${c.m&&c.m.length>1?' · '+c.m.length+' 种做法':''}</span></div><button class="xbtn" data-a="cancel" aria-label="取消选择">×</button></div><div class="small cdd">${c.d}</div>${acts}</div>`}
  return`<div class="bwrap"><div class="case"><span class="scene">${cs.boss?'监管检查':cs.elite?'高风险案件':'审计现场'}</span><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip pl">税前利润 ${fmt(cs.P)} 万</span><span class="chip">重要性 ${fmt(cs.M)} 万</span>`}
  <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}</div>
  <div class="field"><div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div></div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
- <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(B.hand.length,1)}">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
+ <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(B.hand.length,1)}">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,fan:{i,n:B.hand.length},no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
  <div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
  <span class="small muted pile">牌堆 ${B.draw.length} · 弃 ${B.disc.length}</span>
  <button class="btn main" data-a="endturn" ${B.busy||B.over?'disabled':''}>${B.busy?'怪物行动中…':'结束回合'}</button></div></div></div>`}
