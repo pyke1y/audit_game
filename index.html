@@ -116,6 +116,13 @@ td.n{text-align:right;white-space:nowrap}
 .err{color:var(--bad);font-size:13px;min-height:20px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .note{font-size:12px;color:var(--soft);margin-top:14px}
+.hand.bh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,150px));justify-content:center;overflow:visible;gap:8px;padding:10px 0 8px}
+.hand.bh .card{min-height:150px}
+.card .sh{font-size:12px;color:var(--soft)}
+.card.sel{border-color:var(--accent);transform:translateY(-8px)}
+.cdetail{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--panel);border:3px solid var(--accent);border-radius:16px;padding:8px 12px;margin-bottom:2px}
+.cdetail .cdt{flex:1 1 260px}.cdetail .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-left:auto}
+.cdetail .btn{min-height:44px}
 .tgtbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:4px 0 6px}
 .tgtbar .tgt{border-color:var(--accent)}
 .dock .btn.main{margin-left:auto}
@@ -135,6 +142,26 @@ td.n{text-align:right;white-space:nowrap}
  .log{margin:8px 0;padding:8px 12px;min-height:0}.log div:nth-last-child(n+3){display:none}
  .tray{margin:0 -10px;padding:6px 10px 0}.dock{gap:6px 10px}.dock .btn.main{min-height:40px;padding:6px 14px}
  .card{flex-basis:128px;min-height:170px;padding:8px;border-radius:15px}.card .cn{font-size:15px}.card .ds{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+ .bwrap{display:flex;flex-direction:column;min-height:calc(100svh - 62px)}.bwrap .tray{margin-top:auto}
+ .hand.bh{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;padding:8px 0 6px}
+ .hand.bh .card{min-height:0;padding:6px 4px 7px;border-radius:12px;align-items:center;text-align:center;gap:2px;border-width:2.5px}
+ .hand.bh .card .hd{flex-direction:column;gap:3px}.hand.bh .card .tp{font-size:10.5px;padding:0 5px}
+ .hand.bh .card .cost{width:24px;height:24px;font-size:13px}
+ .hand.bh .card .cn{font-size:14px;line-height:1.15;word-break:keep-all}
+ .hand.bh .card .tg,.hand.bh .card .ds{display:none}.hand.bh .card .sh{font-size:11px;line-height:1.3}
+ .cdetail{padding:8px 10px;border-radius:14px}.cdetail .cdt{flex-basis:100%}.cdetail .acts{width:100%}.cdetail .acts .btn{flex:1 1 auto}.cdetail .acts .btn.main,.cdetail .acts .tgt{flex:2 1 auto}
+ .mons{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mons.one{grid-template-columns:1fr}
+ .mon{grid-template-columns:40px minmax(0,1fr)!important;padding:7px!important;gap:1px 7px!important}
+ .mon .spr{height:40px!important;grid-row:auto!important;border-radius:10px}.mon .spr svg{width:36px!important;height:36px!important}
+ .mon .nm{font-size:14.5px!important}.mon .info .small{font-size:11px}.mon .row.small{font-size:11.5px;gap:2px 6px}.mon .intent{white-space:normal}
+ .mon .hpw,.mon .tags{grid-column:1/-1}.mon .tags:empty{display:none}
+ .mon .chip{font-size:10.5px;padding:0 6px}
+ .mon .clue{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+ .mons.one .mon .clue{-webkit-line-clamp:6}
+ .mon .stamp{font-size:13px;padding:0 5px;border-width:2px}
+ .shd{font-size:12px;line-height:18px;left:-5px;top:-6px}.shd svg{width:12px;height:12px}
+ .case h2{font-size:18px}.case .pl{display:none}
+ .log div:nth-last-child(n+2){display:none}.log{font-size:12.5px;padding:6px 10px;margin:6px 0}
  .panel{padding:12px;border-radius:16px}.modal{padding:16px;border-radius:18px;max-height:90svh}.opt{padding:9px 12px;margin:6px 0}
 }
 /* ===== 动画 ===== */
@@ -469,13 +496,15 @@ function dmgOf(id,mj,m){const k=cid(id),c=CARD[k],meth=c.m?c.m[mj||0]:null,up=up
   if(meth&&meth.alt&&m.noReply&&m.acct==='应收账款'){d*=2;ur=true;note=ua?'组合技“异常追查”+“替代程序”。':'组合技“替代程序”：伤害翻倍。'}}
  return{d,note,ua,ur}}
 
-function clickCard(i){if(B.over||B.busy)return;const id=B.hand[i],c=cardOf(id);if(c.ty==='curse'){log(`“${c.n}”无法打出。`);fx('txt',{txt:'无法打出',cls:'miss'});render();return}
+function clickCard(i){if(B.over||B.busy)return;B.sel=B.sel===i?null:i;render()}
+function goSel(mi){if(B.sel==null||B.over||B.busy)return;const i=B.sel,id=B.hand[i],c=cardOf(id);
+ if(c.ty==='curse'){fx('txt',{txt:'无法打出',cls:'miss'});return}
  if(B.locked===cid(id)){log(`本回合不能使用“${c.n}”（底稿被调阅）。`);fx('txt',{txt:'被调阅，本回合不能用',cls:'warn'});render();return}
- if(!c.tgt){play(i,null,0);return}
- const al=alive();if(al.length===1){choose(i,B.mons.indexOf(al[0]));return}
- B.sel=B.sel===i?null:i;render()}
+ if(!c.tgt){play(i,null,0);B.sel=null;return}
+ if(mi==null){const al=alive();if(al.length!==1)return;mi=B.mons.indexOf(al[0])}
+ choose(i,mi)}
 function choose(i,mi){const c=cardOf(B.hand[i]);B.sel=null;if(!c.m||c.m.length===1){play(i,mi,0);return}UI.pick={i,mi};render()}
-function play(i,mi,mj){if(B.over||B.busy)return;const id=B.hand[i],k=cid(id),c=CARD[k],m=mi==null?null:B.mons[mi],meth=c.m?c.m[mj||0]:null;const cost=costOf(id,m);const from=UI.flyFrom;UI.flyFrom=null;const nm=c.n+(upg(id)?'+':'');
+function play(i,mi,mj){if(B.over||B.busy)return;B.sel=null;const id=B.hand[i],k=cid(id),c=CARD[k],m=mi==null?null:B.mons[mi],meth=c.m?c.m[mj||0]:null;const cost=costOf(id,m);const from=UI.flyFrom;UI.flyFrom=null;const nm=c.n+(upg(id)?'+':'');
  if(cost>B.hours){log(`工时不足：“${nm}”需要 ${cost} 工时。`);fx('txt',{txt:'工时不足',cls:'miss'});render();return}
  fx('fly',{from,ty:c.ty,name:meth&&c.m.length>1?meth.n:nm,mi});const D=300;
  B.hours-=cost;B.hand.splice(i,1);B.disc.push(id);if(c.ty==='subst'){B.firstSubst=false}
@@ -565,7 +594,7 @@ function cardHTML(id,i,opts={}){const c=cardOf(id),up=upg(id);const m=opts.m;con
  const ms=c.m&&c.m.length>1?`<div class="tg">${c.m.map(x=>x.n.replace(/：.*$/,'')).filter((x,k,a)=>a.indexOf(x)===k).join(' · ')}</div>`:'';
  return`<button class="card${opts.sel?' sel':''}${opts.no||locked?' no':''}${opts.deal!=null?' deal':''}" ${opts.deal!=null?`style="animation-delay:${opts.deal*70}ms"`:''} data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}${up?'+':''}，工时 ${cost}">
  <div class="hd"><span class="cost">${c.ty==='curse'?'×':cost}</span><span class="tp t-${c.ty}">${TYN[c.ty]}</span></div>
- <div class="cn">${c.n}${up?'<span class="gold">+</span>':''}</div>${locked?'<div class="tg bad">本回合被调阅</div>':''}${ms}${up?'<div class="tg gold">伤害 +1</div>':''}<div class="ds" title="${c.d}">${c.d}</div></button>`}
+ <div class="cn">${c.n}${up?'<span class="gold">+</span>':''}</div><div class="sh">${c.ty==='curse'?'无法打出':c.m&&c.m.length>1?c.m.length+' 种做法':TYN[c.ty]}</div>${locked?'<div class="tg bad">本回合被调阅</div>':''}${ms}${up?'<div class="tg gold">伤害 +1</div>':''}<div class="ds" title="${c.d}">${c.d}</div></button>`}
 function pickHTML(){const p=UI.pick,id=B.hand[p.i],c=cardOf(id),m=B.mons[p.mi];
  return`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="选择做法"><span class="chip">${c.n}${upg(id)?'+':''} → ${m.n}</span>
  <h3 style="margin:8px 0 2px">选择具体做法</h3><p class="small muted" style="margin:0 0 6px">${m.boss?'监管检查':m.acct+' · '+(m.rev?m.asr:'？')}${m.rev||m.boss?'':'（认定未揭示，从线索判断）'}</p>
@@ -585,8 +614,8 @@ function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis?'dis':m.cy;c
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
  ${stamp}<div class="spr${m.sh&&!m.dead?' shielded':''}">${spr(m.sp,pal,m.boss?6:5)}${m.sh&&!m.dead?`<span class="shd">${shieldIcon()}${m.sh}</span>`:''}</div>
  <div class="info"><div class="nm">${m.n}</div><div class="small muted">${m.boss?'监管检查 · ':CYC[m.cy]===m.acct?'':CYC[m.cy]+' · '}${m.acct} · ${asr}</div></div>
- <div><div class="row small"><span>风险值 ${Math.max(0,m.hp)}/${m.max}</span>${m.dead?'':`<span class="intent">下回合：${intentTxt(m)}</span>`}</div><div class="hp"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i></div></div>
- <div class="row">${tags.join('')}</div><div class="clue">${m.clue}</div></${pickable?'button':'div'}>`}
+ <div class="hpw"><div class="row small"><span>风险值 ${Math.max(0,m.hp)}/${m.max}</span>${m.dead?'':`<span class="intent">下回合：${intentTxt(m)}</span>`}</div><div class="hp"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i></div></div>
+ <div class="row tags">${tags.join('')}</div><div class="clue">${m.clue}</div></${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,LAYERS.length)}/${LAYERS.length}</span>
@@ -599,7 +628,7 @@ function render(){applySeason();if(!S){app.innerHTML=titleHTML();runFX();return}
  if(sc==='map')h+=mapHTML();else if(sc==='battle')h+=battleHTML();else if(sc==='report')h+=reportHTML();
  else if(sc==='reward')h+=rewardHTML();else if(sc==='event')h+=eventHTML();else if(sc==='train')h+=trainHTML();
  else if(sc==='shop')h+=shopHTML();else if(sc==='rest')h+=restHTML();else if(sc==='end')h+=endHTML();
- if(UI.view)h+=viewHTML();if(UI.pick&&B)h+=pickHTML();if(UI.modal)h+=qHTML();app.innerHTML=h;if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
+ if(UI.view)h+=viewHTML();if(UI.pick&&B)h+=pickHTML();if(UI.modal)h+=qHTML();const hs=[...app.querySelectorAll('.hand')].map(e=>e.scrollLeft);app.innerHTML=h;app.querySelectorAll('.hand').forEach((e,k)=>{if(hs[k])e.scrollLeft=hs[k]});if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
  S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false});B.deal=false;B.lastHours=B.hours}runFX();
  const f=app.querySelector('.overlay .opt,.overlay .btn.main');if(f&&UI.modal)f.focus({preventScroll:true})}
 function titleHTML(){const rec=store.get('auditYearBest');return`<div class="title"><div><h1>审计年度</h1>
@@ -670,16 +699,18 @@ function mapHTML(){const L=mapLayout(),{W,H,r}=L;let roads='',done='',next='',no
  ${deco}${roads}${done}${next}${ruler}${nodes}${S.layer<LAYERS.length&&cur.length===1?pin:''}</svg></div>
  <p class="small muted" style="margin:8px auto 0;width:clamp(300px,calc((100svh - 175px) * .6),100%)">7 月必经高风险案件（带舞弊风险的精英怪，必掉遗物）；年末是监管检查。</p>`}
 
-function battleHTML(){const cs=B.cs,one=alive().length===1?alive()[0]:null;
- return`<div class="case"><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip">利润总额 ${fmt(cs.P)} 万元</span><span class="chip">重要性 ${fmt(cs.M)} 万元</span>`}
- <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险案件</span>':''}</div>
- <div class="mons">${B.mons.map(monHTML).join('')}</div>
+function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null;
+ let det='';if(sel){const c=cardOf(sel),k=cid(sel),cost=costOf(sel,one),locked=B.locked===k;
+  const acts=c.ty==='curse'?'':locked?'<span class="small bad">本回合被调阅，不能使用</span>':!c.tgt||al.length===1?`<button class="btn main" data-a="go">${c.tgt?'打出':'使用'}</button>`:al.map(m=>`<button class="btn tgt" data-a="tgt" data-i="${B.mons.indexOf(m)}">打给 ${m.n}</button>`).join('');
+  det=`<div class="cdetail"><div class="cdt"><b>${c.n}${upg(sel)?'<span class="gold">+</span>':''}</b> <span class="small muted">${TYN[c.ty]} · ${c.ty==='curse'?'无法打出':cost+' 工时'}${c.m&&c.m.length>1?` · ${c.m.length} 种做法`:''}</span><div class="small">${c.d}</div></div><div class="acts"><button class="btn" data-a="cancel">取消</button>${acts}</div></div>`}
+ return`<div class="bwrap"><div class="case"><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip pl">利润 ${fmt(cs.P)} 万</span><span class="chip">重要性 ${fmt(cs.M)} 万</span>`}
+ <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}</div>
+ <div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
- <div class="tray"> <div class="hand">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
- ${B.sel!=null&&alive().length>1?`<div class="tgtbar"><span class="small muted">打给：</span>${alive().map(m=>`<button class="btn sm tgt" data-a="mon" data-i="${B.mons.indexOf(m)}">${m.n}</button>`).join('')}<button class="btn sm" data-a="cancel">取消</button></div>`:''}
-<div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
- <span class="small muted pile">抽牌堆 ${B.draw.length} · 弃牌堆 ${B.disc.length}</span>${B.sel!=null?'<span class="small gold">选择一只怪物作为目标</span>':''}<span class="sp"></span>
- <button class="btn main" data-a="endturn" ${B.busy||B.over?'disabled':''}>${B.busy?'怪物行动中…':'结束回合'}</button></div></div>`}
+ <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(B.hand.length,1)}">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
+ <div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
+ <span class="small muted pile">牌堆 ${B.draw.length} · 弃 ${B.disc.length}</span>
+ <button class="btn main" data-a="endturn" ${B.busy||B.over?'disabled':''}>${B.busy?'怪物行动中…':'结束回合'}</button></div></div></div>`}
 function reportHTML(){const cs=B.cs,r=UI.rep;
  const rows=cs.mons.map(m=>{let st;if(!m.dead)st=`<span class="bad">未查清：审计范围受限</span>，涉及金额 ${fmt(m.exp)} 万元`;else if(m.dis)st='<span class="good">已查清：有合理解释，无错报</span>';else st=`已查清：错报 ${fmt(m.mis)} 万元，<span class="${m.adj?'good':'bad'}">管理层${m.adj?'已更正':'拒绝更正'}</span>`;
   return`<tr><td>${m.n}<div class="small muted">${m.acct} · ${m.asr}${m.global?' · 全局影响':''}</div></td><td>${st}</td></tr>`}).join('');
@@ -759,8 +790,8 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(a==='closepick'){UI.pick=null;render();return}
  if(UI.modal||UI.pick)return;
  if(a==='enter')enter(k);
- else if(a==='card'){UI.flyFrom=el.getBoundingClientRect();clickCard(i)}
- else if(a==='mon'&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;choose(B.sel,i)}
+ else if(a==='card')clickCard(i);
+ else if((a==='mon'||a==='tgt'||a==='go')&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;goSel(a==='go'?null:i)}
  else if(a==='endturn')endTurn();
  else if(a==='cancel'){B.sel=null;render()}
  else if(a==='reason'){UI.rep.reason=k;UI.rep.err='';render()}
