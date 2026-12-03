@@ -118,10 +118,37 @@ td.n{text-align:right;white-space:nowrap}
 .note{font-size:12px;color:var(--soft);margin-top:14px}
 .hand.bh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,150px));justify-content:center;overflow:visible;gap:8px;padding:10px 0 8px}
 .hand.bh .card{min-height:150px}
+.card{--cc:#999;--cd:#555;position:relative;text-align:center;align-items:stretch;border-color:var(--cc);padding:20px 8px 8px}
+.card .gem{position:absolute;left:-6px;top:-6px;width:30px;height:30px;border-radius:50%;background:var(--cc);color:#fff;border:3px solid var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;z-index:1}
+.card .upm{position:absolute;right:6px;top:2px;color:#d9a012;font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;line-height:1}
+.card .art{height:54px;border-radius:10px;background:color-mix(in srgb,var(--cc) 16%,var(--panel));display:flex;align-items:center;justify-content:center}
+.card .cn{font-family:"ZCOOL KuaiLe",sans-serif;font-size:18px;line-height:1.15;margin-top:2px}
+.card .rib{align-self:center;font-size:11px;line-height:18px;color:#fff;background:var(--cc);border-radius:99px;padding:0 9px;white-space:nowrap}
+.card .tg,.card .ds{text-align:left}
+.card.up{border-style:double;border-width:5px}
+.card.sel{outline:3px solid var(--cc);outline-offset:2px;border-color:var(--cc)}
+.hand.bh .card .tg{display:none}.hand.bh .card{min-height:0}
+.card.no{filter:grayscale(.7)}
 .card .sh{font-size:12px;color:var(--soft)}
+.field{background:var(--ground);border:3px solid var(--line);border-radius:20px;padding:10px}
+.mon .intent{display:inline-flex;align-items:center;gap:3px;padding:0 7px 0 4px;border-radius:99px;background:var(--panel2);font-weight:600}
+.it-atk,.it-spread{color:#c0413a}.it-hide,.it-cover{color:#2f7fae}.it-press,.it-lock{color:#7a5f96}.it-destroy{color:#c8641e}
+.hp{height:12px;border:2px solid color-mix(in srgb,var(--bad) 55%,#3a2030);background:var(--panel2)}
+.hp i{background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.35) 10px 12px)}
+.pips i{border-radius:5px;transform:rotate(45deg);width:15px;height:15px}
+.cdetail{display:block;border-color:var(--cc)}
+.cdh{display:flex;align-items:center;gap:8px}
+.gem2{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.cdi{flex:none;display:flex}.cdh .cdt{flex:1}
+.xbtn{flex:none;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);background:var(--panel2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.cdd{margin:4px 0 0;color:var(--soft)}
+.cdetail .acts{display:flex;justify-content:flex-end;margin-top:8px}.cdetail .acts .btn.main{background:var(--cc);border-color:var(--cc);min-width:150px}
+.tgts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tgtc{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;color:var(--ink);background:var(--panel2);border:3px solid var(--line);border-radius:14px;padding:6px 10px;min-height:54px;cursor:pointer}
+.tgtc:hover,.tgtc:focus-visible{border-color:var(--cc)}
+.tsp{flex:none;display:flex}.tnm{display:flex;flex-direction:column;line-height:1.3}.tnm small{color:var(--soft);font-size:11.5px}
 .card.sel{border-color:var(--accent);transform:translateY(-8px)}
-.cdetail{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--panel);border:3px solid var(--accent);border-radius:16px;padding:8px 12px;margin-bottom:2px}
-.cdetail .cdt{flex:1 1 260px}.cdetail .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-left:auto}
+.cdetail{background:var(--panel);border:3px solid var(--accent);border-radius:16px;padding:8px 12px;margin-bottom:2px}
 .cdetail .btn{min-height:44px}
 .tgtbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:4px 0 6px}
 .tgtbar .tgt{border-color:var(--accent)}
@@ -144,12 +171,16 @@ td.n{text-align:right;white-space:nowrap}
  .card{flex-basis:128px;min-height:170px;padding:8px;border-radius:15px}.card .cn{font-size:15px}.card .ds{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
  .bwrap{display:flex;flex-direction:column;min-height:calc(100svh - 62px)}.bwrap .tray{margin-top:auto}
  .hand.bh{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;padding:8px 0 6px}
- .hand.bh .card{min-height:0;padding:6px 4px 7px;border-radius:12px;align-items:center;text-align:center;gap:2px;border-width:2.5px}
- .hand.bh .card .hd{flex-direction:column;gap:3px}.hand.bh .card .tp{font-size:10.5px;padding:0 5px}
- .hand.bh .card .cost{width:24px;height:24px;font-size:13px}
- .hand.bh .card .cn{font-size:14px;line-height:1.15;word-break:keep-all}
- .hand.bh .card .tg,.hand.bh .card .ds{display:none}.hand.bh .card .sh{font-size:11px;line-height:1.3}
- .cdetail{padding:8px 10px;border-radius:14px}.cdetail .cdt{flex-basis:100%}.cdetail .acts{width:100%}.cdetail .acts .btn{flex:1 1 auto}.cdetail .acts .btn.main,.cdetail .acts .tgt{flex:2 1 auto}
+ .hand.bh{padding:12px 2px 6px}
+ .hand.bh .card{min-height:0;padding:12px 3px 6px;border-radius:12px;gap:2px;border-width:2.5px}.hand.bh .card.up{border-width:4px}
+ .hand.bh .card .gem{width:24px;height:24px;font-size:13px;left:-5px;top:-7px;border-width:2px}
+ .hand.bh .card .upm{font-size:16px;right:3px}
+ .hand.bh .card .art{height:34px;border-radius:8px}.hand.bh .card .art svg{width:24px;height:24px}
+ .hand.bh .card .cn{font-size:14px;word-break:keep-all}
+ .hand.bh .card .rib,.hand.bh .card .tg,.hand.bh .card .ds{display:none}.hand.bh .card .sh{font-size:10.5px;line-height:1.3}
+ .field{padding:6px;border-radius:16px}
+ .tgtc{padding:5px 8px;gap:6px}.tnm b{font-size:13px}.tnm small{font-size:10.5px}
+ .cdetail{padding:8px 10px;border-radius:14px}.cdetail .acts .btn.main{width:100%}
  .mons{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mons.one{grid-template-columns:1fr}
  .mon{grid-template-columns:40px minmax(0,1fr)!important;padding:7px!important;gap:1px 7px!important}
  .mon .spr{height:40px!important;grid-row:auto!important;border-radius:10px}.mon .spr svg{width:36px!important;height:36px!important}
@@ -289,6 +320,29 @@ const CARD={
  curse_time:{n:'时间紧迫',c:0,ty:'curse',d:'无法打出，只占手牌位置。案件结束后移除。'},
  curse_indep:{n:'独立性受损',c:0,ty:'curse',d:'无法打出。持有时监管检查对你的伤害翻倍。可在休整时移除。'}};
 const cid=id=>id.replace('+',''),cardOf=id=>CARD[cid(id)],upg=id=>id.endsWith('+');
+/* 每种程序一种颜色和一个像素图标 */
+const CCOL={inspect:['#e2604c','#9c3a2b'],confirm:['#4a86d0','#2a5a96'],inquiry:['#9a7bd6','#5b4690'],observe:['#2f9a8a','#1f6a5f'],analytic:['#d99a1a','#8a6512'],recalc:['#4aa35f','#2f6f3f'],reperform:['#3f97b5','#245f75'],team_talk:['#c8822a','#7a4e12'],mgmt_talk:['#c8822a','#7a4e12'],curse_time:['#7a6f80','#4a4250'],curse_indep:['#7a6f80','#4a4250']};
+const CICON={
+ inspect:[".oooo...","obbbbo..","obwbbo..","obbbbo..",".oooos..",".....ss.","......ss","........"],
+ confirm:["........","oooooooo","owwwwwwo","oowwwwoo","owowwowo","owwoowwo","owwwwwwo","oooooooo"],
+ inquiry:[".oooooo.","owwwwwwo","owwwwwwo","owbwbwbo","owwwwwwo",".oowooo.","..oo....","........"],
+ observe:["........","..oooo..",".owwwwo.","owwkkwwo","owwkkwwo",".owwwwo.","..oooo..","........"],
+ analytic:["......oo","......oo","...bb.oo","...bb.oo","bb.bb.oo","bb.bb.oo","bb.bb.oo","oooooooo"],
+ recalc:[".oooooo.",".owwwwo.",".oooooo.",".obobob.",".oooooo.",".obobob.",".oooooo.","........"],
+ reperform:["..o..o..",".oooooo.","ooobbooo",".ob..bo.",".ob..bo.","ooobbooo",".oooooo.","..o..o.."],
+ team_talk:[".bb..oo.",".bb..oo.","........","bbbboooo","bbbboooo","bbbboooo","........","........"],
+ mgmt_talk:["..oooo..","..o..o..","oooooooo","obbbbbbo","oooyyooo","obbbbbbo","oooooooo","........"],
+ curse_time:["oooooooo",".obbbbo.","..obbo..","...oo...","..o..o..",".o.bb.o.","oooooooo","........"],
+ curse_indep:["oo...oo.","o.o.o.o.",".oo.oo..","........","..oo.oo.",".o.o.o.o","oo...oo.","........"]};
+function cardIcon(k,px){const[cc,cd]=CCOL[k];const P={o:cd,b:cc,w:'#fffaf3',k:cd,s:cd,y:'#ffd166'};return`<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" aria-hidden="true">${pix(CICON[k],P,0,0,px)}</svg>`}
+const IICON={atk:{c:'#d9534f',r:["......oo",".....ooo","....ooo.","o..ooo..","oo.oo...",".ooo....","..oo....",".o.oo..."]},
+ hide:{c:'#3f8fbf',r:[".oooooo.","oooooooo","oooooooo","oooooooo",".oooooo.","..oooo..","...oo...","........"]},
+ cover:{c:'#3f8fbf',r:[".oooooo.","oooooooo","oooooooo","oooooooo",".oooooo.","..oooo..","...oo...","........"]},
+ press:{c:'#8a6aa8',r:["oooooooo",".oo..oo.","..oooo..","...oo...","..o..o..",".o.oo.o.","oooooooo","........"]},
+ spread:{c:'#c0413a',r:["o......o",".o....o.","..o..o..","...oo...","...oo...","...oo...","...oo...","........"]},
+ destroy:{c:'#e07a2e',r:["...o....","..ooo...","..oooo..",".oooooo.",".oooooo.","oooooooo",".oooooo.","..oooo.."]},
+ lock:{c:'#7a6f80',r:["..ooo...",".o...o..",".o...o..","ooooooo.","ooooooo.","ooo.ooo.","ooooooo.","ooooooo."]}};
+function intentIcon(k){const t=IICON[k];if(!t)return'';return`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${pix(t.r,{o:t.c},0,0,14)}</svg>`}
 const START=['inquiry','inquiry','observe','analytic','inspect','inspect','inspect','confirm','recalc','reperform'];
 const TYN={risk:'风险评估',ctrl:'控制测试',subst:'实质性程序',skill:'技能',curse:'诅咒'};
 const ECHAIN={je:'测试会计分录',bias:'复核会计估计偏向',unusual:'评价非常规交易'};
@@ -590,20 +644,25 @@ function genShop(){const r=Object.keys(RELIC).filter(k=>!S.relics.includes(k));r
 function end(win,why){const rec=store.get('auditYearBest')||{runs:0,wins:0};rec.runs++;if(win)rec.wins++;store.set('auditYearBest',rec);UI={end:{win,why,rec}};S.screen='end';render()}
 
 /* ========== 渲染 ========== */
-function cardHTML(id,i,opts={}){const c=cardOf(id),up=upg(id);const m=opts.m;const cost=opts.inBattle?costOf(id,m):c.c;const locked=opts.inBattle&&B&&B.locked===cid(id);
- const ms=c.m&&c.m.length>1?`<div class="tg">${c.m.map(x=>x.n.replace(/：.*$/,'')).filter((x,k,a)=>a.indexOf(x)===k).join(' · ')}</div>`:'';
- return`<button class="card${opts.sel?' sel':''}${opts.no||locked?' no':''}${opts.deal!=null?' deal':''}" ${opts.deal!=null?`style="animation-delay:${opts.deal*70}ms"`:''} data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}${up?'+':''}，工时 ${cost}">
- <div class="hd"><span class="cost">${c.ty==='curse'?'×':cost}</span><span class="tp t-${c.ty}">${TYN[c.ty]}</span></div>
- <div class="cn">${c.n}${up?'<span class="gold">+</span>':''}</div><div class="sh">${c.ty==='curse'?'无法打出':c.m&&c.m.length>1?c.m.length+' 种做法':TYN[c.ty]}</div>${locked?'<div class="tg bad">本回合被调阅</div>':''}${ms}${up?'<div class="tg gold">伤害 +1</div>':''}<div class="ds" title="${c.d}">${c.d}</div></button>`}
+function cardHTML(id,i,opts={}){const k=cid(id),c=CARD[k],up=upg(id),[cc,cd]=CCOL[k];const m=opts.m;const cost=opts.inBattle?costOf(id,m):c.c;const locked=opts.inBattle&&B&&B.locked===k;
+ const ms=c.m&&c.m.length>1?`<div class="tg">${c.m.map(x=>x.n.replace(/：.*$/,'')).filter((x,q,a)=>a.indexOf(x)===q).join(' · ')}</div>`:'';
+ const sub=c.ty==='curse'?'无法打出':c.m&&c.m.length>1?c.m.length+' 种做法':c.m?c.m[0].n:'无需目标';
+ return`<button class="card${opts.sel?' sel':''}${opts.no||locked?' no':''}${opts.deal!=null?' deal':''}${up?' up':''}" style="--cc:${cc};--cd:${cd};${opts.deal!=null?`animation-delay:${opts.deal*70}ms`:''}" data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}${up?'+':''}，${TYN[c.ty]}，工时 ${cost}">
+ <span class="gem">${c.ty==='curse'?'×':cost}</span>${up?'<span class="upm">+</span>':''}
+ <div class="art">${cardIcon(k,40)}</div>
+ <div class="cn">${c.n}</div><span class="rib">${TYN[c.ty]}</span><div class="sh">${locked?'<span class="bad">被调阅</span>':sub}</div>
+ ${ms}${up?'<div class="tg gold">伤害 +1</div>':''}<div class="ds" title="${c.d}">${c.d}</div></button>`}
 function pickHTML(){const p=UI.pick,id=B.hand[p.i],c=cardOf(id),m=B.mons[p.mi];
  return`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="选择做法"><span class="chip">${c.n}${upg(id)?'+':''} → ${m.n}</span>
  <h3 style="margin:8px 0 2px">选择具体做法</h3><p class="small muted" style="margin:0 0 6px">${m.boss?'监管检查':m.acct+' · '+(m.rev?m.asr:'？')}${m.rev||m.boss?'':'（认定未揭示，从线索判断）'}</p>
  ${m.boss?'':`<p class="small" style="margin:0 0 8px">${m.clue}</p>`}
  ${c.m.map((x,j)=>`<button class="opt" data-a="meth" data-i="${j}"><b>${x.n}</b><br><span class="small muted">${x.d}</span></button>`).join('')}
  <div class="row actbar"><button class="btn" data-a="closepick">取消</button></div></div></div>`}
+function intentK(m){return m.intents[m.ti%m.intents.length].replace(/\d/g,'')}
+function intentShort(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');return{atk:`攻击 ${n}`,hide:`护盾 +${n}`,press:'施压',spread:'蔓延',destroy:'销毁凭证',cover:'掩护同伙',lock:'调阅底稿'}[k]}
 function intentTxt(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');
  return{atk:`攻击 ${n}`,hide:`隐藏 +${n}`,press:'施压',spread:'蔓延',destroy:'销毁凭证（本回合打它 ≥5 点可阻止）',cover:'掩护同伙（其他怪物护盾 +2）',lock:'调阅底稿（下回合锁定一类程序）'}[k]}
-function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis?'dis':m.cy;const pickable=B.sel!=null&&!m.dead;
+function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis&&m.dead?'dis':m.cy;const pickable=B.sel!=null&&!m.dead;
  const asr=m.rev?m.asr:'？';const tags=[];if(m.rev){if(m.fraud)tags.push('<span class="chip bad">舞弊</span>');if(m.trait)tags.push(`<span class="chip">${m.trait}</span>`);if(m.global)tags.push('<span class="chip">全局</span>')}
  if(m.anom)tags.push('<span class="chip gold">异常</span>');if(m.noReply)tags.push('<span class="chip">未回函</span>');
  if(m.chain)Object.entries(m.chain).forEach(([k,v])=>tags.push(`<span class="chip ${v?'good':''}">${v?'✓':'○'} ${ECHAIN[k]}</span>`));
@@ -614,7 +673,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis?'dis':m.cy;c
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
  ${stamp}<div class="spr${m.sh&&!m.dead?' shielded':''}">${spr(m.sp,pal,m.boss?6:5)}${m.sh&&!m.dead?`<span class="shd">${shieldIcon()}${m.sh}</span>`:''}</div>
  <div class="info"><div class="nm">${m.n}</div><div class="small muted">${m.boss?'监管检查 · ':CYC[m.cy]===m.acct?'':CYC[m.cy]+' · '}${m.acct} · ${asr}</div></div>
- <div class="hpw"><div class="row small"><span>风险值 ${Math.max(0,m.hp)}/${m.max}</span>${m.dead?'':`<span class="intent">下回合：${intentTxt(m)}</span>`}</div><div class="hp"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i></div></div>
+ <div class="hpw"><div class="row small"><span>风险值 ${Math.max(0,m.hp)}/${m.max}</span>${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}</div><div class="hp"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i></div></div>
  <div class="row tags">${tags.join('')}</div><div class="clue">${m.clue}</div></${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
@@ -700,12 +759,17 @@ function mapHTML(){const L=mapLayout(),{W,H,r}=L;let roads='',done='',next='',no
  <p class="small muted" style="margin:8px auto 0;width:clamp(300px,calc((100svh - 175px) * .6),100%)">7 月必经高风险案件（带舞弊风险的精英怪，必掉遗物）；年末是监管检查。</p>`}
 
 function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null;
- let det='';if(sel){const c=cardOf(sel),k=cid(sel),cost=costOf(sel,one),locked=B.locked===k;
-  const acts=c.ty==='curse'?'':locked?'<span class="small bad">本回合被调阅，不能使用</span>':!c.tgt||al.length===1?`<button class="btn main" data-a="go">${c.tgt?'打出':'使用'}</button>`:al.map(m=>`<button class="btn tgt" data-a="tgt" data-i="${B.mons.indexOf(m)}">打给 ${m.n}</button>`).join('');
-  det=`<div class="cdetail"><div class="cdt"><b>${c.n}${upg(sel)?'<span class="gold">+</span>':''}</b> <span class="small muted">${TYN[c.ty]} · ${c.ty==='curse'?'无法打出':cost+' 工时'}${c.m&&c.m.length>1?` · ${c.m.length} 种做法`:''}</span><div class="small">${c.d}</div></div><div class="acts"><button class="btn" data-a="cancel">取消</button>${acts}</div></div>`}
+ let det='';if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
+  let acts='';
+  if(c.ty==='curse')acts='<p class="small muted" style="margin:6px 0 0">诅咒卡无法打出。</p>';
+  else if(locked)acts='<p class="small bad" style="margin:6px 0 0">本回合这类底稿被调阅，不能使用。</p>';
+  else if(!c.tgt)acts='<div class="acts"><button class="btn main" data-a="go">使用</button></div>';
+  else if(al.length===1)acts=`<div class="acts"><button class="btn main" data-a="go">打出 → ${al[0].n}</button></div>`;
+  else acts=`<div class="small muted" style="margin:6px 0 4px">选择目标（也可以直接点上方的怪物）</div><div class="tgts">${al.map(m=>{const pal=m.boss?'boss':m.elite?'elite':m.cy;return`<button class="tgtc" data-a="tgt" data-i="${B.mons.indexOf(m)}"><span class="tsp">${spr(m.sp,pal,3)}</span><span class="tnm"><b>${m.n}</b><small>${m.boss?'监管检查':m.acct+' · '+(m.rev?m.asr:'？')} · ${Math.max(0,m.hp)}/${m.max}</small></span></button>`}).join('')}</div>`;
+  det=`<div class="cdetail" style="--cc:${cc}"><div class="cdh"><span class="gem2">${c.ty==='curse'?'×':cost}</span><span class="cdi">${cardIcon(k,22)}</span><div class="cdt"><b>${c.n}${upg(sel)?'+':''}</b> <span class="small muted">${TYN[c.ty]}${c.m&&c.m.length>1?' · '+c.m.length+' 种做法':''}</span></div><button class="xbtn" data-a="cancel" aria-label="取消选择">×</button></div><div class="small cdd">${c.d}</div>${acts}</div>`}
  return`<div class="bwrap"><div class="case"><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip pl">利润 ${fmt(cs.P)} 万</span><span class="chip">重要性 ${fmt(cs.M)} 万</span>`}
  <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}</div>
- <div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div>
+ <div class="field"><div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div></div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
  <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(B.hand.length,1)}">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
  <div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
