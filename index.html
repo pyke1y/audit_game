@@ -224,38 +224,49 @@ const MON={
  npv_inv:{n:'跌价未提怪',cy:'inventory',acct:'存货',asr:'准确性、计价和分摊',hp:7,sp:'box',intents:['atk2','hide2','atk2'],clue:'一批产品已经停产，近期售价持续低于成本，账面没有计提存货跌价准备。'},
  consign:{n:'代销混入怪',cy:'inventory',acct:'存货',asr:'权利和义务',hp:6,sp:'box',intents:['atk1','hide2','atk2'],clue:'仓库里一批别人委托代销的商品，也被计入了公司存货。'},
  season:{n:'季节备货怪',cy:'inventory',acct:'存货',asr:'存在',hp:4,sp:'box',dis:1,intents:['atk1','atk1'],clue:'期末存货比上年增加 30%。管理层称为春节旺季提前备货，与往年同期规律一致。'},
- override:{n:'凌驾之眼',cy:'general',acct:'管理层凌驾',asr:'凌驾于控制之上',hp:13,sp:'eye',elite:1,fraud:1,global:1,intents:['atk3','hide3','press','atk3'],clue:'管理层可以绕过内部控制，直接作出会计分录或调整会计估计。这种风险在所有被审计单位都存在。'}};
+ override:{n:'凌驾之眼',cy:'general',acct:'管理层凌驾',asr:'凌驾于控制之上',hp:14,sp:'eye',elite:1,fraud:1,global:1,chain:['je','bias','unusual'],intents:['atk3','destroy','cover','atk3','press'],clue:'管理层可以绕过内部控制，直接作出会计分录或调整会计估计。准则要求的三项程序全部完成前，打不掉最后 1 点。'}};
 const POOL={sales:['fake_rev','cutoff_rev','bad_debt','fake_ar'],purchase:['hidden_ap','fake_pur','cutoff_pur'],inventory:['ghost_inv','npv_inv','consign']};
 const DIS={sales:'promo',purchase:'equip',inventory:'season'};
 
-/* 卡牌：t = [科目, 认定, 伤害] */
+/* 卡牌 = 审计程序类型（审计准则第1301号）。打出时选择具体做法；t = [科目, 认定, 伤害] */
 const CARD={
- inquiry:{n:'询问管理层',c:0,ty:'risk',any:1,tgt:1,d:'揭示目标的认定。询问本身不足以提供充分适当的证据：不能打掉最后 1 点；对舞弊风险无效。'},
- analytic:{n:'实施分析程序',c:1,ty:'risk',tgt:1,t:[['营业收入','发生',3],['营业收入','完整性',3]],d:'揭示目标，并标记“异常”：下一张针对它的实质性程序伤害 +2。对干扰项造成 3 点。'},
- observe:{n:'观察与检查',c:1,ty:'risk',tgt:1,d:'揭示目标的认定和特性，并抽 1 张牌。'},
- ctrl_test:{n:'测试控制运行有效性',c:1,ty:'ctrl',tgt:1,d:'测试目标所在循环的控制。有效：本案件该循环实质性程序工时 −1（最低 1），但特别风险不减免。'},
- vouch:{n:'逆查：从账簿追查至凭证',c:1,ty:'subst',tgt:1,t:[['营业收入','发生',4],['采购交易','发生',4],['应收账款','存在',2]],d:'从明细账选取记录，追查至合同、发运或验收单据、发票。'},
- trace:{n:'顺查：从凭证追查至账簿',c:1,ty:'subst',tgt:1,t:[['营业收入','完整性',4],['应付账款','完整性',3]],d:'从发运凭证或验收单出发，追查至发票和明细账。'},
- rev_cutoff:{n:'收入截止测试',c:1,ty:'subst',tgt:1,t:[['营业收入','截止',5]],d:'核对资产负债表日前后的发运日期与收入入账日期。'},
- confirm_ar:{n:'函证应收账款',c:2,ty:'subst',tgt:1,ext:1,t:[['应收账款','存在',5]],d:'外部证据，伤害 +1。有 25% 概率未回函，需要实施替代程序。'},
- subseq_cash:{n:'检查期后回款',c:1,ty:'subst',tgt:1,t:[['应收账款','存在',3],['应收账款','准确性、计价和分摊',3]],d:'未回函后打出：作为替代程序，伤害翻倍。'},
- bad_debt_rv:{n:'复核坏账准备',c:1,ty:'subst',tgt:1,t:[['应收账款','准确性、计价和分摊',5]],d:'分析账龄、复核计提依据并重新计算。'},
- unrecorded:{n:'查找未入账负债',c:2,ty:'subst',tgt:1,t:[['应付账款','完整性',6]],d:'检查资产负债表日后的付款和收到的发票，看是否应在本期入账。'},
- confirm_ap:{n:'函证应付账款',c:2,ty:'subst',tgt:1,ext:1,t:[['应付账款','完整性',4]],d:'外部证据，伤害 +1。选择大额债权人，以及余额很小甚至为零的重要供应商。'},
- pur_cutoff:{n:'采购截止测试',c:1,ty:'subst',tgt:1,t:[['采购交易','截止',5],['应付账款','完整性',2]],d:'核对资产负债表日前后的验收入库日期与入账日期。'},
- count:{n:'存货监盘',c:2,ty:'subst',tgt:1,t:[['存货','存在',5],['存货','准确性、计价和分摊',2]],d:'观察盘点并抽盘，可发现毁损陈旧。目标有“涂改”时伤害翻倍。监盘本身不足以确定所有权。'},
- test_count:{n:'抽盘：从记录到实物',c:1,ty:'subst',tgt:1,t:[['存货','存在',4]],d:'从盘点记录中选取项目，追查至存货实物。'},
- npv_test:{n:'存货跌价测试',c:1,ty:'subst',tgt:1,t:[['存货','准确性、计价和分摊',5]],d:'按估计售价减去估计成本、销售费用和相关税费，测试可变现净值。'},
- title_check:{n:'检查合同与权属文件',c:1,ty:'subst',tgt:1,t:[['存货','权利和义务',5]],d:'检查购货合同、发票和代销协议，确认存货归谁所有。'},
- je_test:{n:'测试会计分录',c:2,ty:'subst',tgt:1,t:[['管理层凌驾','凌驾于控制之上',5]],d:'测试日常分录和编制报表时的其他调整是否适当。'},
- est_bias:{n:'复核会计估计偏向',c:1,ty:'subst',tgt:1,t:[['管理层凌驾','凌驾于控制之上',3],['应收账款','准确性、计价和分摊',2],['存货','准确性、计价和分摊',2]],d:'复核会计估计是否存在管理层偏向。'},
- unusual_tx:{n:'评价非常规交易',c:1,ty:'subst',tgt:1,t:[['管理层凌驾','凌驾于控制之上',3],['采购交易','发生',3]],d:'对超出正常经营过程的重大交易，评价其商业理由。'},
+ inquiry:{n:'询问',c:0,ty:'risk',tgt:1,m:[{n:'询问管理层',d:'就目标事项询问管理层和相关人员。'}],d:'揭示目标的认定，造成 1 点。询问本身不足以提供充分适当的证据：打不掉最后 1 点，对舞弊无效。'},
+ observe:{n:'观察',c:1,ty:'risk',tgt:1,m:[
+  {n:'观察业务流程',d:'到现场观察相关业务和控制的实际执行。',rv:1},
+  {n:'观察存货盘点',d:'在盘点现场观察盘点人员是否按盘点计划执行。',t:[['存货','存在',3]],cnt:1}],d:'到现场看相关活动的执行。打出时选择观察什么。'},
+ analytic:{n:'分析程序',c:1,ty:'risk',tgt:1,m:[
+  {n:'分析收入趋势与毛利率',d:'把本期收入、毛利率与上期、预算和同行业比较。',t:[['营业收入','发生',3],['营业收入','完整性',3]],dis:['营业收入']},
+  {n:'分析存货周转与库龄',d:'比较存货周转天数、库龄结构的变化。',t:[['存货','准确性、计价和分摊',3]],dis:['存货']},
+  {n:'分析采购与应付变动',d:'比较采购量、应付账款余额与生产规模的关系。',t:[['应付账款','完整性',2],['采购交易','发生',2]],dis:['采购交易','应付账款']}],d:'揭示目标并标记“异常”：下一次针对它的实质性程序伤害 +2。打出时选择分析对象。'},
+ inspect:{n:'检查',c:1,ty:'subst',tgt:1,m:[
+  {n:'逆查：从账簿到凭证',d:'从明细账选取记录，追查至合同、发运或验收单据、发票。',t:[['营业收入','发生',4],['采购交易','发生',4],['应收账款','存在',2]]},
+  {n:'顺查：从凭证到账簿',d:'从发运凭证或验收单出发，追查至发票和明细账。',t:[['营业收入','完整性',4],['应付账款','完整性',3]]},
+  {n:'截止测试',d:'核对资产负债表日前后的发运、验收日期与入账日期。',t:[['营业收入','截止',5],['采购交易','截止',5],['应付账款','完整性',2]]},
+  {n:'检查期后付款与回款',d:'检查资产负债表日后的付款、收到的发票和客户回款。',t:[['应付账款','完整性',5],['应收账款','存在',3],['应收账款','准确性、计价和分摊',3]],alt:1},
+  {n:'检查合同与权属文件',d:'检查购货合同、发票、代销协议等权属证明。',t:[['存货','权利和义务',5]]},
+  {n:'抽盘：从记录到实物',d:'从盘点记录中选取项目，追查至存货实物。',t:[['存货','存在',4]],cnt:1},
+  {n:'抽盘：从实物到记录',d:'从存货实物中选取项目，追查至盘点记录。',t:[['存货','完整性',4]],cnt:1},
+  {n:'测试会计分录',d:'测试日常会计分录和编制报表时的其他调整是否适当。',t:[['管理层凌驾','凌驾于控制之上',5]],ch:'je'},
+  {n:'评价非常规交易',d:'对超出正常经营过程的重大交易，评价其商业理由。',t:[['管理层凌驾','凌驾于控制之上',3],['采购交易','发生',3]],ch:'unusual'}],d:'检查记录、文件或有形资产。打出时选择具体做法。'},
+ confirm:{n:'函证',c:2,ty:'subst',tgt:1,ext:1,m:[
+  {n:'函证应收账款',d:'向债务人函证应收账款余额。',t:[['应收账款','存在',5]],reply:1},
+  {n:'函证应付账款',d:'向债权人函证，包括余额很小甚至为零的重要供应商。',t:[['应付账款','完整性',4]]},
+  {n:'函证存货',d:'向保管存货的第三方，或委托代销的一方，函证存货的数量和归属。',t:[['存货','存在',3],['存货','权利和义务',4]]}],d:'从外部独立来源获取证据，伤害 +1。打出时选择函证对象。'},
+ recalc:{n:'重新计算',c:1,ty:'subst',tgt:1,m:[
+  {n:'重新计算坏账准备',d:'按账龄和计提政策重新计算坏账准备。',t:[['应收账款','准确性、计价和分摊',5]]},
+  {n:'测试存货可变现净值',d:'按估计售价减去估计成本、销售费用和相关税费重新测算。',t:[['存货','准确性、计价和分摊',5]]},
+  {n:'复核会计估计偏向',d:'复核会计估计的假设和结果，判断是否存在管理层偏向。',t:[['管理层凌驾','凌驾于控制之上',3],['应收账款','准确性、计价和分摊',2],['存货','准确性、计价和分摊',2]],ch:'bias'}],d:'对记录或文件中的计算重新核算。打出时选择计算对象。'},
+ reperform:{n:'重新执行',c:1,ty:'ctrl',tgt:1,m:[{n:'重新执行控制',d:'独立执行原本作为内部控制组成部分的程序。'}],d:'测试目标所在循环的控制运行有效性。有效：本案件该循环实质性程序工时 −1（最低 1），特别风险不减免。'},
  team_talk:{n:'项目组讨论',c:1,ty:'skill',d:'获得职业怀疑（每回合开始自动揭示 1 只怪物，舞弊怪物的隐藏失效），抽 2 张牌。'},
  mgmt_talk:{n:'与管理层沟通',c:1,ty:'skill',d:'本案件管理层同意更正错报的概率 +30%。'},
  curse_time:{n:'时间紧迫',c:0,ty:'curse',d:'无法打出，只占手牌位置。案件结束后移除。'},
  curse_indep:{n:'独立性受损',c:0,ty:'curse',d:'无法打出。持有时监管检查对你的伤害翻倍。可在休整时移除。'}};
-const START=['inquiry','analytic','observe','ctrl_test','vouch','trace','confirm_ar','count','unrecorded','je_test'];
+const cid=id=>id.replace('+',''),cardOf=id=>CARD[cid(id)],upg=id=>id.endsWith('+');
+const START=['inquiry','inquiry','observe','analytic','inspect','inspect','inspect','confirm','recalc','reperform'];
 const TYN={risk:'风险评估',ctrl:'控制测试',subst:'实质性程序',skill:'技能',curse:'诅咒'};
+const ECHAIN={je:'测试会计分录',bias:'复核会计估计偏向',unusual:'评价非常规交易'};
+const BCHAIN={ext:'外部证据',direct:'直接获取的证据',ana:'分析程序'};
+const BOSSDMG={inquiry:1,observe:2,analytic:3,inspect:4,confirm:5,recalc:4,reperform:2};
 
 const RELIC={
  analytics:{n:'数据分析工具',d:'“实施分析程序”工时变为 0。'},
@@ -406,7 +417,7 @@ function enter(kind){S.path[S.layer]=kind;UI={};
  else if(kind==='rest')go('rest');
  else if(kind==='boss')startBoss()}
 
-function mkMon(id,P,M){const t=MON[id];const m={id,n:t.n,cy:t.cy,acct:t.acct,asr:t.asr,hp:t.hp,max:t.hp,sh:0,sp:t.sp,fraud:!!t.fraud,dis:!!t.dis,elite:!!t.elite,global:!!t.global,trait:t.trait||'',intents:t.intents,spawn:t.spawn,clue:t.clue,ti:R(t.intents.length),rev:false,dead:false};
+function mkMon(id,P,M){const t=MON[id];const hp0=t.hp+(t.dis?0:2);const m={id,n:t.n,cy:t.cy,acct:t.acct,asr:t.asr,hp:hp0,max:hp0,sh:0,sp:t.sp,fraud:!!t.fraud,dis:!!t.dis,elite:!!t.elite,global:!!t.global,trait:t.trait||'',intents:t.intents,spawn:t.spawn,clue:t.clue,ti:t.elite?0:R(t.intents.length),rev:!!t.elite,dead:false,hit:0};if(t.chain)m.chain=Object.fromEntries(t.chain.map(x=>[x,false]));
  if(m.dis){m.mis=0;m.exp=Math.round(M*rnd(1.2,2.5)/10)*10}
  else if(m.global){m.mis=Math.round(P*rnd(.55,.75)/10)*10;m.exp=m.mis}
  else{m.mis=Math.random()<.5?Math.round(M*rnd(.2,.8)/10)*10:Math.round(M*rnd(1.3,3.2)/10)*10;m.exp=Math.max(Math.round(M*rnd(1.2,3)/10)*10,Math.round(m.mis*1.2/10)*10)}
@@ -421,14 +432,16 @@ function genCase(kind){const P=Math.round(rnd(30,120))*100,M=Math.round(P*.05/10
  const mons=ids.map(id=>mkMon(id,P,M));if(S.layer===0)mons.forEach(m=>{m.hp=m.max=Math.max(4,m.max-2)});
  return{client:pick(CLIENTS)+pick(INDS),P,M,mons,elite:kind==='elite',cyc}}
 
-function startBattle(cs){B={cs,mons:cs.mons,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:5+(has('calendar')?1:0),hours:3,sel:null,ctrl:{},ctrlRoll:{sales:Math.random()<.6,purchase:Math.random()<.6,inventory:Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};startTurn();S.screen='battle';render()}
-function startBoss(){const hp=18+5*S.problems.length;const m={id:'boss',n:'监管检查官',cy:'general',acct:'抽查底稿',asr:'—',hp,max:hp,sh:0,sp:'lens',boss:true,intents:['atk3','atk3','hide3','atk4'],ti:0,rev:true,dead:false,clue:`抽查你本局的底稿。问题底稿 ${S.problems.length} 份，每份让检查官风险值 +5。`};
- B={cs:{client:'年度监管检查',P:0,M:0,mons:[m],boss:true},mons:[m],draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:8,hours:3,sel:null,ctrl:{},ctrlRoll:{},adj:0,skeptic:false,firstSubst:true,boss:true,dbl:false,logs:['监管检查开始：第 1、3、5 回合开始时会就你的底稿提问。']};startTurn();S.screen='battle';render()}
+function startBattle(cs){B={cs,mons:cs.mons,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:5+(cs.elite?1:0)+(has('calendar')?1:0),hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,ctrl:{},ctrlRoll:{sales:Math.random()<.6,purchase:Math.random()<.6,inventory:Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};startTurn();S.screen='battle';render()}
+function startBoss(){const hp=18+5*S.problems.length;const m={id:'boss',n:'监管检查官',cy:'general',acct:'抽查底稿',asr:'—',hp,max:hp,sh:0,sp:'lens',boss:true,intents:['atk3','lock','atk3','hide3','lock','atk4'],ti:0,rev:true,dead:false,hit:0,clue:`抽查本局底稿（问题底稿 ${S.problems.length} 份，每份风险值 +5）。底稿要同时有外部证据、直接获取的证据和分析程序，否则打不掉最后 1 点。`};
+ B={cs:{client:'年度监管检查',P:0,M:0,mons:[m],boss:true},mons:[m],draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:8,hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,bchain:{ext:false,direct:false,ana:false},ctrl:{},ctrlRoll:{},adj:0,skeptic:false,firstSubst:true,boss:true,dbl:false,logs:['监管检查开始：第 1、3、5 回合开始时会就你的底稿提问。']};startTurn();S.screen='battle';render()}
 
 function log(t){B.logs.push(t);if(B.logs.length>4)B.logs.shift()}
 function drawN(n){for(let i=0;i<n;i++){if(!B.draw.length){if(!B.disc.length)break;B.draw=shuffle(B.disc);B.disc=[]}B.hand.push(B.draw.pop())}}
 function alive(){return B.mons.filter(m=>!m.dead)}
-function startTurn(){B.hours=3;B.dbl=false;B.sel=null;drawN(5);B.deal=true;fx('banner',{txt:B.round===1?(B.boss?'监管检查开始':'案件开始'):`第 ${B.round} 回合`,cls:'turn'});
+function startTurn(){B.hours=3;B.dbl=false;B.sel=null;B.locked=B.lockNext;B.lockNext=null;B.mons.forEach(m=>m.hit=0);drawN(5);B.deal=true;
+ if(B.destroyNext){const n=Math.min(B.destroyNext,B.hand.length);for(let k=0;k<n;k++){const x=R(B.hand.length);B.disc.push(B.hand.splice(x,1)[0])}B.destroyNext=0;log(`凭证被销毁：你失去了 ${n} 张手牌。`);fx('banner',{txt:`凭证被销毁 · 失去 ${n} 张手牌`,delay:500})}
+ if(B.locked)log(`检查官调阅了你的“${CARD[B.locked].n}”底稿：本回合不能使用“${CARD[B.locked].n}”。`);fx('banner',{txt:B.round===1?(B.boss?'监管检查开始':'案件开始'):`第 ${B.round} 回合`,cls:'turn'});
  if(B.skeptic){const u=alive().find(m=>!m.rev);if(u){u.rev=true;u.flip=true;fx('reveal',{mi:B.mons.indexOf(u),delay:300});log(`职业怀疑：揭示了${u.n}（${u.acct} · ${u.asr}）。`)}}
  if(B.boss&&[1,3,5].includes(B.round)){const cys=[...new Set(S.problems.map(p=>p.cy))];const q=pickQ(cys.length?cys.concat('general'):['sales','purchase','inventory','general']);
   setTimeout(()=>ask(q,ok=>{if(ok){B.dbl=true;log('质询答对：本回合你对检查官的伤害翻倍。');fx('banner',{txt:'质询通过 · 伤害翻倍'})}else{hurt(4,'质询答错',150)}render()},'监管质询'),900)}}
@@ -437,45 +450,56 @@ function heal(n){const b=S.rep;S.rep=Math.min(S.max,S.rep+n);if(S.rep>b)fx('heal
 function addFee(n){S.fee+=n;if(n>0)fx('fee',{n})}
 function canPay(el,price){if(S.fee>=price)return true;floatOn(el,`审计费不足，还差 ${price-S.fee}`,'warn');flash(el,'shake',430);const m=app.querySelector('.shopmsg');if(m)m.textContent=`审计费不足：需要 ${price}，你只有 ${S.fee}，还差 ${price-S.fee}。`;return false}
 
-function costOf(id,m){const c=CARD[id];let v=c.c;if(id==='analytic'&&has('analytics'))v=0;
- if(c.ty==='subst'&&m&&!m.boss&&B.ctrl[m.cy]==='ok'&&!m.fraud)v=Math.max(1,v-1);
+function costOf(id,m){const k=cid(id),c=CARD[k];let v=c.c;if(k==='analytic'&&has('analytics'))v=0;
+ if(c.ty==='subst'&&m&&!m.boss&&!m.elite&&B.ctrl[m.cy]==='ok'&&!m.fraud)v=Math.max(1,v-1);
  if(c.ty==='subst'&&B.firstSubst&&has('template'))v=Math.max(0,v-1);return v}
-function entry(id,m){const c=CARD[id];return(c.t||[]).find(e=>e[0]===m.acct&&e[1]===m.asr)}
-function dmgOf(id,m){const c=CARD[id];let d=0,note='',ua=false,ur=false;
- if(m.boss){if(c.ty==='subst')d=Math.max(...(c.t||[[0,0,3]]).map(e=>e[2]));else if(c.ty==='risk'||c.ty==='ctrl')d=1;if(B.dbl)d*=2;return{d,note}}
- if(id==='inquiry'){d=m.fraud?0:1;if(m.fraud)note='舞弊风险下，管理层的解释可能不可靠，询问无效。'}
- else if(id==='analytic'&&m.dis){d=3;note='分析程序显示波动与管理层的解释一致，仍需其他证据佐证。'}
- else{const e=entry(id,m);
-  if(e){d=e[2];if(c.ext)d+=1;if(id==='count'&&m.trait==='涂改'&&m.asr==='存在'){d*=2;note='发现涂改，扩大抽盘范围：伤害翻倍。'}}
-  else if(c.t){note=`这张卡针对：${c.t.map(x=>x[0]+'·'+x[1]).join('、')}；目标是 ${m.acct}·${m.rev?m.asr:'？'}。`;
-   if(id==='count'&&m.asr==='权利和义务')note='监盘本身不足以确定存货的所有权，需要检查合同和权属文件。'}}
+function entry(meth,m){return((meth&&meth.t)||[]).find(e=>e[0]===m.acct&&e[1]===m.asr)}
+const chainOk=m=>!m.chain||Object.values(m.chain).every(Boolean),bossOk=()=>!B.bchain||Object.values(B.bchain).every(Boolean);
+function dmgOf(id,mj,m){const k=cid(id),c=CARD[k],meth=c.m?c.m[mj||0]:null,up=upg(id)?1:0;let d=0,note='',ua=false,ur=false;
+ if(m.boss){d=(BOSSDMG[k]||0)+up;if(B.dbl)d*=2;return{d,note,ua,ur}}
+ if(k==='inquiry'){d=m.fraud?0:1;if(m.fraud)note='舞弊风险下，管理层的解释可能不可靠，询问无效。'}
+ else if(meth&&meth.rv){d=0}
+ else if(k==='analytic'&&m.dis&&meth.dis&&meth.dis.includes(m.acct)){d=3+up;note='分析结果与管理层的解释一致，仍需其他证据佐证。'}
+ else if(meth){const e=entry(meth,m);
+  if(e){d=e[2]+up;if(c.ext)d+=1;if(meth.cnt&&m.trait==='涂改'&&m.asr==='存在'){d*=2;note='发现涂改，扩大检查范围：伤害翻倍。'}}
+  else{note=`“${meth.n}”针对：${(meth.t||[]).map(x=>x[0]+'·'+x[1]).join('、')||'—'}；目标是 ${m.acct}·${m.rev?m.asr:'？'}。`;
+   if(meth.cnt&&m.asr==='权利和义务')note='盘点只能证明存货在不在，不能确定存货归谁所有。'}}
  if(d>0&&c.ty==='subst'){if(!m.rev){d=Math.max(1,d-1);note=note||'未先了解风险，伤害 −1。'}
   if(m.anom){d+=2;ua=true;note='组合技“异常追查”：伤害 +2。'}
-  if(id==='subseq_cash'&&m.noReply){d*=2;ur=true;note+=(ua?' ':'')+'组合技“替代程序”：伤害翻倍。';if(ua)note='组合技“异常追查”+“替代程序”。'}}
+  if(meth&&meth.alt&&m.noReply&&m.acct==='应收账款'){d*=2;ur=true;note=ua?'组合技“异常追查”+“替代程序”。':'组合技“替代程序”：伤害翻倍。'}}
  return{d,note,ua,ur}}
 
-function clickCard(i){if(B.over||B.busy)return;const id=B.hand[i],c=CARD[id];if(c.ty==='curse'){log(`“${c.n}”无法打出。`);render();return}
- if(!c.tgt){play(i,null);return}
- const al=alive();if(al.length===1){play(i,B.mons.indexOf(al[0]));return}
+function clickCard(i){if(B.over||B.busy)return;const id=B.hand[i],c=cardOf(id);if(c.ty==='curse'){log(`“${c.n}”无法打出。`);fx('txt',{txt:'无法打出',cls:'miss'});render();return}
+ if(B.locked===cid(id)){log(`本回合不能使用“${c.n}”（底稿被调阅）。`);fx('txt',{txt:'被调阅，本回合不能用',cls:'warn'});render();return}
+ if(!c.tgt){play(i,null,0);return}
+ const al=alive();if(al.length===1){choose(i,B.mons.indexOf(al[0]));return}
  B.sel=B.sel===i?null:i;render()}
-function play(i,mi){if(B.over||B.busy)return;const id=B.hand[i],c=CARD[id],m=mi==null?null:B.mons[mi];const cost=costOf(id,m);const from=UI.flyFrom;UI.flyFrom=null;
- if(cost>B.hours){log(`工时不足：“${c.n}”需要 ${cost} 工时。`);fx('txt',{txt:'工时不足',cls:'miss'});B.sel=null;render();return}
- fx('fly',{from,ty:c.ty,name:c.n,mi});const D=300;
- B.hours-=cost;B.hand.splice(i,1);B.disc.push(id);B.sel=null;if(c.ty==='subst'){B.firstSubst=false}
- if(id==='team_talk'){B.skeptic=true;const u=alive().find(x=>!x.rev);if(u){u.rev=true;u.flip=true;fx('reveal',{mi:B.mons.indexOf(u),delay:D+300})}drawN(2);B.deal=true;fx('banner',{txt:'职业怀疑！',cls:'skill',delay:D-60});log('项目组讨论：获得职业怀疑'+(u?`，揭示了${u.n}`:'')+'，抽 2 张牌。')}
- else if(id==='mgmt_talk'){B.adj=Math.min(.95,B.adj+.3);fx('banner',{txt:`更正概率 ${Math.round(B.adj*100)}%`,cls:'skill',delay:D-60});log(`与管理层沟通：同意更正错报的概率提高到 ${Math.round(B.adj*100)}%。`)}
+function choose(i,mi){const c=cardOf(B.hand[i]);B.sel=null;if(!c.m||c.m.length===1){play(i,mi,0);return}UI.pick={i,mi};render()}
+function play(i,mi,mj){if(B.over||B.busy)return;const id=B.hand[i],k=cid(id),c=CARD[k],m=mi==null?null:B.mons[mi],meth=c.m?c.m[mj||0]:null;const cost=costOf(id,m);const from=UI.flyFrom;UI.flyFrom=null;const nm=c.n+(upg(id)?'+':'');
+ if(cost>B.hours){log(`工时不足：“${nm}”需要 ${cost} 工时。`);fx('txt',{txt:'工时不足',cls:'miss'});render();return}
+ fx('fly',{from,ty:c.ty,name:meth&&c.m.length>1?meth.n:nm,mi});const D=300;
+ B.hours-=cost;B.hand.splice(i,1);B.disc.push(id);if(c.ty==='subst'){B.firstSubst=false}
+ if(k==='team_talk'){B.skeptic=true;const u=alive().find(x=>!x.rev);if(u){u.rev=true;u.flip=true;fx('reveal',{mi:B.mons.indexOf(u),delay:D+300})}drawN(2);B.deal=true;fx('banner',{txt:'职业怀疑！',cls:'skill',delay:D-60});log('项目组讨论：获得职业怀疑'+(u?`，揭示了${u.n}`:'')+'，抽 2 张牌。')}
+ else if(k==='mgmt_talk'){B.adj=Math.min(.95,B.adj+.3);fx('banner',{txt:`更正概率 ${Math.round(B.adj*100)}%`,cls:'skill',delay:D-60});log(`与管理层沟通：同意更正错报的概率提高到 ${Math.round(B.adj*100)}%。`)}
  else if(m){
-  if(id==='observe'){if(!m.rev)m.flip=true;m.rev=true;drawN(1);fx('reveal',{mi,delay:D});log(`观察与检查：揭示了${m.n}（${m.acct} · ${m.asr}${m.trait?'，特性：'+m.trait:''}${m.fraud?'，舞弊':''}${m.dis?'，可能有合理解释':''}），抽 1 张牌。`)}
-  else if(id==='ctrl_test'&&!m.boss){const ok=B.ctrlRoll[m.cy];B.ctrl[m.cy]=ok?'ok':'bad';if(!m.rev)m.flip=true;m.rev=true;fx('ctrl',{mi,ok,delay:D});
-   log(ok?`控制测试：${CYC[m.cy]}循环的控制运行有效，本案件该循环实质性程序工时 −1。`+(m.fraud?'但这是舞弊导致的特别风险，应当专门实施实质性程序，不减免。':''):`控制测试：${CYC[m.cy]}循环的控制运行无效，不能信赖，需依靠实质性程序。`)}
-  else if(id==='confirm_ar'&&!m.boss&&entry(id,m)&&!has('confirm_center')&&Math.random()<.25){m.noReply=true;fx('txt',{mi,txt:'未回函…',cls:'miss',delay:D});log('函证未回函：可以接着“检查期后回款”作为替代程序（伤害翻倍）。')}
-  else{let {d,note,ua,ur}=dmgOf(id,m);
-   if((id==='inquiry'||id==='analytic')&&!m.rev){m.rev=true;m.flip=true;fx('reveal',{mi,delay:D+380})}
-   if(id==='analytic'&&!m.dis&&!m.boss){m.anom=true;fx('txt',{mi,txt:'标记异常！',cls:'gold',dy:-30,delay:D+200})}
-   if(id==='inquiry'&&d>0&&m.hp+m.sh-d<1){d=Math.max(0,m.hp+m.sh-1);note='询问本身不足以提供充分适当的证据，打不掉最后 1 点。'}
+  if(m.boss){const cat=k==='confirm'?'ext':k==='analytic'?'ana':(k==='recalc'||k==='observe'||k==='reperform'||(meth&&meth.cnt))?'direct':null;
+   if(cat&&!B.bchain[cat]){B.bchain[cat]=true;fx('banner',{txt:`底稿要点达成 · ${BCHAIN[cat]}`,cls:'skill',delay:D-60});log(`底稿要点达成：${BCHAIN[cat]}。`)}}
+  if(!m.boss&&meth&&meth.rv){if(!m.rev)m.flip=true;m.rev=true;drawN(1);B.deal=true;fx('reveal',{mi,delay:D});log(`观察：揭示了${m.n}（${m.acct} · ${m.asr}${m.trait?'，特性：'+m.trait:''}${m.fraud?'，舞弊':''}${m.dis?'，可能有合理解释':''}），抽 1 张牌。`)}
+  else if(k==='reperform'&&!m.boss){if(m.elite){m.rev=true;log('重新执行：管理层可以凌驾于控制之上，控制测试无法应对这类风险。');fx('txt',{mi,txt:'控制可能被凌驾',cls:'miss',delay:D})}
+   else{const ok=B.ctrlRoll[m.cy];B.ctrl[m.cy]=ok?'ok':'bad';if(!m.rev)m.flip=true;m.rev=true;fx('ctrl',{mi,ok,delay:D});
+   log(ok?`重新执行：${CYC[m.cy]}循环的控制运行有效，本案件该循环实质性程序工时 −1。`+(m.fraud?'但这是舞弊导致的特别风险，应当专门实施实质性程序，不减免。':''):`重新执行：${CYC[m.cy]}循环的控制运行无效，不能信赖，需依靠实质性程序。`)}}
+  else if(k==='confirm'&&meth&&meth.reply&&!m.boss&&entry(meth,m)&&!has('confirm_center')&&Math.random()<.25){m.noReply=true;fx('txt',{mi,txt:'未回函…',cls:'miss',delay:D});log('函证未回函：可以接着用“检查 → 检查期后付款与回款”作为替代程序（伤害翻倍）。')}
+  else{let {d,note,ua,ur}=dmgOf(id,mj,m);
+   if((k==='inquiry'||k==='analytic')&&!m.rev){m.rev=true;m.flip=true;fx('reveal',{mi,delay:D+380})}
+   if(k==='analytic'&&!m.dis&&!m.boss&&!m.elite){m.anom=true;fx('txt',{mi,txt:'标记异常！',cls:'gold',dy:-30,delay:D+200})}
+   if(m.chain&&meth&&meth.ch&&m.chain[meth.ch]===false&&d>0){m.chain[meth.ch]=true;fx('banner',{txt:`证据链 · ${ECHAIN[meth.ch]}`,cls:'skill',delay:D-60})}
+   if(k==='inquiry'&&d>0&&m.hp+m.sh-d<1){d=Math.max(0,m.hp+m.sh-1);note='询问本身不足以提供充分适当的证据，打不掉最后 1 点。'}
    if(ua){m.anom=false;fx('banner',{txt:'组合技 · 异常追查',delay:D-80})}if(ur){m.noReply=false;fx('banner',{txt:'组合技 · 替代程序',delay:D-80})}
-   const sh=Math.min(m.sh,d);m.sh-=sh;m.hp-=d-sh;if(d>0)fx('hit',{mi,d,blocked:sh,ty:c.ty,delay:D});else fx('txt',{mi,txt:'无效',cls:'miss',delay:D});
-   log(`${c.n} → ${m.n}：${d>0?'造成 '+d+' 点':'没有效果'}${sh?'（护盾抵消 '+sh+'）':''}。${note}`);
+   const sh=Math.min(m.sh,d);let real=d-sh;
+   if(((m.elite&&!chainOk(m))||(m.boss&&!bossOk()))&&m.hp-real<1){real=Math.max(0,m.hp-1);note=(note?note+' ':'')+(m.boss?'底稿要点还没齐，无法得出检查结论。':'证据链未完成，无法得出结论。')}
+   m.sh-=sh;m.hp-=real;m.hit=(m.hit||0)+real+sh;
+   if(d>0)fx('hit',{mi,d:real+sh,blocked:sh,ty:c.ty,delay:D});else fx('txt',{mi,txt:'不恰当',cls:'miss',delay:D});
+   log(`${meth&&c.m.length>1?meth.n:nm} → ${m.n}：${d>0?'造成 '+(real+sh)+' 点':'没有效果'}${sh?'（护盾抵消 '+sh+'）':''}。${note}`);
    if(m.hp<=0)defeat(m)}}
  render();
  if(!B.boss&&!alive().length){B.over=true;setTimeout(toReport,500)}}
@@ -491,6 +515,9 @@ function actMon(m){const indep=S.deck.includes('curse_indep'),mi=B.mons.indexOf(
  if(k==='atk'){fx('atk',{mi});hurt(m.boss&&indep?n*2:n,`${m.n}的攻击`+(m.boss&&indep?'（独立性受损，翻倍）':''),190)}
  else if(k==='hide'){if(B.skeptic&&m.fraud){log(`组合技“怀疑之眼”：${m.n}的隐藏失效。`);fx('banner',{txt:'组合技 · 怀疑之眼'})}else{m.sh+=n;log(`${m.n}隐藏了证据：护盾 +${n}。`);fx('shield',{mi,n})}}
  else if(k==='press'){B.disc.push('curse_time');log(`${m.n}施压：牌堆加入“时间紧迫”。`);fx('press',{mi})}
+ else if(k==='destroy'){if((m.hit||0)>=5){log(`你本回合对${m.n}造成了 ${m.hit} 点伤害，凭证保住了。`);fx('txt',{mi,txt:'阻止成功',cls:'heal'})}else{B.destroyNext=2;log(`${m.n}准备销毁凭证：下回合开始时你会失去 2 张手牌。`);fx('atk',{mi});fx('txt',{mi,txt:'销毁凭证！',cls:'warn',delay:200})}}
+ else if(k==='cover'){const others=alive().filter(x=>x!==m);others.forEach(x=>{x.sh+=2;fx('shield',{mi:B.mons.indexOf(x),n:2})});if(!others.length){m.sh+=2;fx('shield',{mi,n:2})}log(`${m.n}掩护：其他风险获得护盾 +2。`)}
+ else if(k==='lock'){const opts=['inspect','confirm','recalc','analytic'];const t=pick(opts);B.lockNext=t;log(`${m.n}调阅底稿：下回合不能使用“${CARD[t].n}”。`);fx('txt',{mi,txt:`调阅“${CARD[t].n}”底稿`,cls:'warn'})}
  else if(k==='spread'){if(m.spawn&&!B.mons.some(x=>x.id===m.spawn)){const nm=mkMon(m.spawn,B.cs.P,B.cs.M);nm.spawned=true;B.mons.push(nm);log(`${m.n}蔓延：出现了${nm.n}（错报会影响关联科目）。`);fx('txt',{mi:B.mons.length-1,txt:'蔓延！',cls:'miss',delay:250})}else{fx('atk',{mi});hurt(2,`${m.n}的攻击`,190)}}}
 function finishTurn(){B.busy=false;
  if(S.rep<=0){B.over=true;render();setTimeout(()=>end(false,'声誉归零'),700);return}
@@ -526,25 +553,34 @@ function answer(i){const m=UI.modal;if(m.picked!=null)return;m.picked=i;const ok
 function closeQ(){const m=UI.modal;UI.modal=null;m.cb(m.picked===Q[m.qi].a)}
 
 /* ========== 奖励、商店、休整 ========== */
-const POOLC=Object.keys(CARD).filter(k=>CARD[k].ty!=='curse');
-function threeCards(){return shuffle(POOLC.slice()).slice(0,3)}
+const POOLC=['inquiry','observe','analytic','inspect','inspect','confirm','recalc','reperform','team_talk','mgmt_talk'];
+function threeCards(){const out=[];while(out.length<3){let k=pick(POOLC);if(out.some(x=>cid(x)===k))continue;if(CARD[k].ty!=='skill'&&Math.random()<.35)k+='+';out.push(k)}return out}
 function genShop(){const r=Object.keys(RELIC).filter(k=>!S.relics.includes(k));return{cards:threeCards().map(id=>({id,sold:false})),relic:r.length?pick(r):null,relicSold:false,healed:false,removed:false,removing:false}}
 
 /* ========== 结束 ========== */
 function end(win,why){const rec=store.get('auditYearBest')||{runs:0,wins:0};rec.runs++;if(win)rec.wins++;store.set('auditYearBest',rec);UI={end:{win,why,rec}};S.screen='end';render()}
 
 /* ========== 渲染 ========== */
-function cardHTML(id,i,opts={}){const c=CARD[id];const m=opts.m;const cost=opts.inBattle?costOf(id,m):c.c;
- const tg=c.t?c.t.map(e=>`${e[0]}·${e[1]} <b>${e[2]+(c.ext?1:0)}</b>`).join('<br>'):(c.any!=null?`任意目标 <b>${c.any}</b>`:'');
- return`<button class="card${opts.sel?' sel':''}${opts.no?' no':''}${opts.deal!=null?' deal':''}" ${opts.deal!=null?`style="animation-delay:${opts.deal*70}ms"`:''} data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}，工时 ${cost}">
+function cardHTML(id,i,opts={}){const c=cardOf(id),up=upg(id);const m=opts.m;const cost=opts.inBattle?costOf(id,m):c.c;const locked=opts.inBattle&&B&&B.locked===cid(id);
+ const ms=c.m&&c.m.length>1?`<div class="tg">${c.m.map(x=>x.n.replace(/：.*$/,'')).filter((x,k,a)=>a.indexOf(x)===k).join(' · ')}</div>`:'';
+ return`<button class="card${opts.sel?' sel':''}${opts.no||locked?' no':''}${opts.deal!=null?' deal':''}" ${opts.deal!=null?`style="animation-delay:${opts.deal*70}ms"`:''} data-a="${opts.act||'card'}" data-i="${i}" aria-label="${c.n}${up?'+':''}，工时 ${cost}">
  <div class="hd"><span class="cost">${c.ty==='curse'?'×':cost}</span><span class="tp t-${c.ty}">${TYN[c.ty]}</span></div>
- <div class="cn">${c.n}</div><div class="tg">${tg}</div><div class="ds" title="${c.d}">${c.d}</div></button>`}
+ <div class="cn">${c.n}${up?'<span class="gold">+</span>':''}</div>${locked?'<div class="tg bad">本回合被调阅</div>':''}${ms}${up?'<div class="tg gold">伤害 +1</div>':''}<div class="ds" title="${c.d}">${c.d}</div></button>`}
+function pickHTML(){const p=UI.pick,id=B.hand[p.i],c=cardOf(id),m=B.mons[p.mi];
+ return`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="选择做法"><span class="chip">${c.n}${upg(id)?'+':''} → ${m.n}</span>
+ <h3 style="margin:8px 0 2px">选择具体做法</h3><p class="small muted" style="margin:0 0 6px">${m.boss?'监管检查':m.acct+' · '+(m.rev?m.asr:'？')}${m.rev||m.boss?'':'（认定未揭示，从线索判断）'}</p>
+ ${m.boss?'':`<p class="small" style="margin:0 0 8px">${m.clue}</p>`}
+ ${c.m.map((x,j)=>`<button class="opt" data-a="meth" data-i="${j}"><b>${x.n}</b><br><span class="small muted">${x.d}</span></button>`).join('')}
+ <div class="row actbar"><button class="btn" data-a="closepick">取消</button></div></div></div>`}
 function intentTxt(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');
- return{atk:`攻击 ${n}`,hide:`隐藏 +${n}`,press:'施压',spread:'蔓延'}[k]}
+ return{atk:`攻击 ${n}`,hide:`隐藏 +${n}`,press:'施压',spread:'蔓延',destroy:'销毁凭证（本回合打它 ≥5 点可阻止）',cover:'掩护同伙（其他怪物护盾 +2）',lock:'调阅底稿（下回合锁定一类程序）'}[k]}
 function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis?'dis':m.cy;const pickable=B.sel!=null&&!m.dead;
  const asr=m.rev?m.asr:'？';const tags=[];if(m.rev){if(m.fraud)tags.push('<span class="chip bad">舞弊</span>');if(m.trait)tags.push(`<span class="chip">${m.trait}</span>`);if(m.global)tags.push('<span class="chip">全局</span>')}
  if(m.anom)tags.push('<span class="chip gold">异常</span>');if(m.noReply)tags.push('<span class="chip">未回函</span>');
- if(!m.boss&&B.ctrl[m.cy])tags.push(`<span class="chip">${B.ctrl[m.cy]==='ok'?'控制有效':'控制无效'}</span>`);
+ if(m.chain)Object.entries(m.chain).forEach(([k,v])=>tags.push(`<span class="chip ${v?'good':''}">${v?'✓':'○'} ${ECHAIN[k]}</span>`));
+ if(m.boss&&B.bchain)Object.entries(B.bchain).forEach(([k,v])=>tags.push(`<span class="chip ${v?'good':''}">${v?'✓':'○'} ${BCHAIN[k]}</span>`));
+ if(m.boss&&B.locked)tags.push(`<span class="chip bad">已调阅：${CARD[B.locked].n}</span>`);
+ if(!m.boss&&!m.elite&&B.ctrl[m.cy])tags.push(`<span class="chip">${B.ctrl[m.cy]==='ok'?'控制有效':'控制无效'}</span>`);
  let stamp='';if(m.dead&&!m.boss)stamp=m.dis?'<span class="stamp good">无错报</span>':`<span class="stamp ${m.adj?'good':'bad'}">${m.adj?'已更正':'未更正'}</span>`;
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
  ${stamp}<div class="spr${m.sh&&!m.dead?' shielded':''}">${spr(m.sp,pal,m.boss?6:5)}${m.sh&&!m.dead?`<span class="shd">${shieldIcon()}${m.sh}</span>`:''}</div>
@@ -563,7 +599,7 @@ function render(){applySeason();if(!S){app.innerHTML=titleHTML();runFX();return}
  if(sc==='map')h+=mapHTML();else if(sc==='battle')h+=battleHTML();else if(sc==='report')h+=reportHTML();
  else if(sc==='reward')h+=rewardHTML();else if(sc==='event')h+=eventHTML();else if(sc==='train')h+=trainHTML();
  else if(sc==='shop')h+=shopHTML();else if(sc==='rest')h+=restHTML();else if(sc==='end')h+=endHTML();
- if(UI.view)h+=viewHTML();if(UI.modal)h+=qHTML();app.innerHTML=h;if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
+ if(UI.view)h+=viewHTML();if(UI.pick&&B)h+=pickHTML();if(UI.modal)h+=qHTML();app.innerHTML=h;if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
  S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false});B.deal=false;B.lastHours=B.hours}runFX();
  const f=app.querySelector('.overlay .opt,.overlay .btn.main');if(f&&UI.modal)f.focus({preventScroll:true})}
 function titleHTML(){const rec=store.get('auditYearBest');return`<div class="title"><div><h1>审计年度</h1>
@@ -639,7 +675,7 @@ function battleHTML(){const cs=B.cs,one=alive().length===1?alive()[0]:null;
  <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险案件</span>':''}</div>
  <div class="mons">${B.mons.map(monHTML).join('')}</div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
- <div class="tray"> <div class="hand">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:CARD[id].ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
+ <div class="tray"> <div class="hand">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
  ${B.sel!=null&&alive().length>1?`<div class="tgtbar"><span class="small muted">打给：</span>${alive().map(m=>`<button class="btn sm tgt" data-a="mon" data-i="${B.mons.indexOf(m)}">${m.n}</button>`).join('')}<button class="btn sm" data-a="cancel">取消</button></div>`:''}
 <div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
  <span class="small muted pile">抽牌堆 ${B.draw.length} · 弃牌堆 ${B.disc.length}</span>${B.sel!=null?'<span class="small gold">选择一只怪物作为目标</span>':''}<span class="sp"></span>
@@ -696,10 +732,12 @@ function viewHTML(){let h='';
  else h=`<h2>规则</h2>
  <p><b>目标</b>：走完审计年度地图，在每个案件中查清风险怪物、出具正确的审计意见，最后通过监管检查。声誉归零则失败。</p>
  <p><b>回合</b>：每回合 3 工时、抽 5 张牌。点卡牌再点怪物即可出牌。每个案件最多 5 回合，期限到时没查清的怪物算作审计范围受限。</p>
- <p><b>认定匹配</b>：实质性程序只对卡上写明的“科目·认定”有效。怪物未揭示时只显示科目，你需要从线索判断认定；没先了解风险就出手，伤害 −1。</p>
- <p><b>风险评估</b>：询问、分析程序、观察可以揭示怪物。询问打不掉最后 1 点，对舞弊无效。干扰项看似可疑但有合理解释，用分析程序加其他证据查清。</p>
- <p><b>控制测试</b>：某循环控制有效时，该循环实质性程序工时 −1；舞弊属于特别风险，不减免。</p>
- <p><b>组合技</b>：分析程序标记“异常”后接实质性程序，伤害 +2；函证未回函后接检查期后回款，伤害翻倍；项目组讨论后，舞弊怪物的隐藏失效。</p>
+ <p><b>出牌</b>：卡牌是审计程序的类型（检查、观察、询问、函证、重新计算、重新执行、分析程序）。点卡 → 选目标 → 选具体做法（例如检查要选逆查还是顺查）。做法恰当才有伤害，不恰当时会说明它针对的是哪个认定。</p>
+ <p><b>风险</b>：怪物未揭示时只显示科目，需要从线索判断认定；没先了解风险就出手，伤害 −1。询问打不掉最后 1 点，对舞弊无效。干扰项看似可疑但有合理解释，用分析程序加其他证据查清。</p>
+ <p><b>控制测试</b>：重新执行发现某循环控制有效时，该循环实质性程序工时 −1；舞弊属于特别风险，不减免。</p>
+ <p><b>精英怪</b>：凌驾之眼要完成准则要求的三项程序（测试会计分录、复核会计估计偏向、评价非常规交易）才能打倒；它会销毁凭证（当回合打它 5 点以上可阻止）和掩护同伙。</p>
+ <p><b>监管检查</b>：底稿要同时包含外部证据（函证）、直接获取的证据（重新计算、观察、重新执行、抽盘）和分析程序，否则打不掉最后 1 点；检查官会调阅底稿，下回合锁定一类程序。</p>
+ <p><b>组合技</b>：分析程序标记“异常”后接实质性程序，伤害 +2；函证应收账款未回函后，接“检查期后付款与回款”，伤害翻倍；项目组讨论后，舞弊怪物的隐藏失效。</p>
  <table><thead><tr><th>原因</th><th>重大不广泛</th><th>重大且广泛</th></tr></thead><tbody><tr><td>未更正错报</td><td>保留</td><td>否定</td></tr><tr><td>审计范围受限</td><td>保留</td><td>无法表示</td></tr></tbody></table>
  <p class="small muted">都不重大时，发表无保留意见。依据：审计准则第1502号。</p>`;
  return`<div class="overlay" data-a="closeview"><div class="modal" role="dialog" aria-modal="true" data-stop="1">${h}<div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="closeview">关闭</button></div></div></div>`}
@@ -717,10 +755,12 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(a==='closeview'){UI.view=null;render();return}
  if(a==='ans'){answer(i);return}
  if(a==='closeq'){closeQ();render();return}
- if(UI.modal)return;
+ if(a==='meth'&&UI.pick){const p=UI.pick;UI.pick=null;play(p.i,p.mi,i);return}
+ if(a==='closepick'){UI.pick=null;render();return}
+ if(UI.modal||UI.pick)return;
  if(a==='enter')enter(k);
  else if(a==='card'){UI.flyFrom=el.getBoundingClientRect();clickCard(i)}
- else if(a==='mon'&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;play(B.sel,i)}
+ else if(a==='mon'&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;choose(B.sel,i)}
  else if(a==='endturn')endTurn();
  else if(a==='cancel'){B.sel=null;render()}
  else if(a==='reason'){UI.rep.reason=k;UI.rep.err='';render()}
@@ -728,12 +768,12 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  else if(a==='submit')submitReport();
  else if(a==='toreward'){if(S.rep<=0){end(false,'声誉归零');return}UI.rw={cards:threeCards(),relics:B.cs.elite?shuffle(Object.keys(RELIC).filter(x=>!S.relics.includes(x))).slice(0,2):null};if(UI.rw.relics&&!UI.rw.relics.length)UI.rw.relics=null;go('reward')}
  else if(a==='relic'){S.relics.push(k);UI.rw.relicDone=true;fx('banner',{txt:'获得遗物：'+RELIC[k].n,cls:'skill'});render()}
- else if(a==='take'||a==='skip'){if(a==='take'){S.deck.push(UI.rw.cards[i]);fx('banner',{txt:'加入卡组：'+CARD[UI.rw.cards[i]].n,cls:'turn'})}if(UI.rw.train){nextLayer();return}
+ else if(a==='take'||a==='skip'){if(a==='take'){S.deck.push(UI.rw.cards[i]);fx('banner',{txt:'加入卡组：'+cardOf(UI.rw.cards[i]).n+(upg(UI.rw.cards[i])?'+':''),cls:'turn'})}if(UI.rw.train){nextLayer();return}
   const cys=[B.cs.cyc,'general'];ask(pickQ(cys),ok=>{if(ok)addFee(10);nextLayer()},'考点小测 · 答对审计费 +10')}
  else if(a==='evopt'){const o=EVENTS[UI.ev].ops[i];UI.evPicked=i;if(o.fx.fee)addFee(o.fx.fee);if(o.fx.rep>0)heal(o.fx.rep);if(o.fx.rep<0){S.rep=Math.max(0,S.rep+o.fx.rep);fx('hurt',{n:-o.fx.rep})}if(o.fx.curse){S.deck.push('curse_indep');fx('banner',{txt:'获得诅咒：独立性受损',cls:'turn',delay:200})}render()}
  else if(a==='next'){if(S.rep<=0){end(false,'声誉归零');return}nextLayer()}
  else if(a==='trainq')ask(pickQ(['sales','purchase','inventory','general']),ok=>{if(ok){UI.rw={cards:threeCards(),train:true,title:'培训：选择一张新卡'};S.screen='reward'}else nextLayer()},'培训考核');
- else if(a==='buy'){const x=UI.shop.cards[i];if(x.sold)return;if(!canPay(el,40))return;S.fee-=40;x.sold=true;S.deck.push(x.id);fx('banner',{txt:'购入：'+CARD[x.id].n,cls:'turn'});render()}
+ else if(a==='buy'){const x=UI.shop.cards[i];if(x.sold)return;if(!canPay(el,40))return;S.fee-=40;x.sold=true;S.deck.push(x.id);fx('banner',{txt:'购入：'+cardOf(x.id).n+(upg(x.id)?'+':''),cls:'turn'});render()}
  else if(a==='buyrelic'){if(!canPay(el,80))return;S.fee-=80;UI.shop.relicSold=true;S.relics.push(UI.shop.relic);fx('banner',{txt:'获得遗物：'+RELIC[UI.shop.relic].n,cls:'skill'});render()}
  else if(a==='heal'){if(!canPay(el,30))return;S.fee-=30;UI.shop.healed=true;heal(6);render()}
  else if(a==='rm'){if(!canPay(el,50))return;UI.shop.removing=true;render()}
