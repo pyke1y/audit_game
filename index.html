@@ -116,8 +116,17 @@ td.n{text-align:right;white-space:nowrap}
 .err{color:var(--bad);font-size:13px;min-height:20px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .note{font-size:12px;color:var(--soft);margin-top:14px}
+.tgtbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:4px 0 6px}
+.tgtbar .tgt{border-color:var(--accent)}
+.dock .btn.main{margin-left:auto}
 .tray{position:sticky;bottom:0;z-index:5;background:var(--bg);padding-top:6px;margin:0 calc(-1 * max(3vw,12px));padding-left:max(3vw,12px);padding-right:max(3vw,12px);border-top:3px solid var(--line)}
 @media(max-width:600px){
+ .actbar{position:sticky;bottom:0;z-index:4;justify-content:flex-end;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:8px}
+ .actbar .btn{min-width:116px;min-height:48px}
+ .modal .actbar{background:var(--panel)}
+ .overlay{align-items:flex-end;padding:0}.overlay .modal{border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:0}
+ .tgtbar .btn{min-height:44px}
+ .tray{padding-bottom:calc(6px + env(safe-area-inset-bottom))}.dock{padding-bottom:6px}.dock .btn.main{min-height:48px;min-width:120px}
  .coin{display:block}
  body{font-size:14px}#app{padding:8px 10px 0}h2{font-size:21px}
  .top{padding:6px 10px;gap:4px 10px;border-radius:14px;margin-bottom:8px}.top{flex-wrap:nowrap;font-size:12.5px}.top .ttl,.top .prog,.top .lbl,.top .sp{display:none}.top .stat{gap:4px;font-size:12.5px}.bar{width:52px}.season{font-size:12px;padding:2px 8px 2px 3px}.top .btn.sm{min-height:36px;padding:2px 9px;font-size:12px;margin-left:auto}.top .btn.sm+.btn.sm{margin-left:0}
@@ -630,10 +639,11 @@ function battleHTML(){const cs=B.cs,one=alive().length===1?alive()[0]:null;
  <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险案件</span>':''}</div>
  <div class="mons">${B.mons.map(monHTML).join('')}</div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
- <div class="tray"><div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
+ <div class="tray"> <div class="hand">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:CARD[id].ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
+ ${B.sel!=null&&alive().length>1?`<div class="tgtbar"><span class="small muted">打给：</span>${alive().map(m=>`<button class="btn sm tgt" data-a="mon" data-i="${B.mons.indexOf(m)}">${m.n}</button>`).join('')}<button class="btn sm" data-a="cancel">取消</button></div>`:''}
+<div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
  <span class="small muted pile">抽牌堆 ${B.draw.length} · 弃牌堆 ${B.disc.length}</span>${B.sel!=null?'<span class="small gold">选择一只怪物作为目标</span>':''}<span class="sp"></span>
- <button class="btn main" data-a="endturn" ${B.busy||B.over?'disabled':''}>${B.busy?'怪物行动中…':'结束回合'}</button></div>
- <div class="hand">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,no:CARD[id].ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div></div>`}
+ <button class="btn main" data-a="endturn" ${B.busy||B.over?'disabled':''}>${B.busy?'怪物行动中…':'结束回合'}</button></div></div>`}
 function reportHTML(){const cs=B.cs,r=UI.rep;
  const rows=cs.mons.map(m=>{let st;if(!m.dead)st=`<span class="bad">未查清：审计范围受限</span>，涉及金额 ${fmt(m.exp)} 万元`;else if(m.dis)st='<span class="good">已查清：有合理解释，无错报</span>';else st=`已查清：错报 ${fmt(m.mis)} 万元，<span class="${m.adj?'good':'bad'}">管理层${m.adj?'已更正':'拒绝更正'}</span>`;
   return`<tr><td>${m.n}<div class="small muted">${m.acct} · ${m.asr}${m.global?' · 全局影响':''}</div></td><td>${st}</td></tr>`}).join('');
@@ -642,34 +652,34 @@ function reportHTML(){const cs=B.cs,r=UI.rep;
  <p class="small muted">游戏规则：合计金额 ≥ 重要性为“重大”；超过利润总额 50%、影响 3 个及以上科目，或带“全局影响”为“广泛”。这是简化规则，实务中需要职业判断。</p>`;
  if(!r.res){h+=`<h3 style="margin-top:12px">1. 判断理由</h3>${Object.entries(REASONS).map(([k,v])=>`<button class="opt${r.reason===k?' chosen':''}" data-a="reason" data-k="${k}">${v}</button>`).join('')}
   <h3 style="margin-top:12px">2. 审计意见类型</h3><div class="grid3">${OPS.map((o,i)=>`<button class="opt${r.op===i?' chosen':''}" data-a="op" data-i="${i}">${o}</button>`).join('')}</div>
-  <div class="err">${r.err}</div><button class="btn main" data-a="submit">签发报告</button></div>`}
+  <div class="err">${r.err}</div><div class="row actbar"><button class="btn main" data-a="submit">签发报告</button></div></div>`}
  else{const{J,opOk,rsOk,fee,rep}=r.res;
   h+=`<div class="exp"><h3 class="${opOk&&rsOk?'good':opOk?'gold':'bad'}">${opOk&&rsOk?'判断正确':opOk?'意见类型正确，但理由不对':'意见类型错误'}</h3>
   <p>正确答案：<b>${OPS[J.op]}</b>。理由：${J.reasons.map(k=>REASONS[k]).join('；或')}。</p>
   <p class="small">未更正错报合计 ${fmt(J.misT)} 万元${J.misM?'（重大'+(J.misP?'且广泛':'')+'）':'（不重大）'}；审计范围受限涉及 ${fmt(J.scT)} 万元${J.scM?'（重大'+(J.scP?'且广泛':'')+'）':'（不重大）'}；重要性 ${fmt(J.M)} 万元。</p>
   <p class="small muted">依据：审计准则第1502号——在审计报告中发表非无保留意见</p>
   <p>审计费 +${fee}${rep?`，声誉 ${rep>0?'+':''}${rep}`:''}${!(opOk&&rsOk)?'，这份底稿会被监管检查抽查':''}。</p></div>
-  <div class="row" style="margin-top:12px"><button class="btn main" data-a="toreward">领取奖励</button></div></div>`}
+  <div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="toreward">领取奖励</button></div></div>`}
  return h}
 function rewardHTML(){const rw=UI.rw;let h=`<div class="panel"><h2>${rw.title||'案件奖励'}</h2>`;
  if(rw.relics&&!rw.relicDone){h+=`<h3>选择一个遗物</h3><div class="grid3">${rw.relics.map(k=>`<button class="opt" data-a="relic" data-k="${k}"><b>${RELIC[k].n}</b><br><span class="small muted">${RELIC[k].d}</span></button>`).join('')}</div>`}
- else{h+=`<p class="muted small">选一张卡加入卡组，或者跳过以保持卡组精简。</p><div class="hand">${rw.cards.map((id,i)=>cardHTML(id,i,{act:'take'})).join('')}</div><button class="btn" data-a="skip">跳过</button>`}
+ else{h+=`<p class="muted small">选一张卡加入卡组，或者跳过以保持卡组精简。</p><div class="hand">${rw.cards.map((id,i)=>cardHTML(id,i,{act:'take'})).join('')}</div><div class="row actbar"><button class="btn" data-a="skip">跳过</button></div>`}
  return h+'</div>'}
 function eventHTML(){const e=EVENTS[UI.ev];let h=`<div class="panel"><h2>${e.t}</h2><p style="font-size:16px">${e.s}</p>`;
  if(UI.evPicked==null)h+=e.ops.map((o,i)=>`<button class="opt" data-a="evopt" data-i="${i}">${o.l}</button>`).join('');
- else h+=`<div class="exp"><p><b>${e.ops[UI.evPicked].r}</b></p><p>${e.e}</p><p class="small muted">依据：${e.b}</p></div><div class="row" style="margin-top:12px"><button class="btn main" data-a="next">继续</button></div>`;
+ else h+=`<div class="exp"><p><b>${e.ops[UI.evPicked].r}</b></p><p>${e.e}</p><p class="small muted">依据：${e.b}</p></div><div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="next">继续</button></div>`;
  return h+'</div>'}
-function trainHTML(){return`<div class="panel"><h2>培训</h2><p>回答一道题。答对后，从 3 张卡中选 1 张加入卡组；答错则看解析，不获得新卡。</p><div class="row"><button class="btn main" data-a="trainq">开始答题</button><button class="btn" data-a="next">离开</button></div></div>`}
+function trainHTML(){return`<div class="panel"><h2>培训</h2><p>回答一道题。答对后，从 3 张卡中选 1 张加入卡组；答错则看解析，不获得新卡。</p><div class="row actbar"><button class="btn" data-a="next">离开</button><button class="btn main" data-a="trainq">开始答题</button></div></div>`}
 function shopHTML(){const sh=UI.shop;let h=`<div class="panel"><h2>商店</h2><p class="muted small">你有审计费 <b class="gold">${S.fee}</b>。</p>`;
- if(sh.removing){return h+`<h3>选择要移除的卡（50）</h3><div class="hand">${S.deck.map((id,i)=>cardHTML(id,i,{act:'remove'})).join('')}</div><button class="btn" data-a="cancelrm">取消</button></div>`}
+ if(sh.removing){return h+`<h3>选择要移除的卡（50）</h3><div class="hand">${S.deck.map((id,i)=>cardHTML(id,i,{act:'remove'})).join('')}</div><div class="row actbar"><button class="btn" data-a="cancelrm">取消</button></div></div>`}
  const pr=n=>`<span class="${S.fee<n?'bad':'gold'}">${n}</span>`;
  h+=`<h3>卡牌 · 每张 ${pr(40)}</h3><div class="hand">${sh.cards.map((x,i)=>x.sold?`<div class="card no"><div class="cn">已售出</div></div>`:cardHTML(x.id,i,{act:'buy',no:S.fee<40})).join('')}</div>
  <div class="grid3">${sh.relic?`<button class="opt" data-a="buyrelic" ${sh.relicSold?'disabled':''}><b>${RELIC[sh.relic].n} · ${pr(80)}</b><br><span class="small muted">${sh.relicSold?'已售出':RELIC[sh.relic].d}</span></button>`:''}
  <button class="opt" data-a="heal" ${sh.healed?'disabled':''}><b>恢复 6 点声誉 · ${pr(30)}</b><br><span class="small muted">${sh.healed?'已使用':'请团队喝杯奶茶'}</span></button>
  <button class="opt" data-a="rm" ${sh.removed?'disabled':''}><b>移除一张卡 · ${pr(50)}</b><br><span class="small muted">${sh.removed?'已使用':'让卡组更有针对性'}</span></button></div>
  <p class="small muted">价格显示为红色的项目，目前审计费不够。</p><p class="err shopmsg" aria-live="polite"></p>
- <div class="row" style="margin-top:12px"><button class="btn main" data-a="next">离开商店</button></div>`;return h+'</div>'}
-function restHTML(){const hasC=S.deck.includes('curse_indep');if(UI.restDone)return`<div class="panel"><h2>休整</h2><p>${UI.restDone}</p><button class="btn main" data-a="next">继续</button></div>`;
+ <div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="next">离开商店</button></div>`;return h+'</div>'}
+function restHTML(){const hasC=S.deck.includes('curse_indep');if(UI.restDone)return`<div class="panel"><h2>休整</h2><p>${UI.restDone}</p><div class="row actbar"><button class="btn main" data-a="next">继续</button></div></div>`;
  return`<div class="panel"><h2>休整</h2><p>年末的监管检查快到了，选一种方式调整状态。</p><div class="grid3">
  <button class="opt" data-a="rest"><b>好好休息</b><br><span class="small muted">恢复 9 点声誉</span></button>
  <button class="opt" data-a="review"><b>复习</b><br><span class="small muted">回答 2 道题：答对一道恢复 6 点，答错也恢复 1 点（两道全对共 12 点）${hasC?'；答对第一道时还会移除“独立性受损”':''}</span></button></div></div>`}
@@ -679,7 +689,7 @@ function endHTML(){const e=UI.end,mins=Math.max(1,Math.round((Date.now()-S.t0)/6
  <table><tbody><tr><td>用时</td><td class="n">约 ${mins} 分钟</td></tr><tr><td>完成案件</td><td class="n">${S.cases}</td></tr><tr><td>审计意见正确</td><td class="n">${S.opOk}/${S.cases}</td></tr><tr><td>答题正确率</td><td class="n">${S.qAll?Math.round(S.qOk/S.qAll*100):0}%（${S.qOk}/${S.qAll}）</td></tr><tr><td>问题底稿</td><td class="n">${S.problems.length} 份</td></tr></tbody></table>
  ${S.problems.length?`<h3 style="margin-top:16px">问题底稿</h3>${S.problems.map(p=>`<div class="exp small">${p.client}：你选了“${p.chose}”，应为“${p.right}”${p.chose===p.right?'（意见对，理由错）':''}。</div>`).join('')}`:''}
  ${wr.length?`<h3 style="margin-top:16px">答错的题</h3>${wr.map(q=>`<div class="exp small"><b>${q.q}</b><br>正确答案：${q.o[q.a]}<br>${q.e}<br><span class="muted">依据：${q.b}</span></div>`).join('')}`:''}
- <div class="row" style="margin-top:16px"><button class="btn main" data-a="start">再来一局</button></div></div>`}
+ <div class="row actbar" style="margin-top:16px"><button class="btn main" data-a="start">再来一局</button></div></div>`}
 function viewHTML(){let h='';
  if(UI.view==='deck'){const cnt={};(S?S.deck:START).forEach(id=>cnt[id]=(cnt[id]||0)+1);
   h=`<h2>卡组（${S?S.deck.length:START.length} 张）</h2><div class="hand" style="flex-wrap:wrap">${Object.keys(cnt).map(id=>cardHTML(id,0,{act:'none'}).replace('<div class="cn">',`<div class="cn">${cnt[id]>1?'×'+cnt[id]+' ':''}`)).join('')}</div>`}
@@ -692,11 +702,11 @@ function viewHTML(){let h='';
  <p><b>组合技</b>：分析程序标记“异常”后接实质性程序，伤害 +2；函证未回函后接检查期后回款，伤害翻倍；项目组讨论后，舞弊怪物的隐藏失效。</p>
  <table><thead><tr><th>原因</th><th>重大不广泛</th><th>重大且广泛</th></tr></thead><tbody><tr><td>未更正错报</td><td>保留</td><td>否定</td></tr><tr><td>审计范围受限</td><td>保留</td><td>无法表示</td></tr></tbody></table>
  <p class="small muted">都不重大时，发表无保留意见。依据：审计准则第1502号。</p>`;
- return`<div class="overlay" data-a="closeview"><div class="modal" role="dialog" aria-modal="true" data-stop="1">${h}<div class="row" style="margin-top:12px"><button class="btn main" data-a="closeview">关闭</button></div></div></div>`}
+ return`<div class="overlay" data-a="closeview"><div class="modal" role="dialog" aria-modal="true" data-stop="1">${h}<div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="closeview">关闭</button></div></div></div>`}
 function qHTML(){const m=UI.modal,q=Q[m.qi],done=m.picked!=null,ok=m.picked===q.a;
  return`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" data-stop="1"><span class="chip">${m.label} · ${CYC[q.cy]}</span><h3 style="margin:10px 0 4px;font-family:inherit;font-weight:600;font-size:17px">${q.q}</h3>
  ${q.o.map((o,i)=>`<button class="opt${done?(i===q.a?' right':i===m.picked?' wrong':''):''}" data-a="ans" data-i="${i}" ${done?'disabled':''}>${'ABCD'[i]}. ${o}</button>`).join('')}
- ${done?`<div class="exp"><b class="${ok?'good':'bad'}">${ok?'回答正确！':'回答错误。'}</b> ${q.e}<div class="small muted" style="margin-top:6px">依据：${q.b}</div></div><div class="row" style="margin-top:12px"><button class="btn main" data-a="closeq">继续</button></div>`:''}</div></div>`}
+ ${done?`<div class="exp"><b class="${ok?'good':'bad'}">${ok?'回答正确！':'回答错误。'}</b> ${q.e}<div class="small muted" style="margin-top:6px">依据：${q.b}</div></div><div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="closeq">继续</button></div>`:''}</div></div>`}
 
 /* ========== 事件处理 ========== */
 app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;
@@ -712,6 +722,7 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  else if(a==='card'){UI.flyFrom=el.getBoundingClientRect();clickCard(i)}
  else if(a==='mon'&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;play(B.sel,i)}
  else if(a==='endturn')endTurn();
+ else if(a==='cancel'){B.sel=null;render()}
  else if(a==='reason'){UI.rep.reason=k;UI.rep.err='';render()}
  else if(a==='op'){UI.rep.op=i;UI.rep.err='';render()}
  else if(a==='submit')submitReport();
