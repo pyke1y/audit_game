@@ -23,6 +23,19 @@
 :root[data-season=summer]{--bg:light-dark(#eef7ec,#16201a);--panel:light-dark(#fbfffa,#1f2b23);--panel2:light-dark(#ddefdc,#27372c);--line:light-dark(#c9e2c9,#344a3a);--accent:light-dark(#e07a2e,#f6a865);--ground:light-dark(#e1f0dc,#1f2c23)}
 :root[data-season=autumn]{--bg:light-dark(#fbf0e2,#221a15);--panel:light-dark(#fffaf1,#2d241d);--panel2:light-dark(#f4e1c9,#3a2e24);--line:light-dark(#eacfae,#4b3b2e);--accent:light-dark(#c95a2a,#f08a5a);--ground:light-dark(#f4e3cb,#2d241c)}
 body{transition:background-color .8s}
+/* 战斗场景：独立于季节 */
+:root[data-scene] #season{display:none}
+:root[data-scene=case]{--bg:light-dark(#f2ece1,#1d1916);--panel:light-dark(#fffdf8,#2a2420);--panel2:light-dark(#efe5d5,#362e28);--line:light-dark(#d9c9b1,#4a3f36);--ink:light-dark(#3d3240,#f3ebe4);--soft:light-dark(#7a6c80,#bfb0a6);--accent:light-dark(#d4583a,#ff8a6a);--ground:light-dark(#dde9d3,#223024);--fline:light-dark(#b9cfaa,#3c5a3f)}
+:root[data-scene=case] body{background-image:linear-gradient(light-dark(rgba(60,100,170,.07),rgba(255,255,255,.04)) 1px,transparent 1px),linear-gradient(90deg,light-dark(rgba(60,100,170,.07),rgba(255,255,255,.04)) 1px,transparent 1px);background-size:26px 26px}
+:root[data-scene=elite]{color-scheme:dark;--bg:#1c1220;--panel:#2a1b2e;--panel2:#3a2640;--line:#553a5c;--ink:#f7e9f2;--soft:#c9abc5;--accent:#ff6b5e;--ground:#2a1424;--fline:#7a2f42;--bad:#ff7a72;--good:#7fe0a8}
+:root[data-scene=elite] body{background-image:radial-gradient(ellipse at 50% 12%,rgba(255,80,80,.22),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 12px,transparent 12px 26px)}
+:root[data-scene=boss]{color-scheme:dark;--bg:#0e1c21;--panel:#15282e;--panel2:#1e383f;--line:#2f525b;--ink:#e9f6f3;--soft:#9fc6be;--accent:#e9b949;--ground:#122429;--fline:#8a7a3a;--bad:#ff8a80;--good:#7fe0b8}
+:root[data-scene=boss] body{background-image:radial-gradient(ellipse at 50% 0,rgba(233,185,73,.2),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 36px,transparent 36px 110px)}
+:root[data-scene] .field{border-color:var(--fline)}
+:root[data-scene=case] .field{background:var(--ground);background-image:radial-gradient(light-dark(rgba(80,120,70,.13),rgba(255,255,255,.05)) 1.2px,transparent 1.4px);background-size:14px 14px}
+:root[data-scene=elite] .field{background:radial-gradient(ellipse at 50% 110%,rgba(255,70,70,.3),transparent 65%),var(--ground)}
+:root[data-scene=boss] .field{background:radial-gradient(ellipse at 50% 110%,rgba(233,185,73,.22),transparent 65%),var(--ground)}
+.scene{display:inline-flex;align-items:center;gap:4px;padding:1px 10px;border-radius:99px;font-size:12.5px;font-weight:600;color:#fff;background:var(--accent)}
 #season{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 #app{position:relative;z-index:1}
 .pt{position:absolute;top:-24px;border-radius:35%;opacity:.85;animation:fall linear infinite}
@@ -121,7 +134,7 @@ td.n{text-align:right;white-space:nowrap}
 .card{--cc:#999;--cd:#555;position:relative;text-align:center;align-items:stretch;border-color:var(--cc);padding:20px 8px 8px}
 .card .gem{position:absolute;left:-6px;top:-6px;width:30px;height:30px;border-radius:50%;background:var(--cc);color:#fff;border:3px solid var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;z-index:1}
 .card .upm{position:absolute;right:6px;top:2px;color:#d9a012;font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;line-height:1}
-.card .art{height:54px;border-radius:10px;background:color-mix(in srgb,var(--cc) 16%,var(--panel));display:flex;align-items:center;justify-content:center}
+.card .art{height:54px;border-radius:10px;background:color-mix(in srgb,var(--cc) 18%,#fffaf3);display:flex;align-items:center;justify-content:center}
 .card .cn{font-family:"ZCOOL KuaiLe",sans-serif;font-size:18px;line-height:1.15;margin-top:2px}
 .card .rib{align-self:center;font-size:11px;line-height:18px;color:#fff;background:var(--cc);border-radius:99px;padding:0 9px;white-space:nowrap}
 .card .tg,.card .ds{text-align:left}
@@ -143,6 +156,14 @@ td.n{text-align:right;white-space:nowrap}
 .xbtn{flex:none;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);background:var(--panel2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .cdd{margin:4px 0 0;color:var(--soft)}
 .cdetail .acts{display:flex;justify-content:flex-end;margin-top:8px}.cdetail .acts .btn.main{background:var(--cc);border-color:var(--cc);min-width:150px}
+.mon .sub{font-size:12.5px;color:var(--soft)}
+.hpw{margin-top:2px}
+.hpb{position:relative;height:22px;border-radius:99px;border:3px solid color-mix(in srgb,var(--bad) 55%,#2a1020);background:color-mix(in srgb,var(--ink) 14%,var(--panel2));overflow:hidden}
+.hpb i{display:block;height:100%;background:linear-gradient(#ff8a78,#e2483a);transition:width .4s .26s ease-out;background-image:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.3) 12px 14px),linear-gradient(#ff8a78,#e2483a)}
+.hpn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;-webkit-text-stroke:3px rgba(60,20,30,.75);paint-order:stroke fill;letter-spacing:.02em}
+.mon.dead .hpb{opacity:.5}
+.mon .intent{font-size:13px}
+.warnline{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--bad) 14%,var(--panel));color:var(--bad);font-size:14px;font-weight:600}
 .tgts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tgtc{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;color:var(--ink);background:var(--panel2);border:3px solid var(--line);border-radius:14px;padding:6px 10px;min-height:54px;cursor:pointer}
 .tgtc:hover,.tgtc:focus-visible{border-color:var(--cc)}
@@ -191,6 +212,11 @@ td.n{text-align:right;white-space:nowrap}
  .mons.one .mon .clue{-webkit-line-clamp:6}
  .mon .stamp{font-size:13px;padding:0 5px;border-width:2px}
  .shd{font-size:12px;line-height:18px;left:-5px;top:-6px}.shd svg{width:12px;height:12px}
+ .mon .nm{font-size:16px!important}.mon .sub{font-size:12px}.hpb{height:20px}.hpn{font-size:12.5px}
+ .mon .intent{font-size:12.5px;padding:1px 7px 1px 4px}.mon .clue{font-size:13px!important;line-height:1.45}
+ .hand.bh .card .cn{font-size:15.5px}.hand.bh .card .sh{font-size:11.5px}.hand.bh .card .gem{width:27px;height:27px;font-size:15px}
+ .cdetail .cdt b{font-size:16.5px}.cdd{font-size:13.5px!important;color:var(--ink)!important}.tnm b{font-size:14.5px}.tnm small{font-size:12px!important}
+ .dock .stat{font-size:15px}.log{font-size:13.5px!important}.case h2{font-size:19px!important}.case .chip{font-size:12.5px!important}.scene{font-size:12px}
  .case h2{font-size:18px}.case .pl{display:none}
  .log div:nth-last-child(n+2){display:none}.log{font-size:12.5px;padding:6px 10px;margin:6px 0}
  .panel{padding:12px;border-radius:16px}.modal{padding:16px;border-radius:18px;max-height:90svh}.opt{padding:9px 12px;margin:6px 0}
@@ -480,6 +506,7 @@ function doFX(f){const el=f.mi!=null?monEl(f.mi):null,sp=f.mi!=null?sprOf(f.mi):
  case 'fee':{const b=app.querySelector('.top .gold');if(b)floatOn(b,`+${f.n}`,'gold');break}
  case 'press':if(el){flash(el,'atk',480);floatOn(sp,'施压！','miss')}floatOn(app.querySelector('.dock .pile'),'+ 时间紧迫','info');break;
  case 'banner':banner(f.txt,f.cls||'');break;
+ case 'cardwarn':{const c=app.querySelector(`.hand.bh .card[data-i="${f.i}"]`);if(c){flash(c,'shake',430);floatOn(c,f.txt,'warn',-20)}break}
  case 'defeat':burst(sp,['#ffd166','#ffffff','#e2604c','#7cc6e8','#b5ecdc'],22);break;
  case 'stamp':{const d=document.createElement('div');d.className='bigstamp';d.style.color=f.color;d.style.borderColor=f.color;d.textContent=f.txt;fxL.appendChild(d);setTimeout(()=>d.remove(),1550);break}
  }}
@@ -522,7 +549,7 @@ function drawN(n){for(let i=0;i<n;i++){if(!B.draw.length){if(!B.disc.length)brea
 function alive(){return B.mons.filter(m=>!m.dead)}
 function startTurn(){B.hours=3;B.dbl=false;B.sel=null;B.locked=B.lockNext;B.lockNext=null;B.mons.forEach(m=>m.hit=0);drawN(5);B.deal=true;
  if(B.destroyNext){const n=Math.min(B.destroyNext,B.hand.length);for(let k=0;k<n;k++){const x=R(B.hand.length);B.disc.push(B.hand.splice(x,1)[0])}B.destroyNext=0;log(`凭证被销毁：你失去了 ${n} 张手牌。`);fx('banner',{txt:`凭证被销毁 · 失去 ${n} 张手牌`,delay:500})}
- if(B.locked)log(`检查官调阅了你的“${CARD[B.locked].n}”底稿：本回合不能使用“${CARD[B.locked].n}”。`);fx('banner',{txt:B.round===1?(B.boss?'监管检查开始':'案件开始'):`第 ${B.round} 回合`,cls:'turn'});
+ if(B.locked)log(`检查官调阅了你的“${CARD[B.locked].n}”底稿：本回合不能使用“${CARD[B.locked].n}”。`);fx('banner',{txt:B.round===1?(B.boss?'监管检查开始':B.cs.elite?'高风险案件！':'审计现场 · 开始'):`第 ${B.round} 回合`,cls:'turn'});
  if(B.skeptic){const u=alive().find(m=>!m.rev);if(u){u.rev=true;u.flip=true;fx('reveal',{mi:B.mons.indexOf(u),delay:300});log(`职业怀疑：揭示了${u.n}（${u.acct} · ${u.asr}）。`)}}
  if(B.boss&&[1,3,5].includes(B.round)){const cys=[...new Set(S.problems.map(p=>p.cy))];const q=pickQ(cys.length?cys.concat('general'):['sales','purchase','inventory','general']);
   setTimeout(()=>ask(q,ok=>{if(ok){B.dbl=true;log('质询答对：本回合你对检查官的伤害翻倍。');fx('banner',{txt:'质询通过 · 伤害翻倍'})}else{hurt(4,'质询答错',150)}render()},'监管质询'),900)}}
@@ -550,7 +577,9 @@ function dmgOf(id,mj,m){const k=cid(id),c=CARD[k],meth=c.m?c.m[mj||0]:null,up=up
   if(meth&&meth.alt&&m.noReply&&m.acct==='应收账款'){d*=2;ur=true;note=ua?'组合技“异常追查”+“替代程序”。':'组合技“替代程序”：伤害翻倍。'}}
  return{d,note,ua,ur}}
 
-function clickCard(i){if(B.over||B.busy)return;B.sel=B.sel===i?null:i;render()}
+function clickCard(i){if(B.over||B.busy)return;if(B.sel===i){B.sel=null;render();return}B.sel=i;const id=B.hand[i],c=cardOf(id);
+ if(c.ty!=='curse'){const al=alive(),need=Math.min(...(c.tgt?al:[null]).map(m=>costOf(id,m)));if(need>B.hours){fx('cardwarn',{i,txt:`工时不足（需要 ${need}，剩 ${B.hours}）`});log(`工时不足：“${c.n}”需要 ${need} 工时，本回合只剩 ${B.hours}。`)}}
+ render()}
 function goSel(mi){if(B.sel==null||B.over||B.busy)return;const i=B.sel,id=B.hand[i],c=cardOf(id);
  if(c.ty==='curse'){fx('txt',{txt:'无法打出',cls:'miss'});return}
  if(B.locked===cid(id)){log(`本回合不能使用“${c.n}”（底稿被调阅）。`);fx('txt',{txt:'被调阅，本回合不能用',cls:'warn'});render();return}
@@ -672,16 +701,16 @@ function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis&&m.dead?'dis
  let stamp='';if(m.dead&&!m.boss)stamp=m.dis?'<span class="stamp good">无错报</span>':`<span class="stamp ${m.adj?'good':'bad'}">${m.adj?'已更正':'未更正'}</span>`;
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
  ${stamp}<div class="spr${m.sh&&!m.dead?' shielded':''}">${spr(m.sp,pal,m.boss?6:5)}${m.sh&&!m.dead?`<span class="shd">${shieldIcon()}${m.sh}</span>`:''}</div>
- <div class="info"><div class="nm">${m.n}</div><div class="small muted">${m.boss?'监管检查 · ':CYC[m.cy]===m.acct?'':CYC[m.cy]+' · '}${m.acct} · ${asr}</div></div>
- <div class="hpw"><div class="row small"><span>风险值 ${Math.max(0,m.hp)}/${m.max}</span>${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}</div><div class="hp"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i></div></div>
- <div class="row tags">${tags.join('')}</div><div class="clue">${m.clue}</div></${pickable?'button':'div'}>`}
+ <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · ':CYC[m.cy]===m.acct?'':CYC[m.cy]+' · '}${m.acct} · ${asr}</div></div>
+ <div class="hpw"><div class="hpb" role="img" aria-label="风险值 ${Math.max(0,m.hp)}/${m.max}"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i><span class="hpn">风险值 ${Math.max(0,m.hp)} / ${m.max}</span></div></div>
+ <div class="row tags">${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}下回合 ${intentShort(m)}</span>`}${tags.join('')}</div><div class="clue">${m.clue}</div></${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,LAYERS.length)}/${LAYERS.length}</span>
  ${S.relics.map(r=>`<span class="chip" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}<span class="sp"></span>
  <button class="btn sm" data-a="view" data-v="deck" aria-label="查看卡组">卡组 ${S.deck.length}</button><button class="btn sm" data-a="view" data-v="help">规则</button></div>`}
 
-function render(){applySeason();if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
+function render(){applySeason();{const sc=S&&B&&(S.screen==='battle'||S.screen==='report')?(B.boss?'boss':B.cs.elite?'elite':'case'):'';if(sc)document.documentElement.dataset.scene=sc;else delete document.documentElement.dataset.scene}if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
  const sc=S.screen;
  if(sc!=='end')h+=topHTML();
  if(sc==='map')h+=mapHTML();else if(sc==='battle')h+=battleHTML();else if(sc==='report')h+=reportHTML();
@@ -761,13 +790,15 @@ function mapHTML(){const L=mapLayout(),{W,H,r}=L;let roads='',done='',next='',no
 function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null;
  let det='';if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
   let acts='';
+  const need=Math.min(...(c.tgt?al:[null]).map(m=>costOf(sel,m)));
   if(c.ty==='curse')acts='<p class="small muted" style="margin:6px 0 0">诅咒卡无法打出。</p>';
+  else if(need>B.hours)acts=`<p class="warnline">工时不足：需要 ${need} 工时，本回合只剩 ${B.hours}。可以先打别的卡，或者结束回合。</p>`;
   else if(locked)acts='<p class="small bad" style="margin:6px 0 0">本回合这类底稿被调阅，不能使用。</p>';
   else if(!c.tgt)acts='<div class="acts"><button class="btn main" data-a="go">使用</button></div>';
   else if(al.length===1)acts=`<div class="acts"><button class="btn main" data-a="go">打出 → ${al[0].n}</button></div>`;
   else acts=`<div class="small muted" style="margin:6px 0 4px">选择目标（也可以直接点上方的怪物）</div><div class="tgts">${al.map(m=>{const pal=m.boss?'boss':m.elite?'elite':m.cy;return`<button class="tgtc" data-a="tgt" data-i="${B.mons.indexOf(m)}"><span class="tsp">${spr(m.sp,pal,3)}</span><span class="tnm"><b>${m.n}</b><small>${m.boss?'监管检查':m.acct+' · '+(m.rev?m.asr:'？')} · ${Math.max(0,m.hp)}/${m.max}</small></span></button>`}).join('')}</div>`;
   det=`<div class="cdetail" style="--cc:${cc}"><div class="cdh"><span class="gem2">${c.ty==='curse'?'×':cost}</span><span class="cdi">${cardIcon(k,22)}</span><div class="cdt"><b>${c.n}${upg(sel)?'+':''}</b> <span class="small muted">${TYN[c.ty]}${c.m&&c.m.length>1?' · '+c.m.length+' 种做法':''}</span></div><button class="xbtn" data-a="cancel" aria-label="取消选择">×</button></div><div class="small cdd">${c.d}</div>${acts}</div>`}
- return`<div class="bwrap"><div class="case"><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip pl">利润 ${fmt(cs.P)} 万</span><span class="chip">重要性 ${fmt(cs.M)} 万</span>`}
+ return`<div class="bwrap"><div class="case"><span class="scene">${cs.boss?'监管检查':cs.elite?'高风险案件':'审计现场'}</span><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip pl">利润 ${fmt(cs.P)} 万</span><span class="chip">重要性 ${fmt(cs.M)} 万</span>`}
  <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}</div>
  <div class="field"><div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div></div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
