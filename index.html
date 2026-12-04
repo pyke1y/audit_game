@@ -297,6 +297,78 @@ td.n{text-align:right;white-space:nowrap}
 .claimp{background:#fdf1e3;border-left:4px solid #b5702a;border-radius:8px;padding:6px 8px;margin:0 0 8px}
 .cdetail .acts .btn{flex:1}
 .hzbox{background:var(--panel2);border-radius:12px;padding:8px 12px;margin:8px 0}
+
+/* ===== 开始页 ===== */
+.hero{max-width:880px;margin:8px auto 24px;border-radius:26px;overflow:hidden;border:3px solid var(--line);background:var(--panel);box-shadow:0 10px 30px rgba(60,40,30,.12)}
+.hero-sky{position:relative;background:linear-gradient(180deg,#2a2240 0%,#3d3160 45%,#6b5a8e 100%);color:#fbf5ff;padding:22px 20px 0;overflow:hidden}
+.hero-sky:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff55 1px,transparent 1.5px);background-size:22px 22px;opacity:.35}
+.hero-head{position:relative;text-align:center}
+.hero-badge{display:inline-block;font-size:12px;letter-spacing:.08em;padding:3px 10px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff40}
+.logo{font-family:"ZCOOL KuaiLe",sans-serif;font-size:clamp(44px,11vw,72px);line-height:1.05;margin:10px 0 6px;color:#fff6d8;text-shadow:0 4px 0 #c8892e,0 8px 0 #2a2240,0 0 24px #ffd16655;letter-spacing:.06em}
+.hero-tag{font-size:14.5px;line-height:1.7;margin:0 auto;max-width:34em;color:#e9defa}
+.hero-stage{position:relative;height:200px;margin:6px -20px 0}
+.hero-boss{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;padding:0 6%}
+.hb{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.95;filter:drop-shadow(0 6px 10px #0008)}
+.hb svg{width:clamp(84px,22vw,150px);height:auto}
+.hb span{font-size:11.5px;color:#fff;background:#00000055;padding:1px 8px;border-radius:99px}
+.hb.exec svg{animation:idle 3.2s ease-in-out infinite}.hb.insp svg{animation:idle 3.2s 1.6s ease-in-out infinite}
+.hero-front{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:clamp(2px,1.6vw,14px);z-index:1}
+.hf svg{width:clamp(40px,11vw,74px);height:auto;animation:hop 1.6s var(--d) ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-ground{position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,#8a6a4a 0 14px,#7a5c3f 14px 28px);border-top:4px solid #b58a5a}
+.hero-body{padding:18px 20px 20px}
+.hero-feat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.hero-feat span{background:var(--panel2);border-radius:14px;padding:8px 6px;text-align:center;font-size:12.5px;color:var(--soft)}
+.hero-feat b{display:block;font-family:"ZCOOL KuaiLe",sans-serif;font-size:24px;color:var(--accent);line-height:1.1}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn.big{font-size:19px;padding:12px 30px;min-height:52px}
+.hero-rec{text-align:center;color:var(--soft);font-size:13px;margin:10px 0 0}
+.hero-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.hero-steps div{border:2px dashed var(--line);border-radius:14px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.hero-steps b{font-family:"ZCOOL KuaiLe",sans-serif;font-size:18px;color:#fff;background:var(--accent);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 2px}
+.hero-steps span{font-weight:700;font-size:14px}.hero-steps small{font-size:11.5px;color:var(--soft)}
+@media(min-width:700px){.hero-stage{height:240px}}
+@media(max-width:560px){.hero{margin:4px 0 16px;border-radius:20px}.hero-feat{grid-template-columns:repeat(2,1fr)}.hero-stage{height:170px}.hero-tag{font-size:13.5px}.hero-tag br{display:none}}
+/* ===== 怪物卡 ===== */
+.mon.mon2{display:flex!important;flex-direction:column!important;align-items:stretch;gap:6px!important;padding:8px!important;border-radius:18px!important}
+.mon2 .stage{position:relative;height:84px;border-radius:14px;background:radial-gradient(ellipse at 50% 85%,#00000014 0 28%,transparent 30%),linear-gradient(180deg,var(--panel2),color-mix(in srgb,var(--panel2) 70%,#fff));display:flex;align-items:center;justify-content:center;overflow:visible}
+.mon2 .spr{height:auto!important;background:none!important;grid-row:auto!important;position:relative;z-index:1}
+.mon2 .spr svg{width:62px!important;height:62px!important}
+.mon2 .shadow{position:absolute;bottom:7px;left:50%;width:46px;height:8px;margin-left:-23px;border-radius:50%;background:#0000001f}
+.mon2 .intentb{position:absolute;top:5px;right:5px;z-index:2;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;padding:2px 7px 2px 4px;border-radius:99px;background:var(--panel);box-shadow:0 2px 0 #0000001a;max-width:calc(100% - 10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon2 .info{text-align:center}
+.mon2 .nm{font-size:16px!important;line-height:1.15}
+.mon2 .sub{font-size:11.5px!important;color:var(--soft)}
+.mon2 .evd{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.mon2 .pip{width:18px;height:18px;border-radius:6px;border:2.5px solid #c9b9a8;background:var(--panel);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.mon2 .pip.on{background:#3f9c6a;border-color:#2f7a52;animation:pop .35s}
+.mon2 .evt{font-size:12px;font-weight:700;color:var(--soft);margin-left:2px}
+.mon2 .evn{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.mon2 .evn .chip{font-size:10.5px}
+.mon2 .tags{justify-content:center}
+.mon2 .clue{-webkit-line-clamp:3!important}
+.mon2 .stamp{z-index:3}
+.mon2.pick{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+/* 精英与 Boss：严肃的深色卡面 */
+.mon2.elite,.mon2.boss{color:#f4eef8;border-width:3px!important}
+.mon2.elite{background:linear-gradient(180deg,#2b2140,#1b1428)!important;border-color:#8f2f4a!important;box-shadow:inset 0 0 0 2px #00000055,0 6px 18px #2a0a1655}
+.mon2.boss{background:linear-gradient(180deg,#1d3149,#121f30)!important;border-color:#c9a248!important;box-shadow:inset 0 0 0 2px #00000055,0 6px 18px #0a142455}
+.mon2.elite .stage{background:radial-gradient(ellipse at 50% 40%,#ff304833,transparent 60%),linear-gradient(180deg,#3a2a52,#231a33);height:104px}
+.mon2.boss .stage{background:radial-gradient(ellipse at 50% 40%,#e6bb4e33,transparent 60%),linear-gradient(180deg,#27425f,#162a40);height:104px}
+.mon2.elite .spr svg,.mon2.boss .spr svg{width:84px!important;height:84px!important}
+.mon2.elite .shadow,.mon2.boss .shadow{background:#00000066;width:64px;margin-left:-32px}
+.mon2.elite .nm,.mon2.boss .nm{font-family:inherit;font-weight:800;letter-spacing:.12em;color:#fff}
+.mon2.elite .nm{color:#ffd6dc}.mon2.boss .nm{color:#ffe9b0}
+.mon2.elite .sub,.mon2.boss .sub,.mon2.elite .clue,.mon2.boss .clue,.mon2.elite .evt,.mon2.boss .evt{color:#cbbfd8!important}
+.mon2.elite .intentb,.mon2.boss .intentb{background:#0c0a12;color:#fff}
+.mon2.elite .chip,.mon2.boss .chip{background:#ffffff1a;color:#efe6f5}
+.mon2.elite .chip.good,.mon2.boss .chip.good{background:#3f9c6a;color:#fff}
+.mon2.elite .chip.bad,.mon2.boss .chip.bad{background:#b8203a;color:#fff}
+.mon2.elite .pip,.mon2.boss .pip{background:#ffffff14;border-color:#ffffff40}
+.mon2.elite .pip.on,.mon2.boss .pip.on{background:#3f9c6a;border-color:#7fd1a2}
+.mon2.boss .hpb{border-color:#c9a248}
+.mon2.flaw .sub{color:#a0505a!important}.mon2.flaw{border-color:#d4313f!important;background:linear-gradient(180deg,#fff5f3,var(--panel))!important}
+.mon2.flaw .stage{background:repeating-linear-gradient(45deg,#fde3e0 0 8px,#fbeeec 8px 16px)}
 </style>
 </head>
 <body>
@@ -314,26 +386,23 @@ const PAL={
  dis:{o:'#5d7a5d',b:'#dbeccf',s:'#b5d2ac',w:'#fffaf3',k:'#3f4f3f',c:'#f4b0b0'},
  elite:{o:'#5b4690',b:'#d8c6f7',s:'#ae95e8',w:'#fffaf3',k:'#2f2450',c:'#ff9fc0'},
  boss:{o:'#2f7a66',b:'#bdeedf',s:'#80d1b7',w:'#fffaf3',k:'#1f4a3f',c:'#ffa3b5'}};
-const SPR={
- blob:["...oooooo...",".oobbbbbboo.",".obbbbbbbbo.","obbkbbbbkbbo","obbkbbbbkbbo","obcbbbbbbcbo","obbbbkkbbbbo","obbbbbbbbbbo","osbbbbbbbbso",".osssssssso.",".o.oo..oo.o.","............"],
- doc:[".oooooooo...",".obbbbbbwo..",".obbbbbbbwo.",".obbbbbbbbo.",".obkbbbbkbo.",".obkbbbbkbo.",".ocbbbbbbco.",".obbbkkbbbo.",".obssssssbo.",".obbbbbbbbo.",".osssssssso.",".oooooooooo."],
- box:["............","..oooooooo..",".osssssssso.","oossssssssoo","obbbbwwbbbbo","obkbbwwbbkbo","obkbbwwbbkbo","obcbbwwbbcbo","obbbbkkbbbbo","obbbbwwbbbbo","osssssssssso","oooooooooooo"],
- eye:["....oooo....","..oobbbboo..",".obbbbbbbbo.","obbwwwwwwbbo","obwwkkkkwwbo","obwwkwkkwwbo","obwwkkkkwwbo","obbwwwwwwbbo",".obbbbbbbbo.","..osssssso..",".o..o..o..o.","............"],
- lens:["..oooooo....",".obbbbbbo...","obwbbbbbbo..","obkbbbbkbo..","obkbbbbkbo..","obcbbbbcbo..","obbbkkbbbo..",".obbbbbbo...","..oooooos...","........ss..",".........ss.","..........ss"]};
-function spr(kind,pal,px){const rows=SPR[kind],P=PAL[pal],n=rows.length;let h=`<svg width="${n*px}" height="${n*px}" viewBox="0 0 ${n} ${n}" aria-hidden="true">`;rows.forEach((r,y)=>{[...r].forEach((ch,x)=>{if(P[ch])h+=`<rect x="${x+.04}" y="${y+.04}" width=".92" height=".92" rx=".36" fill="${P[ch]}"/>`})});return h+'</svg>'}
+const SPR={slime:["................", ".......oo.......", ".....oobboo.....", "....obbbbbbo....", "...obwbbbbbbo...", "..obwbbbbbbbbo..", "..obbbbbbbbbbo..", ".obbkkbbbbkkbbo.", ".obbkkbbbbkkbbo.", ".obcbbbbbbbbcbo.", "obbbbbbkkbbbbbbo", "obbbbbbbbbbbbbbo", "osbbbbbbbbbbbbso", ".osssssssssssso.", "..oooooooooooo..", "................"],doc:["................", "..oooooooooo....", "..obbbbbbbbwo...", "..obbbbbbbbwwo..", "..obsssssbbooooo", "..obbbbbbbbbbbo.", "..obsssbbbbbbbo.", "..obbbbbbbbbbbo.", "..obkkbbbbkkbbo.", "..obkkbbbbkkbbo.", "..obcbbbbbbbcbo.", "..obbbbkkkbbbbo.", "..obbbbbbbbbbbo.", "..ooooooooooooo.", "...oo......oo...", "................"],box:["................", "................", "..oooooooooooo..", "..osssswwsssso..", ".oooooooooooooo.", ".obbbbbwwbbbbbo.", ".obbbbbwwbbbbbo.", ".obkkbbwwbbkkbo.", ".obkkbbwwbbkkbo.", ".obcbbbwwbbbcbo.", ".obbbbkkkkbbbbo.", ".obbbbbwwbbbbbo.", ".osssssssssssso.", ".oooooooooooooo.", "..oo........oo..", "................"],clock:["................", "..oo........oo..", ".okko......okko.", ".oo..oooooo..oo.", "....obbbbbbo....", "...obbbbwbbbo...", "..obbbbbwbbbbo..", "..obkkbbwbkkbo..", "..obkkbbwwwkbo..", "..obcbbbbbbcbo..", "..obbbbkkbbbbo..", "...obbbbbbbbo...", "....osssssso....", ".....oooooo.....", "....oo....oo....", "................"],coin:["................", ".....oooooo.....", "...oobbbbbboo...", "..obbwwbbbbbbo..", "..obwbbssssbbo..", ".obbbbsbbbbsbbo.", ".obkkbsbbkksbbo.", ".obkkbsbbkksbbo.", ".obcbbsbbbbscbo.", ".obbbbbssssbbbo.", "..obbbbkkkbbbo..", "..osbbbbbbbbso..", "...oossssssoo...", ".....oooooo.....", "....oo....oo....", "................"],ghost:["................", ".....oooooo.....", "...oobbbbbboo...", "..obwbbbbbbbbo..", "..obwbbbbbbbbo..", ".obbbbbbbbbbbbo.", ".obbkkbbbbkkbbo.", ".obbkkbbbbkkbbo.", ".obcbbbbbbbbcbo.", ".obbbbbkkbbbbbo.", ".obbbbbbbbbbbbo.", ".obbsbbbbbbsbbo.", ".obsobbsobbsobo.", ".oo.oso.oso.oo..", "......o...o.....", "................"],exec:["................", ".....oooooo.....", "....ohhhhhhoo...", "...ohhhhhhhhho..", "...ohhffffhhho..", "...ohffffffffo..", "...offkkfffffo..", "...offffffeefo..", "...odffffffffo..", "....odffkkkfo...", ".....oddffffo...", "...oouuowwouoo..", "..ouuuuowrwouuo.", ".ouuvuuuorouuuuo", ".ouvvuguuoruuvuo", "oooooooooooooooo"],insp:["................", "....oooooooo....", "..oomnnggnnmoo..", ".onnnnngggnnnnno", ".onnnnnnggnnnnno", "ookkkkkkkkkkkkoo", "...offffffffo...", "...okkffffkkfo..", "...ofefffffefo..", "...offffffffo...", "...odffkkkffo...", "....oddffffo....", "..oouuowwwouoo..", ".ouuguowtwouguuo", "ouuuvuuotouuvuuo", "oooooooooooooooo"],flaw:["................", "..oooooooooo....", "..obbbbbbbbwo...", "..obrrbbbrrbwo..", "..obbrrbrrbbooo.", "..obbbrrrbbbbbo.", "..obbrrbrrbbbbo.", "..obrrbbbrrbbbo.", "..obbbbbbbbbbbo.", "..obkkbbbbkkbbo.", "..obkkbbbbkkbbo.", "..obbbkkkkbbbbo.", "..obbbbbbbbbbbo.", "..ooooooooooooo.", "...oo......oo...", "................"]};
+SPR.blob=SPR.slime;SPR.eye=SPR.exec;SPR.lens=SPR.insp;
+const SPRPAL={exec:{o:'#140f1c',h:'#2c2340',f:'#dccdc4',d:'#b39e95',k:'#140f1c',e:'#ff3048',u:'#3b3054',v:'#282040',w:'#f1ebe4',r:'#b8203a',g:'#e3b34c'},insp:{o:'#101a26',n:'#1e3450',m:'#2f4d72',g:'#e6bb4e',k:'#0b121b',f:'#e9cfb8',d:'#c8a98f',e:'#101a26',u:'#1f3957',v:'#152a41',w:'#edf1f5',t:'#101a26'},flaw:{o:'#7a2a33',b:'#fbe3e0',s:'#f0b9b2',w:'#ffffff',k:'#4a2a30',c:'#ff9fb0',r:'#d4313f'}};SPRPAL.eye=SPRPAL.exec;SPRPAL.lens=SPRPAL.insp;
+function spr(kind,pal,px){const rows=SPR[kind],P=SPRPAL[kind]||PAL[pal],n=rows.length,z=12*px;let h=`<svg width="${z}" height="${z}" viewBox="0 0 ${n} ${n}" aria-hidden="true">`;rows.forEach((r,y)=>{[...r].forEach((ch,x)=>{if(P[ch])h+=n>12?`<rect x="${x}" y="${y}" width="1.04" height="1.04" rx=".28" fill="${P[ch]}"/>`:`<rect x="${x+.04}" y="${y+.04}" width=".92" height=".92" rx=".36" fill="${P[ch]}"/>`})});return h+'</svg>'}
 
 /* 风险怪物：科目、认定、线索都经过逐条核对 */
 const MON={
  fake_rev:{n:'虚构收入怪',cy:'sales',acct:'营业收入',asr:'发生',hp:9,sp:'blob',fraud:1,intents:['mx','atk2','spread','atk3'],spawn:'fake_ar',clue:'年末最后一周确认的收入约占全年三成，其中几家新客户的注册地址相同。'},
- fake_ar:{n:'虚列应收怪',cy:'sales',acct:'应收账款',asr:'存在',hp:6,sp:'doc',intents:['wp','atk1','atk2'],clue:'几笔大额应收账款长期挂账，零星回款却来自与客户无关的第三方账户。'},
- cutoff_rev:{n:'跨期收入怪',cy:'sales',acct:'营业收入',asr:'截止',hp:7,sp:'blob',intents:['wp','atk2','atk2'],clue:'一批订单的合同约定“客户验收后取得商品控制权”。货物 12 月 28 日发出，客户次年 1 月 6 日签收验收，收入却记在了本年 12 月。'},
- bad_debt:{n:'坏账少提怪',cy:'sales',acct:'应收账款',asr:'准确性、计价和分摊',hp:7,sp:'doc',intents:['mx','atk2','atk2'],clue:'几笔账龄超过三年的应收账款金额较大，债务人已停止经营、期后没有任何回款，公司仍按原比例计提坏账准备。'},
+ fake_ar:{n:'虚列应收怪',cy:'sales',acct:'应收账款',asr:'存在',hp:6,sp:'coin',intents:['wp','atk1','atk2'],clue:'几笔大额应收账款长期挂账，零星回款却来自与客户无关的第三方账户。'},
+ cutoff_rev:{n:'跨期收入怪',cy:'sales',acct:'营业收入',asr:'截止',hp:7,sp:'clock',intents:['wp','atk2','atk2'],clue:'一批订单的合同约定“客户验收后取得商品控制权”。货物 12 月 28 日发出，客户次年 1 月 6 日签收验收，收入却记在了本年 12 月。'},
+ bad_debt:{n:'坏账少提怪',cy:'sales',acct:'应收账款',asr:'准确性、计价和分摊',hp:7,sp:'coin',intents:['mx','atk2','atk2'],clue:'几笔账龄超过三年的应收账款金额较大，债务人已停止经营、期后没有任何回款，公司仍按原比例计提坏账准备。'},
  promo:{n:'年底促销怪',cy:'sales',acct:'营业收入',asr:'发生',hp:4,sp:'blob',dis:1,intents:['wp','atk1'],clue:'12 月收入环比增长 40%。管理层称当月举办了全渠道促销，往年同期也有类似增长。'},
- hidden_ap:{n:'隐身负债怪',cy:'purchase',acct:'应付账款',asr:'完整性',hp:8,sp:'doc',intents:['wp','atk2','atk2'],clue:'次年 1 月支付了一大笔材料款，账上却找不到对应的年末应付账款。'},
+ hidden_ap:{n:'隐身负债怪',cy:'purchase',acct:'应付账款',asr:'完整性',hp:8,sp:'ghost',intents:['wp','atk2','atk2'],clue:'次年 1 月支付了一大笔材料款，账上却找不到对应的年末应付账款。'},
  fake_pur:{n:'虚假采购怪',cy:'purchase',acct:'采购交易',asr:'发生',hp:8,sp:'doc',fraud:1,intents:['mx','atk2','press','atk3'],clue:'年末向一家刚成立的供应商支付大额货款，找不到对应的验收入库记录。'},
- cutoff_pur:{n:'采购跨期怪',cy:'purchase',acct:'采购交易',asr:'截止',hp:6,sp:'doc',intents:['wp','atk1','atk2'],clue:'12 月 29 日已验收入库的一批材料，发票次年才到，本年既没有确认存货，也没有确认应付账款。'},
+ cutoff_pur:{n:'采购跨期怪',cy:'purchase',acct:'采购交易',asr:'截止',hp:6,sp:'clock',intents:['wp','atk1','atk2'],clue:'12 月 29 日已验收入库的一批材料，发票次年才到，本年既没有确认存货，也没有确认应付账款。'},
  equip:{n:'大额采购怪',cy:'purchase',acct:'采购交易',asr:'发生',hp:4,sp:'doc',dis:1,intents:['wp','atk1'],clue:'年末采购了一批生产设备，金额较大；董事会已审批，合同、验收单和发票齐全。'},
- ghost_inv:{n:'幽灵存货怪',cy:'inventory',acct:'存货',asr:'存在',hp:9,sp:'box',trait:'涂改',intents:['wp','atk2','atk3'],clue:'仓库管理员不让进入 B 库区，盘点表上有多处涂改。'},
+ ghost_inv:{n:'幽灵存货怪',cy:'inventory',acct:'存货',asr:'存在',hp:9,sp:'ghost',trait:'涂改',intents:['wp','atk2','atk3'],clue:'仓库管理员不让进入 B 库区，盘点表上有多处涂改。'},
  npv_inv:{n:'跌价未提怪',cy:'inventory',acct:'存货',asr:'准确性、计价和分摊',hp:7,sp:'box',intents:['mx','atk2','atk2'],clue:'一批产品已经停产，近期售价持续低于成本，账面没有计提存货跌价准备。'},
  consign:{n:'代销混入怪',cy:'inventory',acct:'存货',asr:'权利和义务',hp:6,sp:'box',intents:['wp','atk1','atk2'],clue:'仓库里一批别人委托代销的商品，也被计入了公司存货。'},
  season:{n:'季节备货怪',cy:'inventory',acct:'存货',asr:'存在',hp:4,sp:'box',dis:1,intents:['wp','atk1'],clue:'期末存货比上年增加 30%。管理层称为春节旺季提前备货，与往年同期规律一致。'},
@@ -817,7 +886,7 @@ function genCase(kind){const P=Math.round(rnd(30,120))*100,pct=5,M=Math.round(P*
  return cs}
 function startBattle(cs){B={cs,mons:cs.mons,lim:cs.lim||null,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:5+(cs.elite?1:0)+(has('calendar')?1:0),hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,ctrl:{},ctrlRoll:{sales:Math.random()<.6,purchase:Math.random()<.6,inventory:Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};startTurn();S.screen='battle';render()}
 function startBoss(){const hp=18+5*S.problems.length;const m={id:'boss',n:'监管检查官',cy:'general',acct:'抽查底稿',asr:'—',hp,max:hp,sh:0,sp:'lens',boss:true,intents:['atk3','lock','atk3','lock','atk4'],ti:0,rev:true,dead:false,hit:0,clue:`抽查本局底稿：意见问题底稿 ${S.problems.length} 份（每份风险值 +5）。你签字的问题底稿会变成问题底稿怪，全部整改前打不掉最后 1 点。底稿要同时有外部证据、直接获取的证据和分析程序，否则打不掉最后 1 点。`};
- const fl=S.hz.slice(-4).map((h,k)=>{const w=WP.find(x=>x.id===h.id);return{id:'flaw',n:'问题底稿怪',cy:w.cy==='general'?'purchase':w.cy,acct:'问题底稿',asr:'待整改',hp:SW,max:SW,sh:0,sp:'doc',flaw:w.id,hz:h,slots:[FIX[w.id]||['vouch']],got:[null],intents:['atk2'],ti:k%1,rev:true,dead:false,hit:0,trait:'',clue:`${h.client}的底稿（已签字）：${w.t} 检查发现这份底稿有问题，要用恰当的程序补做。`}});
+ const fl=S.hz.slice(-4).map((h,k)=>{const w=WP.find(x=>x.id===h.id);return{id:'flaw',n:'问题底稿怪',cy:w.cy==='general'?'purchase':w.cy,acct:'问题底稿',asr:'待整改',hp:SW,max:SW,sh:0,sp:'flaw',flaw:w.id,hz:h,slots:[FIX[w.id]||['vouch']],got:[null],intents:['atk2'],ti:k%1,rev:true,dead:false,hit:0,trait:'',clue:`${h.client}的底稿（已签字）：${w.t} 检查发现这份底稿有问题，要用恰当的程序补做。`}});
  B={cs:{client:'年度监管检查',P:0,M:0,mons:[m,...fl],boss:true},mons:[m,...fl],draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:8,hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,bchain:{ext:false,direct:false,ana:false},ctrl:{},ctrlRoll:{},adj:0,skeptic:false,firstSubst:true,boss:true,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:[fl.length?`监管检查开始：检查官翻出了 ${fl.length} 份你签字的问题底稿，必须先整改。`:'监管检查开始：底稿要同时包含外部证据、直接获取的证据和分析程序。']};startTurn();S.screen='battle';render()}
 
 function log(t){B.logs.push(t);if(B.logs.length>4)B.logs.shift()}
@@ -1038,17 +1107,20 @@ function intentTxt(m){const it=m.intents[m.ti%m.intents.length];const k=it.repla
 function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.dis&&m.dead?'dis':m.cy;const pickable=B.sel!=null&&!m.dead;
  const asr=m.rev?m.asr:'？';const tags=[];if(m.rev){if(m.fraud)tags.push('<span class="chip bad">舞弊</span>');if(m.trait)tags.push(`<span class="chip">${m.trait}</span>`);if(m.global)tags.push('<span class="chip">全局</span>')}
  if(m.anom)tags.push('<span class="chip gold">异常</span>');if(m.noReply)tags.push('<span class="chip">未回函</span>');
- if(m.got&&m.elite)m.slots.forEach((sl,ix)=>tags.push(`<span class="chip ${m.got[ix]?'good':''}">${m.got[ix]?'✓':'○'} ${ECHAIN[{je:'je',es_bias:'bias',unusual:'unusual'}[sl[0]]]}</span>`));
- else if(m.got&&!m.boss)m.got.forEach(g=>{if(g)tags.push(`<span class="chip good">✓ ${g}</span>`)});
  if(m.boss&&B.bchain)Object.entries(B.bchain).forEach(([k,v])=>tags.push(`<span class="chip ${v?'good':''}">${v?'✓':'○'} ${BCHAIN[k]}</span>`));
  if(m.boss&&B.locked)tags.push(`<span class="chip bad">已调阅：${CARD[B.locked].n}</span>`);
  if(!m.boss&&!m.elite&&B.ctrl[m.cy])tags.push(`<span class="chip">${B.ctrl[m.cy]==='ok'?'控制有效':'控制无效'}</span>`);
- let stamp='';if(m.lim)stamp='<span class="stamp" style="color:#b77a12">范围受限</span>';else if(m.dead&&!m.boss)stamp=m.dis?'<span class="stamp good">无错报</span>':`<span class="stamp ${m.adj?'good':'bad'}">${m.adj?'已更正':'未更正'}</span>`;
- return`<${pickable?'button':'div'} data-mi="${i}" class="mon${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
- ${stamp}<div class="spr">${spr(m.sp,pal,m.boss?6:5)}</div>
- <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · ':CYC[m.cy]===m.acct?'':CYC[m.cy]+' · '}${m.acct} · ${asr}</div></div>
- <div class="hpw"><div class="hpb" role="img" aria-label="${m.boss?'风险值 '+Math.max(0,m.hp)+'/'+m.max:'已取得证据 '+m.got.filter(Boolean).length+'/'+m.got.length}"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i><span class="hpn">${m.boss?`风险值 ${Math.max(0,m.hp)} / ${m.max}`:m.lim?'无法取得证据':`证据 ${m.got.filter(Boolean).length} / ${m.got.length}`}</span></div></div>
- <div class="row tags">${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}下回合 ${intentShort(m)}</span>`}${tags.join('')}</div>${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div>`}</${pickable?'button':'div'}>`}
+ let stamp='';if(m.lim)stamp='<span class="stamp" style="color:#b77a12">范围受限</span>';else if(m.dead&&!m.boss&&!m.flaw)stamp=m.dis?'<span class="stamp good">无错报</span>':`<span class="stamp ${m.adj?'good':'bad'}">${m.adj?'已更正':'未更正'}</span>`;else if(m.dead&&m.flaw)stamp='<span class="stamp good">已整改</span>';
+ const ng=m.got?m.got.filter(Boolean).length:0;
+ const names=m.elite&&m.slots?m.slots.map(sl=>ECHAIN[{je:'je',es_bias:'bias',unusual:'unusual'}[sl[0]]]):null;
+ const ev=m.boss?`<div class="hpw"><div class="hpb" role="img" aria-label="风险值 ${Math.max(0,m.hp)}/${m.max}"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i><span class="hpn">风险值 ${Math.max(0,m.hp)} / ${m.max}</span></div></div>`
+  :`<div class="evd" role="img" aria-label="已取得证据 ${ng}/${m.got.length}">${m.got.map((g,ix)=>`<span class="pip${g?' on':''}" title="${g||(names?names[ix]:'待取得')}">${g?'✓':''}</span>`).join('')}<span class="evt">${m.lim?'无法取得证据':names?'准则程序 '+ng+' / '+m.got.length:'证据 '+ng+' / '+m.got.length}</span></div>`;
+ const evn=m.got&&!m.boss&&ng?`<div class="evn">${m.got.map((g,ix)=>g?`<span class="chip good">✓ ${names?names[ix]:g}</span>`:'').join('')}</div>`:'';
+ const kind=m.boss?' boss':m.elite?' elite':m.flaw?' flaw':'';
+ return`<${pickable?'button':'div'} data-mi="${i}" class="mon mon2${kind}${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
+ ${stamp}<div class="stage">${m.dead?'':`<span class="intentb it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}<div class="spr">${spr(m.sp,pal,m.boss||m.elite?6:5)}</div><i class="shadow"></i></div>
+ <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · 抽查底稿':(CYC[m.cy]===m.acct?'':CYC[m.cy]+' · ')+m.acct+' · '+asr}</div></div>
+ ${ev}${evn}${tags.length?`<div class="row tags">${tags.join('')}</div>`:''}${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div>`}</${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,LAYERS.length)}/${LAYERS.length}</span>
@@ -1064,12 +1136,16 @@ function render(){if(S&&S.screen!==lastScr){if(lastScr!==null){FXG++;fxL.querySe
  if(UI.view)h+=viewHTML();if(UI.pick&&B)h+=pickHTML();if(UI.dec&&B)h+=decHTML();if(UI.modal)h+=qHTML();if(UI.rv&&B)h+=rvHTML();const hs=[...app.querySelectorAll('.hand')].map(e=>e.scrollLeft);app.innerHTML=h;app.querySelectorAll('.hand').forEach((e,k)=>{if(hs[k])e.scrollLeft=hs[k]});if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
  S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false});B.deal=false;B.lastHours=B.hours}runFX();
  const f=app.querySelector('.overlay .opt,.overlay .btn.main');if(f&&UI.modal)f.focus({preventScroll:true})}
-function titleHTML(){const rec=store.get('auditYearBest');return`<div class="title"><div><h1>审计年度</h1>
- <p style="font-size:17px;max-width:32em">你是项目经理：派助理用审计程序卡查清风险怪物，复核他们提交的底稿，判断管理层的解释，在审计期限内出具正确的审计意见，撑过年末的监管检查。覆盖销售与收款、采购与付款、存货三个循环。</p>
- <div class="row"><button class="btn main" data-a="start">开始一局</button><button class="btn" data-a="view" data-v="help">先看规则</button></div>
- ${rec?`<p class="small muted">已玩 ${rec.runs} 局，通关 ${rec.wins} 局。</p>`:''}
- <p class="note">题目与解析为依据现行审计准则和 CPA《审计》教材原创改编，每题标注依据；请以当年教材为准。</p></div>
- <div class="art">${spr('blob','sales',10)}${spr('doc','purchase',10)}${spr('box','inventory',10)}</div></div>`+(UI.view?viewHTML():'')}
+function titleHTML(){const rec=store.get('auditYearBest');
+ const front=[['slime','sales'],['doc','purchase'],['coin','sales'],['clock','purchase'],['box','inventory'],['ghost','inventory']];
+ return`<div class="hero"><div class="hero-sky"><div class="hero-head"><span class="hero-badge">CPA《审计》 · 卡牌肉鸽</span><h1 class="logo">审计年度</h1><p class="hero-tag">你是项目经理。一年七站，派助理取证、复核底稿、识破管理层的说法，<br>最后撑过年末的监管检查。</p></div>
+ <div class="hero-stage"><div class="hero-boss"><div class="hb exec">${spr('exec','elite',9)}<span>凌驾之眼</span></div><div class="hb insp">${spr('insp','boss',9)}<span>监管检查官</span></div></div>
+ <div class="hero-front">${front.map(([k,p],n)=>`<span class="hf" style="--d:${n*.25}s">${spr(k,p,4.5)}</span>`).join('')}</div><div class="hero-ground"></div></div></div>
+ <div class="hero-body"><div class="hero-feat"><span><b>3</b> 大循环</span><span><b>41</b> 份助理底稿</span><span><b>10</b> 种管理层说法</span><span><b>7</b> 站年度地图</span></div>
+ <div class="hero-cta"><button class="btn main big" data-a="start">开始审计年度</button><button class="btn" data-a="view" data-v="help">规则</button></div>
+ ${rec?`<p class="hero-rec">已玩 <b>${rec.runs}</b> 局 · 通过监管检查 <b>${rec.wins}</b> 次</p>`:''}
+ <div class="hero-steps"><div><b>1</b><span>出牌取证</span><small>选程序、选目标、选做法</small></div><div><b>2</b><span>复核底稿</span><small>签字还是退回，后果年末见</small></div><div><b>3</b><span>出具报告</span><small>判断错报，签发审计意见</small></div></div>
+ <p class="note">题目与解析为依据现行审计准则和 CPA《审计》教材原创改编，每题标注依据；请以当年教材为准。</p></div></div>`+(UI.view?viewHTML():'')}
 /* 地图：一条贯穿审计年度的蜿蜒道路 */
 const MICON={
  case:{rows:[".ooo......","obbbo.....","oooooooooo","obbbbbbbbo","obbbbbbbbo","obwwwwwwbo","obbbbbbbbo","obbbbbbbbo","oooooooooo",".........."],p:{o:'#8a5f2c',b:'#f8d99c',w:'#fffaf3'}},
