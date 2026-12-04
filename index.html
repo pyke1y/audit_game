@@ -290,6 +290,13 @@ td.n{text-align:right;white-space:nowrap}
 .rv .step{font-size:13px;color:var(--soft);margin:10px 0 4px}
 .opt .rvcost{float:right;margin-left:8px;font-size:12px;color:var(--soft);white-space:nowrap}
 .rvlog{margin:6px 0;padding-left:18px}
+
+.card.wpc{background:linear-gradient(180deg,#f3f9fd,#fffaf3)}
+.card.wpc .art{background:repeating-linear-gradient(0deg,#e6f1f8 0 6px,#f6fbfe 6px 12px)}
+.clue.claim{background:#fdf1e3;border-left:4px solid #b5702a;border-radius:8px;padding:4px 8px;color:#6b4a2a}
+.claimp{background:#fdf1e3;border-left:4px solid #b5702a;border-radius:8px;padding:6px 8px;margin:0 0 8px}
+.cdetail .acts .btn{flex:1}
+.hzbox{background:var(--panel2);border-radius:12px;padding:8px 12px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -508,8 +515,8 @@ const EVENTS=[
   {l:'直接发表无法表示意见',fx:{rep:-3},r:'过早下结论：应先另择日期监盘。声誉 −3。'}],
   e:'因不可预见的情况无法在盘点现场监盘时，注册会计师应当另择日期实施监盘，并对间隔期内发生的交易实施审计程序。',b:'审计准则第1311号（特定项目审计证据）'}];
 
-const LAYERS=[['case'],['case','event'],['shop','case'],['elite'],['case','train'],['rest'],['boss']];
-const NODE={case:['普通案件','1–2 只怪物'],event:['随机事件','职业道德选择'],train:['培训','答题学新卡'],elite:['高风险案件','必经 · 必掉遗物'],shop:['商店','买卡、删卡'],rest:['休整','恢复或复习'],boss:['监管检查','抽查本局底稿']};
+const LAYERS=[['case'],['case','event'],['shop','case'],['elite'],['case','train'],['rest','shop'],['boss']];
+const NODE={case:['普通案件','1–2 只怪物'],event:['随机事件','职业道德选择'],train:['培训','答题学新卡'],elite:['高风险案件','必经 · 必掉遗物'],shop:['商店','买卡、整改底稿'],rest:['休整','恢复或复习'],boss:['监管检查','抽查本局底稿']};
 const CLIENTS=['青松','海川','明远','金桥','瑞丰','北辰','星河','长宁','云帆','嘉禾'];
 const INDS=['连锁超市','食品加工厂','电子元件厂','家具制造商','服装批发商','医疗器械经销商'];
 
@@ -543,7 +550,7 @@ function doFX(f){const el=f.mi!=null?monEl(f.mi):null,sp=f.mi!=null?sprOf(f.mi):
   const tg=sp?sp.getBoundingClientRect():{left:innerWidth/2-40,top:innerHeight*.32,width:80,height:80};
   const dx=tg.left+tg.width/2-(fr.left+fr.width/2),dy=tg.top+tg.height/2-(fr.top+fr.height/2);
   g.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.45}px,${dy*.45-50}px) rotate(-10deg) scale(.7)`,offset:.55},{transform:`translate(${dx}px,${dy}px) rotate(12deg) scale(.2)`,opacity:.2}],{duration:320,easing:'ease-in'}).onfinish=()=>g.remove();break}
- case 'hit':if(el){flash(el,'hit',440);if(f.blocked)floatOn(sp,`格挡 ${f.blocked}`,'blk',-28);if(f.d>f.blocked)floatOn(sp,`−${f.d-f.blocked}`,'dmg');burst(sp,[TYC[f.ty]||'#e2604c','#ffffff','#ffd166'],f.d>=5?16:10)}break;
+ case 'hit':if(el){flash(el,'hit',440);if(f.blocked)floatOn(sp,`格挡 ${f.blocked}`,'blk',-28);if(f.ev)floatOn(sp,'证据 +1','heal');else if(f.d>f.blocked)floatOn(sp,`−${f.d-f.blocked}`,'dmg');burst(sp,[TYC[f.ty]||'#e2604c','#ffffff','#ffd166'],f.d>=5?16:10)}break;
  case 'txt':floatOn(sp||app.querySelector('.hand'),f.txt,f.cls||'info',f.dy||-6);break;
  case 'reveal':if(sp){ring(sp,'#9a7bd6');floatOn(sp,'已揭示','info',-14)}break;
  case 'ctrl':if(sp){ring(sp,f.ok?'#3f9c8a':'#c0413a');floatOn(sp,f.ok?'控制有效':'控制无效',f.ok?'heal':'miss')}break;
@@ -766,8 +773,14 @@ const MX=[
  e:'期后付款对应的材料何时到货，决定了是否应在期末确认负债。应检查入库、验收日期来确认，而不是只听解释。',b:'CPA《审计》教材第十章 · 查找未入账负债',x:'会计学堂2026讲义'}
 ];
 
+
+/* 管理层说法：能佐证的做法（与 MX[].a 对应的程序一致） */
+const MXK={m01:['terms','cutoff'],m02:['vouch'],m03:['cutoff','terms'],m04:['subseq','es_ecl'],m05:['conf_inv'],m06:['cutoff','trace'],m07:['conf_ar'],m08:['count_rp','count_pr'],m09:['unusual','conf_ap'],m10:['cutoff','trace']};
+/* 签错的底稿在监管检查时变成“问题底稿怪”，需要用这些做法整改 */
+const FIX={s02:['conf_ar'],s03:['subseq'],s04:['terms'],s06:['cutoff'],s08:['an_rev'],s10:['conf_ar'],s11:['conf_ar','cutoff'],p01:['trace','subseq'],p03:['conf_ap'],p05:['unusual'],p06:['vouch','trace'],i01:['ob_count'],i02:['ob_count'],i03:['count_pr'],i04:['count_rp','count_pr'],i06:['cutoff'],i07:['conf_inv'],i08:['title'],i10:['count_rp','count_pr'],i11:['ob_count','count_pr'],g01:['trace','subseq'],g02:['vouch'],g03:['vouch','unusual'],g04:['vouch'],g05:['vouch'],g06:['vouch','terms'],g07:['vouch','trace'],g08:['vouch']};
+function methName(k){for(const c of Object.values(CARD))if(c.m){const x=c.m.find(y=>y.k===k);if(x)return c.n+' → '+x.n}return k}
 /* ========== 一局 ========== */
-function newRun(){UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};B=null;render()}
+function newRun(){UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,hz:[],hzFixed:[],seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};B=null;render()}
 function go(s){S.screen=s;render()}
 function nextLayer(){S.layer++;B=null;UI={scrollMap:true};go('map')}
 function enter(kind){S.path[S.layer]=kind;UI={};
@@ -802,21 +815,23 @@ function genCase(kind){const P=Math.round(rnd(30,120))*100,pct=5,M=Math.round(P*
  cs.mons=ids.map(id=>mkMon(id,cs));
  const cand=cs.mons.filter(m=>LIMIT_ON[m.id]);if(cand.length&&Math.random()<.4){const m=pick(cand);cs.lim={ev:m.ev,type:LIMIT_ON[m.id],ok:Math.random()<.5,done:false}}
  return cs}
-function startBattle(cs){B={cs,mons:cs.mons,lim:cs.lim||null,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:5+(cs.elite?1:0)+(has('calendar')?1:0),hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,ctrl:{},ctrlRoll:{sales:Math.random()<.6,purchase:Math.random()<.6,inventory:Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,pend:[],rvLog:[],miss:[],rally:0,logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};startTurn();S.screen='battle';render()}
-function startBoss(){const nb=S.wpBad.length+S.mxBad,hp=18+5*S.problems.length+2*nb;const m={id:'boss',n:'监管检查官',cy:'general',acct:'抽查底稿',asr:'—',hp,max:hp,sh:0,sp:'lens',boss:true,intents:['audit','atk3','lock','atk3','audit','atk4'],ti:0,rev:true,dead:false,hit:0,clue:`抽查本局底稿：意见问题底稿 ${S.problems.length} 份（每份风险值 +5），复核失误 ${nb} 份（每份 +2）。会抽出你复核过的底稿重新作答。底稿要同时有外部证据、直接获取的证据和分析程序，否则打不掉最后 1 点。`};
- B={cs:{client:'年度监管检查',P:0,M:0,mons:[m],boss:true},mons:[m],draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:8,hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,bchain:{ext:false,direct:false,ana:false},ctrl:{},ctrlRoll:{},adj:0,skeptic:false,firstSubst:true,boss:true,dbl:false,pend:[],rvLog:[],miss:[],rally:0,logs:['监管检查开始：第 1、3、5 回合开始时会就你的底稿提问。']};startTurn();S.screen='battle';render()}
+function startBattle(cs){B={cs,mons:cs.mons,lim:cs.lim||null,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:5+(cs.elite?1:0)+(has('calendar')?1:0),hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,ctrl:{},ctrlRoll:{sales:Math.random()<.6,purchase:Math.random()<.6,inventory:Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};startTurn();S.screen='battle';render()}
+function startBoss(){const hp=18+5*S.problems.length;const m={id:'boss',n:'监管检查官',cy:'general',acct:'抽查底稿',asr:'—',hp,max:hp,sh:0,sp:'lens',boss:true,intents:['atk3','lock','atk3','lock','atk4'],ti:0,rev:true,dead:false,hit:0,clue:`抽查本局底稿：意见问题底稿 ${S.problems.length} 份（每份风险值 +5）。你签字的问题底稿会变成问题底稿怪，全部整改前打不掉最后 1 点。底稿要同时有外部证据、直接获取的证据和分析程序，否则打不掉最后 1 点。`};
+ const fl=S.hz.slice(-4).map((h,k)=>{const w=WP.find(x=>x.id===h.id);return{id:'flaw',n:'问题底稿怪',cy:w.cy==='general'?'purchase':w.cy,acct:'问题底稿',asr:'待整改',hp:SW,max:SW,sh:0,sp:'doc',flaw:w.id,hz:h,slots:[FIX[w.id]||['vouch']],got:[null],intents:['atk2'],ti:k%1,rev:true,dead:false,hit:0,trait:'',clue:`${h.client}的底稿（已签字）：${w.t} 检查发现这份底稿有问题，要用恰当的程序补做。`}});
+ B={cs:{client:'年度监管检查',P:0,M:0,mons:[m,...fl],boss:true},mons:[m,...fl],draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:8,hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,bchain:{ext:false,direct:false,ana:false},ctrl:{},ctrlRoll:{},adj:0,skeptic:false,firstSubst:true,boss:true,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:[fl.length?`监管检查开始：检查官翻出了 ${fl.length} 份你签字的问题底稿，必须先整改。`:'监管检查开始：底稿要同时包含外部证据、直接获取的证据和分析程序。']};startTurn();S.screen='battle';render()}
 
 function log(t){B.logs.push(t);if(B.logs.length>4)B.logs.shift()}
 function drawN(n){for(let i=0;i<n;i++){if(!B.draw.length){if(!B.disc.length)break;B.draw=shuffle(B.disc);B.disc=[]}B.hand.push(B.draw.pop())}}
 function alive(){return B.mons.filter(m=>!m.dead)}
-function startTurn(){B.hours=3;B.dbl=false;B.sel=null;B.locked=B.lockNext;B.lockNext=null;B.mons.forEach(m=>m.hit=0);drawN(5);B.deal=true;
+function startTurn(){B.hours=3;B.dbl=false;B.sel=null;B.locked=B.lockNext;B.lockNext=null;B.mons.forEach(m=>m.hit=0);if(B.wpq&&B.wpq.length){B.wph.push(...B.wpq);B.wpq=[]}drawN(Math.max(2,5-(B.wph?B.wph.length:0)));B.deal=true;UI.wsel=null;
  if(B.destroyNext){const n=Math.min(B.destroyNext,B.hand.length);for(let k=0;k<n;k++){const x=R(B.hand.length);B.disc.push(B.hand.splice(x,1)[0])}B.destroyNext=0;log(`凭证被销毁：你失去了 ${n} 张手牌。`);fx('banner',{txt:`凭证被销毁 · 失去 ${n} 张手牌`,delay:500})}
  if(B.locked)log(`检查官调阅了你的“${CARD[B.locked].n}”底稿：本回合不能使用“${CARD[B.locked].n}”。`);fx('banner',{txt:B.round===1?(B.boss?'监管检查开始':B.cs.elite?'高风险案件！':'审计现场 · 开始'):`第 ${B.round} 回合`,cls:'turn'});
  if(B.skeptic){const u=alive().find(m=>!m.rev);if(u){u.rev=true;u.flip=true;fx('reveal',{mi:B.mons.indexOf(u),delay:300});log(`职业怀疑：揭示了${u.n}（${u.acct} · ${u.asr}）。`)}}
- if(B.pend&&B.pend.length)setTimeout(openRv,RM?150:(B.boss&&[1,3,5].includes(B.round)?1900:700));
- if(B.boss&&[1,3,5].includes(B.round)){const cys=[...new Set(S.problems.map(p=>p.cy))];const q=pickQ(cys.length?cys.concat('general'):['sales','purchase','inventory','general']);
-  setTimeout(()=>ask(q,ok=>{if(ok){B.dbl=true;log('质询答对：本回合你对检查官的伤害翻倍。');fx('banner',{txt:'质询通过 · 伤害翻倍'})}else{hurt(4,'质询答错',150)}render()},'监管质询'),900)}}
-function queueRv(m,k){const mi=B.mons.indexOf(m);let it;
+}
+function queueRv(m,k){const mi=B.mons.indexOf(m);
+ if(k==='wp'){B.wpq.push({id:pickWp(m.cy),mi});log(`助理提交了${m.acct}的底稿：下回合进入手牌，由你签字或退回。`);fx('txt',{mi,txt:'提交底稿',cls:'warn'});return}
+ if(k==='mx'){if(!m.claim){m.claim=pickMx(m.cy);log(`管理层就${m.acct}给出了说法：用恰当的程序佐证之前，不能得出结论。`);fx('txt',{mi,txt:'管理层说法',cls:'warn'})}else{fx('atk',{mi});hurt(1,`${m.n}的攻击`,190)}return}
+ let it;
  if(k==='wp')it={kind:'wp',id:pickWp(m.cy)};else if(k==='mx')it={kind:'mx',id:pickMx(m.cy)};
  else{B.audited=B.audited||[];const bad=S.wpBad.filter(x=>!B.audited.includes(x)),seen=S.wpSeen.filter(x=>!B.audited.includes(x));const id=bad.length?pick(bad):seen.length?pick(seen):pickWp(pick(['sales','purchase','inventory']));B.audited.push(id);it={kind:'wp',id,audit:true}}
  it.mi=mi;B.pend.push(it);
@@ -825,8 +840,18 @@ function queueRv(m,k){const mi=B.mons.indexOf(m);let it;
 function pickWp(cy){const used=S.usedWp;let pool=WP.filter(w=>w.cy===cy&&!used.includes(w.id));if(Math.random()<.3||!pool.length){const g=WP.filter(w=>w.cy==='general'&&!used.includes(w.id));if(g.length)pool=g}if(!pool.length){S.usedWp=[];pool=WP.filter(w=>w.cy===cy)}const w=pick(pool);S.usedWp.push(w.id);return w.id}
 function pickMx(cy){let pool=MX.filter(x=>x.cy===cy&&!S.usedMx.includes(x.id));if(!pool.length)pool=MX.filter(x=>!S.usedMx.includes(x.id));if(!pool.length){S.usedMx=[];pool=MX.slice()}const x=pick(pool);S.usedMx.push(x.id);return x.id}
 function openRv(){if(!B||!B.pend||!B.pend.length||UI.rv||B.over)return;if(UI.modal||UI.dec||UI.pick){setTimeout(openRv,500);return}const p=B.pend[0];UI.rv=Object.assign({},p,{j:null,r:null,picked:null,res:null,err:'',ord:shuffle([0,1,2,3])});render()}
-function fillSlot(m,label){const idx=m.got?m.got.findIndex(g=>!g):-1;if(idx<0)return;const mi=B.mons.indexOf(m);m.got[idx]=label;m.hp=Math.max(0,m.hp-SW);m.hit=(m.hit||0)+1;fx('hit',{mi,d:SW,blocked:0,ty:'subst',delay:200});log(`${label}：${m.n}取得 1 项证据（${m.got.filter(Boolean).length}/${m.got.length}）。`);if(chainOk(m))defeat(m)}
-function bossHit(m,d,why){let real=d;if(B.dbl)real*=2;if(!bossOk()&&m.hp-real<1)real=Math.max(0,m.hp-1);m.hp-=real;fx('hit',{mi:B.mons.indexOf(m),d:real,blocked:0,ty:'skill',delay:200});log(`${why}：对检查官造成 ${real} 点。`+(bossOk()?'':'（底稿要点未齐时打不掉最后 1 点）'));if(m.hp<=0)defeat(m)}
+function wpSign(j){const c=B.wph[j];if(!c||B.over||B.busy)return;const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.wph.splice(j,1);UI.wsel=null;
+ B.wpLog.push({id:w.id,act:'sign',ok:w.ok});if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
+ if(w.ok){if(m&&!m.dead)fillSlot(m,'底稿签字');else log(`你签字确认了${m?m.acct:''}的底稿。`)}else{S.hz.push({id:w.id,client:B.cs.client});log(`你签字确认了${m?m.acct:''}的底稿，已归档。`)}
+ fx('txt',{txt:'已签字',cls:'info'});render();afterWp()}
+function wpRet(j){const c=B.wph[j];if(!c||B.over||B.busy)return;if(B.hours<1){fx('txt',{txt:'工时不足',cls:'miss'});log('工时不足：退回补做需要 1 工时。');render();return}
+ const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.hours-=1;B.wph.splice(j,1);UI.wsel=null;B.wpLog.push({id:w.id,act:'ret',ok:w.ok});if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
+ if(!w.ok){if(m&&!m.dead)fillSlot(m,'退回补做');else log('助理按你的意见补做了底稿。');fx('txt',{txt:'退回补做',cls:'heal'})}else{log('这份底稿没有问题，退回白白花了 1 工时。');fx('txt',{txt:'底稿没问题',cls:'miss'})}
+ render();afterWp()}
+function afterWp(){if(!B.boss&&!alive().length&&!B.over){B.over=true;setTimeout(toReport,500)}}
+function flushWp(){[...(B.wph||[]),...(B.wpq||[])].forEach(c=>{const w=WP.find(x=>x.id===c.id);B.wpLog.push({id:w.id,act:'none',ok:w.ok});if(!w.ok)S.hz.push({id:w.id,client:B.cs.client})});B.wph=[];B.wpq=[]}
+function fillSlot(m,label){const idx=m.got?m.got.findIndex(g=>!g):-1;if(idx<0)return;const mi=B.mons.indexOf(m);m.got[idx]=label;m.hp=Math.max(0,m.hp-SW);m.hit=(m.hit||0)+1;fx('hit',{mi,d:SW,blocked:0,ty:'subst',delay:200,ev:true});log(`${label}：${m.n}取得 1 项证据（${m.got.filter(Boolean).length}/${m.got.length}）。`);if(chainOk(m))defeat(m)}
+function bossHit(m,d,why){let real=d;if(B.dbl)real*=2;if(!bossOk()&&m.hp-real<1)real=Math.max(0,m.hp-1);m.hp-=real;fx('hit',{mi:B.mons.indexOf(m),d:real,blocked:0,ty:'skill',delay:200});log(`${why}：对检查官造成 ${real} 点。`);if(m.hp<=0)defeat(m)}
 function rvSubmit(){const rv=UI.rv,w=WP.find(x=>x.id===rv.id),m=B.mons[rv.mi];if(rv.j==null||(rv.j===0&&rv.r==null)){rv.err=rv.j==null?'请先判断这一做法是否恰当。':'请选择不恰当的理由。';render();return}
  const jOk=(rv.j===1)===w.ok,full=jOk&&(w.ok||rv.r===w.a);rv.res=full?2:jOk?1:0;S.rvN=(S.rvN||0)+1;if(full)S.rvOk=(S.rvOk||0)+1;
  if(full){if(m&&!m.dead){if(m.boss)bossHit(m,4,'质询底稿通过');else fillSlot(m,'底稿复核')}S.wpBad=S.wpBad.filter(x=>x!==w.id);fx('txt',{txt:'复核正确',cls:'heal'})}
@@ -846,7 +871,7 @@ function costOf(id,m){const k=cid(id),c=CARD[k];let v=Math.max(0,c.c-(upg(id)?1:
  if(c.ty==='subst'&&m&&!m.boss&&!m.elite&&B.ctrl[m.cy]==='ok'&&!m.fraud)v=Math.max(1,v-1);
  if(c.ty==='subst'&&B.firstSubst&&has('template'))v=Math.max(0,v-1);return v}
 function entry(meth,m){return((meth&&meth.t)||[]).find(e=>e[0]===m.acct&&e[1]===m.asr)}
-const chainOk=m=>!m.got||m.got.every(Boolean),bossOk=()=>!B.bchain||Object.values(B.bchain).every(Boolean);
+const chainOk=m=>(!m.got||m.got.every(Boolean))&&!m.claim,bossOk=()=>(!B.bchain||Object.values(B.bchain).every(Boolean))&&!B.mons.some(x=>x.flaw&&!x.dead);
 function slotState(m,k){if(!m.slots)return{i:-1,dup:false};const i=m.slots.findIndex((sl,ix)=>!m.got[ix]&&sl.includes(k));return{i,dup:i<0&&m.slots.some((sl,ix)=>m.got[ix]&&sl.includes(k))}}
 /* 评估一次出牌：fill = 填上一格证据；dup = 同类证据已取得；rel = 相关但不是关键证据；none = 不恰当 */
 function evalPlay(id,mj,m){const k=cid(id),c=CARD[k],meth=c.m?c.m[mj||0]:null;
@@ -891,21 +916,23 @@ function play(i,mi,mj){if(B.over||B.busy)return;if(UI.rv||(B.pend&&B.pend.length
    if((k==='analytic'||k==='observe')&&!m.rev){m.rev=true;m.flip=true;fx('reveal',{mi,delay:D+380})}
    if(k==='analytic'&&!m.dis&&!m.boss&&!m.elite&&entry(meth,m)&&ev.kind!=='fill'){m.anom=true;fx('txt',{mi,txt:'标记异常！',cls:'gold',dy:-30,delay:D+200})}
    if(m.boss){let d=ev.d,note='';let real=d;
-    if(!bossOk()&&m.hp-real<1){real=Math.max(0,m.hp-1);note='底稿要点还没齐，无法得出检查结论。'}
+    if(!bossOk()&&m.hp-real<1){real=Math.max(0,m.hp-1);note=B.mons.some(x=>x.flaw&&!x.dead)?'问题底稿还没有全部整改，无法得出检查结论。':'底稿要点还没齐，无法得出检查结论。'}
     m.hp-=real;if(d>0)fx('hit',{mi,d:real,blocked:0,ty:c.ty,delay:D});
     log(`${meth&&c.m.length>1?meth.n:nm} → ${m.n}：造成 ${real} 点。${note}`);if(m.hp<=0)defeat(m)}
    else if(ev.kind==='fill'){
     if(k==='confirm'&&meth.reply&&!has('confirm_center')&&Math.random()<.25){m.noReply=true;fx('txt',{mi,txt:'未回函…',cls:'miss',delay:D});log('函证未回函：接着用“检查 → 检查期后付款与回款”作为替代程序，可返还 1 工时。')}
-    else{m.got[ev.slot]=meth.n;m.hp=Math.max(0,m.hp-SW);m.hit=(m.hit||0)+1;fx('hit',{mi,d:SW,blocked:0,ty:c.ty,delay:D});
+    else{m.got[ev.slot]=meth.n;m.hp=Math.max(0,m.hp-SW);m.hit=(m.hit||0)+1;fx('hit',{mi,d:SW,blocked:0,ty:c.ty,delay:D,ev:true});
      let combo='';if(m.anom){m.anom=false;B.hours++;combo='组合技“异常追查”：返还 1 工时。';fx('banner',{txt:'组合技 · 异常追查',delay:D-80})}
      if(meth.k==='subseq'&&m.noReply){m.noReply=false;B.hours++;combo+='组合技“替代程序”：返还 1 工时。';fx('banner',{txt:'组合技 · 替代程序',delay:D-80})}
      if(m.elite)fx('banner',{txt:`程序完成 · ${meth.n}`,cls:'skill',delay:D-60});
      log(`${meth.n} → ${m.n}：取得关键证据（${m.got.filter(Boolean).length}/${m.got.length}）。${combo}`);
-     if(chainOk(m))defeat(m)}}
+     if(chainOk(m))defeat(m);else if(m.claim&&m.got.every(Boolean))log('证据已经齐了，但管理层的说法还没有佐证，不能得出结论。')}}
    else{fx('txt',{mi,txt:'未取得证据',cls:'miss',delay:D});log(`${meth&&c.m.length>1?meth.n:nm} → ${m.n}：未取得相关证据。`);B.miss.push({p:meth&&c.m.length>1?meth.n:nm,m:m.n,a:m.acct+' · '+m.asr,why:ev.kind==='dup'?'这方面的证据已经取得，重复同一种程序补不上缺少的证据。':ev.note})}}}
+ if(m&&!m.boss&&!m.dead&&m.claim&&meth&&(MXK[m.claim]||[]).includes(meth.k)){B.mxLog.push({id:m.claim,ok:true});m.claim=null;fx('txt',{mi,txt:'说法已佐证',cls:'heal',dy:-30,delay:D+250});log(`佐证完成：管理层关于${m.acct}的说法已经核实。`);if(chainOk(m))defeat(m)}
  render();
  if(!B.boss&&!alive().length){B.over=true;setTimeout(toReport,500)}}
 function defeat(m){m.dead=true;m.rev=true;m.hp=0;m.fresh=true;fx('defeat',{mi:B.mons.indexOf(m),delay:620});
+ if(m.flaw){const w=WP.find(x=>x.id===m.flaw);S.hz=S.hz.filter(h=>h!==m.hz);S.hzFixed.push(m.flaw);log(`整改完成：${w.r[w.a]}。`);fx('banner',{txt:'问题底稿已整改',cls:'skill',delay:300});return}
  if(m.boss){B.over=true;setTimeout(()=>end(true),500);return}
  if(m.dis){log(`${m.n}得出结论：有合理解释，没有错报。`);return}
  const same=B.mons.find(x=>x!==m&&x.ev===m.ev&&x.adj!=null);m.adj=same?same.adj:Math.random()<B.adj;
@@ -943,10 +970,10 @@ function judge(cs){const M=cs.M,T=cs.T,its=items(cs);
  let op=0,reasons=['none'];const a=misM?(misP?2:1):0,b=scM?(scP?2:1):0;
  if(a||b){if(b===2){op=3;reasons=['scopeP']}else if(a===2){op=2;reasons=['misP']}else{op=1;reasons=[];if(a===1)reasons.push('mis');if(b===1)reasons.push('scope')}}
  return{op,reasons,misT,scT,M,T,P:cs.P,misP,scP,misM,scM,its,unc,acc,scI,natI}}
-function toReport(){if(S.screen!=='battle')return;UI.rep={reason:null,op:null,res:null,err:''};go('report')}
+function toReport(){if(S.screen!=='battle')return;flushWp();(B.mons||[]).forEach(m=>{if(m.claim){B.mxLog.push({id:m.claim,ok:false});m.claim=null}});UI.rep={reason:null,op:null,res:null,err:''};go('report')}
 function submitReport(){const r=UI.rep;if(!r.reason||!r.op&&r.op!==0){r.err='请先选择理由和意见类型。';render();return}
  const J=judge(B.cs),opOk=r.op===J.op,rsOk=J.reasons.includes(r.reason),found=J.its.filter(it=>it.done&&!it.lim).length;
- let fee=15*found,rep=0;if(opOk&&rsOk){fee+=20;rep=3}else if(opOk){fee+=10}else{rep=-(has('qc')?5:10)}
+ let fee=10+15*found,rep=0;if(opOk&&rsOk){fee+=20;rep=3}else if(opOk){fee+=10}else{rep=-(has('qc')?5:10)}
  addFee(fee);if(rep>0)heal(rep);else if(rep<0)hurt(-rep,'审计意见错误',700);S.cases++;fx('stamp',{txt:opOk&&rsOk?'判断正确':opOk?'理由有误':'意见错误',color:opOk&&rsOk?'#2f8a5b':opOk?'#c98a12':'#c0413a'});if(opOk)S.opOk++;
  if(!(opOk&&rsOk))S.problems.push({cy:B.cs.cyc,client:B.cs.client,chose:OPS[r.op],right:OPS[J.op]});
  r.res={J,opOk,rsOk,fee,rep};render()}
@@ -962,7 +989,7 @@ function closeQ(){const m=UI.modal;UI.modal=null;m.cb(m.picked===Q[m.qi].a)}
 /* ========== 奖励、商店、休整 ========== */
 const POOLC=['inquiry','observe','analytic','inspect','inspect','confirm','recalc','estimate','reperform','team_talk','mgmt_talk'];
 function threeCards(){const out=[];while(out.length<3){let k=pick(POOLC);if(out.some(x=>cid(x)===k))continue;if(CARD[k].ty!=='skill'&&Math.random()<.35)k+='+';out.push(k)}return out}
-function genShop(){const r=Object.keys(RELIC).filter(k=>!S.relics.includes(k));return{cards:threeCards().map(id=>({id,sold:false})),relic:r.length?pick(r):null,relicSold:false,healed:false,removed:false,removing:false}}
+function genShop(){const r=Object.keys(RELIC).filter(k=>!S.relics.includes(k));return{cards:threeCards().map(id=>({id,sold:false})),relic:r.length?pick(r):null,relicSold:false,healed:false,removed:false,removing:false,upgrading:false,upgraded:false,fixed:0,msg:''}}
 
 /* ========== 结束 ========== */
 function end(win,why){const rec=store.get('auditYearBest')||{runs:0,wins:0};rec.runs++;if(win)rec.wins++;store.set('auditYearBest',rec);UI={end:{win,why,rec}};S.screen='end';render()}
@@ -1001,14 +1028,14 @@ function decClose(){const d=UI.dec;UI.dec=null;const m=B.mons[d.mi];
 function pickHTML(){const p=UI.pick,id=B.hand[p.i],c=cardOf(id),m=B.mons[p.mi];
  return`<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="选择做法"><span class="chip">${c.n}${upg(id)?'+':''} → ${m.n}</span>
  <h3 style="margin:8px 0 2px">选择具体做法</h3><p class="small muted" style="margin:0 0 6px">${m.boss?'监管检查':m.acct+' · '+(m.rev?m.asr:'？')}${m.rev||m.boss?'':'（认定未揭示，从线索判断）'}</p>
- ${m.boss?'':`<p class="small" style="margin:0 0 8px">${m.clue}</p>`}
+ ${m.boss?'':`<p class="small" style="margin:0 0 8px">${m.clue}</p>`}${m.claim?`<p class="small claimp"><b>管理层说法 · 待佐证：</b>${MX.find(x=>x.id===m.claim).t}</p>`:''}
  ${c.m.map((x,j)=>`<button class="opt" data-a="meth" data-i="${j}"><b>${x.n}</b><br><span class="small muted">${x.d}</span></button>`).join('')}
  <div class="row actbar"><button class="btn" data-a="closepick">取消</button></div></div></div>`}
 function intentK(m){return m.intents[m.ti%m.intents.length].replace(/\d/g,'')}
-function intentShort(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');return{atk:`攻击 ${n}`,wp:'提交底稿',mx:'管理层解释',press:'施压',spread:'蔓延',destroy:'销毁凭证',rally:'施压同伙',lock:'调阅底稿',audit:'质询底稿'}[k]}
+function intentShort(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');return{atk:`攻击 ${n}`,wp:'提交底稿',mx:'管理层说法',press:'施压',spread:'蔓延',destroy:'销毁凭证',rally:'施压同伙',lock:'调阅底稿',audit:'质询底稿'}[k]}
 function intentTxt(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');
- return{atk:`攻击 ${n}`,wp:'提交底稿（下回合开始时由你复核）',mx:'管理层解释（下回合开始时由你判断）',press:'施压',spread:'蔓延',destroy:'销毁凭证（本回合为它取得证据可阻止）',rally:'施压同伙（本回合其他怪物攻击 +2）',lock:'调阅底稿（下回合锁定一类程序）',audit:'质询底稿（下回合开始时重新作答一份你复核过的底稿）'}[k]}
-function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis&&m.dead?'dis':m.cy;const pickable=B.sel!=null&&!m.dead;
+ return{atk:`攻击 ${n}`,wp:'提交底稿（下回合进入你的手牌，由你签字或退回）',mx:'管理层说法（挂在它身上，佐证前不能得出结论）',press:'施压',spread:'蔓延',destroy:'销毁凭证（本回合为它取得证据可阻止）',rally:'施压同伙（本回合其他怪物攻击 +2）',lock:'调阅底稿（下回合锁定一类程序）',audit:'质询底稿（下回合开始时重新作答一份你复核过的底稿）'}[k]}
+function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.dis&&m.dead?'dis':m.cy;const pickable=B.sel!=null&&!m.dead;
  const asr=m.rev?m.asr:'？';const tags=[];if(m.rev){if(m.fraud)tags.push('<span class="chip bad">舞弊</span>');if(m.trait)tags.push(`<span class="chip">${m.trait}</span>`);if(m.global)tags.push('<span class="chip">全局</span>')}
  if(m.anom)tags.push('<span class="chip gold">异常</span>');if(m.noReply)tags.push('<span class="chip">未回函</span>');
  if(m.got&&m.elite)m.slots.forEach((sl,ix)=>tags.push(`<span class="chip ${m.got[ix]?'good':''}">${m.got[ix]?'✓':'○'} ${ECHAIN[{je:'je',es_bias:'bias',unusual:'unusual'}[sl[0]]]}</span>`));
@@ -1021,7 +1048,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.elite?'elite':m.dis&&m.dead?'dis
  ${stamp}<div class="spr">${spr(m.sp,pal,m.boss?6:5)}</div>
  <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · ':CYC[m.cy]===m.acct?'':CYC[m.cy]+' · '}${m.acct} · ${asr}</div></div>
  <div class="hpw"><div class="hpb" role="img" aria-label="${m.boss?'风险值 '+Math.max(0,m.hp)+'/'+m.max:'已取得证据 '+m.got.filter(Boolean).length+'/'+m.got.length}"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i><span class="hpn">${m.boss?`风险值 ${Math.max(0,m.hp)} / ${m.max}`:m.lim?'无法取得证据':`证据 ${m.got.filter(Boolean).length} / ${m.got.length}`}</span></div></div>
- <div class="row tags">${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}下回合 ${intentShort(m)}</span>`}${tags.join('')}</div><div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div></${pickable?'button':'div'}>`}
+ <div class="row tags">${m.dead?'':`<span class="intent it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}下回合 ${intentShort(m)}</span>`}${tags.join('')}</div>${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div>`}</${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,LAYERS.length)}/${LAYERS.length}</span>
@@ -1105,8 +1132,11 @@ function mapHTML(){const L=mapLayout(),{W,H,r}=L;let roads='',done='',next='',no
  ${deco}${roads}${done}${next}${ruler}${nodes}${S.layer<LAYERS.length&&cur.length===1?pin:''}</svg></div>
  <p class="small muted" style="margin:8px auto 0;width:clamp(300px,calc((100svh - 175px) * .6),100%)">7 月必经高风险案件（带舞弊风险的精英怪，必掉遗物）；年末是监管检查。</p>`}
 
-function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null;
- let det='';if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
+function fanOf(i,n){const c0=(n-1)/2,d=i-c0,st=n>1?Math.min(innerWidth<560?2.2:4.5,(innerWidth<560?9:18)/(n-1)):0;return`--fan:translateY(${(d*d*3.5).toFixed(1)}px) rotate(${(d*st).toFixed(1)}deg);`}
+function wpCardHTML(j,n){const c=B.wph[j],m=B.mons[c.mi];return`<button class="card wpc${UI.wsel===j?' sel':''}${B.deal?' deal':''}" style="--cc:#2f7fae;--cd:#1f5f86;${fanOf(j,n)}" data-a="wpcard" data-i="${j}" aria-label="助理底稿，${m?m.acct:''}"><span class="gem">底</span><div class="art"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">${pix(IICON.wp.r,{o:'#2f7fae'},0,0,30)}</svg></div><div class="cn">助理底稿</div><div class="sh">${m?m.acct:''}</div></button>`}
+function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null,nw=B.wph?B.wph.length:0,nh=B.hand.length+nw;
+ let det='';if(UI.wsel!=null&&B.wph[UI.wsel]){const c=B.wph[UI.wsel],w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];
+  det=`<div class="cdetail" style="--cc:#2f7fae"><div class="cdh"><span class="gem2">底</span><div class="cdt"><b>助理底稿</b> <span class="small muted">${CYC[w.cy]}${m?' · '+m.acct:''}</span></div><button class="xbtn" data-a="wcancel" aria-label="取消选择">×</button></div><div class="small cdd">${w.t}</div><div class="acts"><button class="btn main" data-a="wpsign">签字归档 · 0 工时</button><button class="btn" data-a="wpret" ${B.hours<1?'disabled':''}>退回补做 · 1 工时</button></div><p class="small muted" style="margin:6px 0 0">签字后如果底稿有问题，会留下隐患，年末监管检查时暴露。</p></div>`}if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
   let acts='';
   const need=Math.min(...(c.tgt?al:[null]).map(m=>costOf(sel,m)));
   if(c.ty==='curse')acts='<p class="small muted" style="margin:6px 0 0">诅咒卡无法打出。</p>';
@@ -1120,14 +1150,18 @@ function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=
  <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}</div>
  <div class="field"><div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div></div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
- <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(B.hand.length,1)}">${B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i:null,fan:{i,n:B.hand.length},no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
+ <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(nh,1)}">${(B.wph||[]).map((c,j)=>wpCardHTML(j,nh)).join('')+B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i+nw:null,fan:{i:i+nw,n:nh},no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
  <div class="dock"><span class="stat">工时 <span class="pips">${[0,1,2].map(k=>`<i class="${k<B.hours?'on':''}${k>=B.hours&&k<(B.lastHours??0)?' spent':''}"></i>`).join('')}</span> ${B.hours}</span>
  <span class="small muted pile">牌堆 ${B.draw.length} · 弃 ${B.disc.length}</span>
  <button class="btn main" data-a="endturn" ${B.busy||B.over?'disabled':''}>${B.busy?'怪物行动中…':'结束回合'}</button></div></div></div>`}
 function factsOf(it,cs){const f=[`影响：${it.accts.join('、')}`];if(it.global)f.push('涉及管理层凌驾，影响多个报表项目');
  if(it.share)f.push(`${it.share.a}占资产总额 ${it.share.p}%`);if(it.nat)f.push(it.nat);return f.join('；')}
-function caseReview(){const L=B.rvLog||[],M=B.miss||[];if(!L.length&&!M.length)return'';
- return`<div class="exp small" style="margin-top:10px"><h3 style="margin:0 0 4px">案件复盘</h3>${L.length?`<b>底稿复核与管理层解释</b><ul class="rvlog">${L.map(e=>{const it=e.kind==='wp'?WP.find(x=>x.id===e.id):MX.find(x=>x.id===e.id);const tag=e.res===2?'<span class="good">正确</span>':e.res===1?'<span class="gold">'+(e.kind==='wp'?'理由不准确':'程序不当')+'</span>':'<span class="bad">错误</span>';return`<li>${tag}：${it.t.slice(0,38)}…<br><span class="muted">${e.kind==='wp'?(it.ok?'恰当':'不恰当：'+it.r[it.a]):'应当：'+it.o[it.a].n}（${it.b}）</span></li>`}).join('')}</ul>`:''}${M.length?`<b>未取得证据的程序</b><ul class="rvlog">${M.slice(0,8).map(e=>`<li>${e.p} → ${e.m}（${e.a}）：${e.why||'不是这项风险需要的证据。'}</li>`).join('')}</ul>`:''}</div>`}
+function caseReview(){const L=B.wpLog||[],X=B.mxLog||[],M=B.miss||[];if(!L.length&&!X.length&&!M.length)return'';
+ const wl=L.map(e=>{const w=WP.find(x=>x.id===e.id);const good=(e.act==='sign'&&e.ok)||(e.act==='ret'&&!e.ok);const act={sign:'签字',ret:'退回',none:'未处理'}[e.act];
+  const tag=good?'<span class="good">处理正确</span>':e.act==='sign'?'<span class="bad">签错了，留下隐患</span>':e.act==='ret'?'<span class="gold">退回了没问题的底稿</span>':(e.ok?'<span class="muted">未处理</span>':'<span class="bad">未处理就归档，留下隐患</span>');
+  return`<li>${tag}（你：${act}）：${w.t}<br><span class="muted">${w.ok?'这一做法恰当。':'不恰当：'+w.r[w.a]+'。'}依据：${w.b}</span></li>`}).join('');
+ const xl=X.map(e=>{const x=MX.find(y=>y.id===e.id);return`<li>${e.ok?'<span class="good">已佐证</span>':'<span class="bad">未佐证</span>'}：${x.t}<br><span class="muted">应当：${x.o[x.a].n}（可用：${MXK[x.id].map(methName).join('；')}）。${x.e}</span></li>`}).join('');
+ return`<div class="exp small" style="margin-top:10px"><h3 style="margin:0 0 4px">案件复盘</h3>${wl?`<b>助理底稿</b><ul class="rvlog">${wl}</ul>`:''}${xl?`<b>管理层说法</b><ul class="rvlog">${xl}</ul>`:''}${M.length?`<b>未取得证据的程序</b><ul class="rvlog">${M.slice(0,8).map(e=>`<li>${e.p} → ${e.m}（${e.a}）：${e.why||'不是这项风险需要的证据。'}</li>`).join('')}</ul>`:''}</div>`}
 function reportHTML(){const cs=B.cs,r=UI.rep,its=items(cs),dis=cs.mons.filter(m=>m.dis);
  const rows=its.map(it=>{let st;if(it.lim)st=`<span class="bad">审计范围受限</span>：无法取得充分适当的证据，涉及金额 ${fmt(it.exp)} 万元`;else st=`错报 ${fmt(it.mis)} 万元，<span class="${it.adj?'good':'bad'}">管理层${it.adj?'已更正':'拒绝更正'}</span>`;
   return`<tr><td><b>事项 ${it.ev}</b>：${it.names.join('、')}<div class="small muted">${factsOf(it,cs)}</div></td><td>${st}</td></tr>`}).join('')+dis.map(m=>`<tr><td>${m.n}<div class="small muted">${m.acct} · ${m.asr}</div></td><td><span class="good">有合理解释，无错报</span></td></tr>`).join('');
@@ -1158,13 +1192,18 @@ function eventHTML(){const e=EVENTS[UI.ev];let h=`<div class="panel"><h2>${e.t}<
  else h+=`<div class="exp"><p><b>${e.ops[UI.evPicked].r}</b></p><p>${e.e}</p><p class="small muted">依据：${e.b}</p></div><div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="next">继续</button></div>`;
  return h+'</div>'}
 function trainHTML(){return`<div class="panel"><h2>培训</h2><p>回答一道题。答对后，从 3 张卡中选 1 张加入卡组；答错则看解析，不获得新卡。</p><div class="row actbar"><button class="btn" data-a="next">离开</button><button class="btn main" data-a="trainq">开始答题</button></div></div>`}
-function shopHTML(){const sh=UI.shop;let h=`<div class="panel"><h2>商店</h2><p class="muted small">你有审计费 <b class="gold">${S.fee}</b>。</p>`;
- if(sh.removing){return h+`<h3>选择要移除的卡（50）</h3><div class="hand">${S.deck.map((id,i)=>cardHTML(id,i,{act:'remove'})).join('')}</div><div class="row actbar"><button class="btn" data-a="cancelrm">取消</button></div></div>`}
- const pr=n=>`<span class="${S.fee<n?'bad':'gold'}">${n}</span>`;
- h+=`<h3>卡牌 · 每张 ${pr(40)}</h3><div class="hand">${sh.cards.map((x,i)=>x.sold?`<div class="card no"><div class="cn">已售出</div></div>`:cardHTML(x.id,i,{act:'buy',no:S.fee<40})).join('')}</div>
- <div class="grid3">${sh.relic?`<button class="opt" data-a="buyrelic" ${sh.relicSold?'disabled':''}><b>${RELIC[sh.relic].n} · ${pr(80)}</b><br><span class="small muted">${sh.relicSold?'已售出':RELIC[sh.relic].d}</span></button>`:''}
- <button class="opt" data-a="heal" ${sh.healed?'disabled':''}><b>恢复 6 点声誉 · ${pr(30)}</b><br><span class="small muted">${sh.healed?'已使用':'请团队喝杯奶茶'}</span></button>
- <button class="opt" data-a="rm" ${sh.removed?'disabled':''}><b>移除一张卡 · ${pr(50)}</b><br><span class="small muted">${sh.removed?'已使用':'让卡组更有针对性'}</span></button></div>
+const PRICE={card:30,relic:60,heal:20,rm:30,up:30,fix:35};
+function shopHTML(){const sh=UI.shop,pr=n=>`<span class="${S.fee<n?'bad':'gold'}">${n}</span>`;let h=`<div class="panel"><h2>商店</h2><p class="muted small">你有审计费 <b class="gold">${S.fee}</b>。</p>`;
+ if(sh.removing)return h+`<h3>选择要移除的卡（${PRICE.rm}）</h3><div class="hand">${S.deck.map((id,i)=>cardHTML(id,i,{act:'remove'})).join('')}</div><div class="row actbar"><button class="btn" data-a="cancelrm">取消</button></div></div>`;
+ if(sh.upgrading){const ok=S.deck.map((id,i)=>[id,i]).filter(([id])=>!upg(id)&&CARD[cid(id)].ty!=='curse'&&CARD[cid(id)].c>0);return h+`<h3>选择要强化的卡（${PRICE.up}）：强化后工时 −1</h3><div class="hand">${ok.map(([id,i])=>cardHTML(id,i,{act:'doup'})).join('')||'<p class="muted">没有可以强化的卡。</p>'}</div><div class="row actbar"><button class="btn" data-a="cancelup">取消</button></div></div>`}
+ const nh=S.hz.length;
+ h+=`<div class="hzbox"><b>质量复核</b>：你签字的底稿里有 <b class="${nh?'bad':'good'}">${nh}</b> 份存在问题${nh?'（不告诉你是哪几份）。每份都会在年末变成一只问题底稿怪。':'。'}
+  <div class="row" style="margin-top:6px"><button class="btn sm" data-a="fixhz" ${!nh||sh.fixed>=2?'disabled':''}>整改一份问题底稿 · ${pr(PRICE.fix)}</button><span class="small muted">每次商店最多 2 次</span></div>${sh.msg?`<div class="small" style="margin-top:6px">${sh.msg}</div>`:''}</div>
+ <h3>卡牌 · 每张 ${pr(PRICE.card)}</h3><div class="hand">${sh.cards.map((x,i)=>x.sold?`<div class="card no"><div class="cn">已售出</div></div>`:cardHTML(x.id,i,{act:'buy',no:S.fee<PRICE.card})).join('')}</div>
+ <div class="grid3">${sh.relic?`<button class="opt" data-a="buyrelic" ${sh.relicSold?'disabled':''}><b>${RELIC[sh.relic].n} · ${pr(PRICE.relic)}</b><br><span class="small muted">${sh.relicSold?'已售出':RELIC[sh.relic].d}</span></button>`:''}
+ <button class="opt" data-a="up" ${sh.upgraded?'disabled':''}><b>强化一张卡 · ${pr(PRICE.up)}</b><br><span class="small muted">${sh.upgraded?'已使用':'工时 −1'}</span></button>
+ <button class="opt" data-a="heal" ${sh.healed?'disabled':''}><b>恢复 6 点声誉 · ${pr(PRICE.heal)}</b><br><span class="small muted">${sh.healed?'已使用':'请团队喝杯奶茶'}</span></button>
+ <button class="opt" data-a="rm" ${sh.removed?'disabled':''}><b>移除一张卡 · ${pr(PRICE.rm)}</b><br><span class="small muted">${sh.removed?'已使用':'让卡组更有针对性'}</span></button></div>
  <p class="small muted">价格显示为红色的项目，目前审计费不够。</p><p class="err shopmsg" aria-live="polite"></p>
  <div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="next">离开商店</button></div>`;return h+'</div>'}
 function restHTML(){const hasC=S.deck.includes('curse_indep');if(UI.restDone)return`<div class="panel"><h2>休整</h2><p>${UI.restDone}</p><div class="row actbar"><button class="btn main" data-a="next">继续</button></div></div>`;
@@ -1174,9 +1213,9 @@ function restHTML(){const hasC=S.deck.includes('curse_indep');if(UI.restDone)ret
 function endHTML(){const e=UI.end,mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
  const wr=[...new Set(S.wrongs)].map(i=>Q[i]);
  return`<div class="panel"><h1 class="${e.win?'good':'bad'}">${e.win?'通过监管检查！':'本局结束'}</h1><p style="font-size:17px">${e.win?'检查结论：未发现重大问题。':e.why+'。'}</p>
- <table><tbody><tr><td>用时</td><td class="n">约 ${mins} 分钟</td></tr><tr><td>完成案件</td><td class="n">${S.cases}</td></tr><tr><td>审计意见正确</td><td class="n">${S.opOk}/${S.cases}</td></tr><tr><td>答题正确率</td><td class="n">${S.qAll?Math.round(S.qOk/S.qAll*100):0}%（${S.qOk}/${S.qAll}）</td></tr><tr><td>意见问题底稿</td><td class="n">${S.problems.length} 份</td></tr><tr><td>底稿复核完全正确</td><td class="n">${S.rvN?Math.round((S.rvOk||0)/S.rvN*100):0}%（${S.rvOk||0}/${S.rvN||0}，复核失误 ${S.wpBad.length+S.mxBad} 份）</td></tr></tbody></table>
+ <table><tbody><tr><td>用时</td><td class="n">约 ${mins} 分钟</td></tr><tr><td>完成案件</td><td class="n">${S.cases}</td></tr><tr><td>审计意见正确</td><td class="n">${S.opOk}/${S.cases}</td></tr><tr><td>答题正确率</td><td class="n">${S.qAll?Math.round(S.qOk/S.qAll*100):0}%（${S.qOk}/${S.qAll}）</td></tr><tr><td>意见问题底稿</td><td class="n">${S.problems.length} 份</td></tr><tr><td>签字的问题底稿</td><td class="n">${S.hz.length+S.hzFixed.length} 份（已整改 ${S.hzFixed.length}）</td></tr></tbody></table>
  ${S.problems.length?`<h3 style="margin-top:16px">问题底稿</h3>${S.problems.map(p=>`<div class="exp small">${p.client}：你选了“${p.chose}”，应为“${p.right}”${p.chose===p.right?'（意见对，理由错）':''}。</div>`).join('')}`:''}
- ${S.wpBad.length?`<h3 style="margin-top:16px">复核失误的底稿</h3>${S.wpBad.map(id=>WP.find(x=>x.id===id)).map(w=>`<div class="exp small"><b>${w.t}</b><br>${w.ok?'这一做法恰当。':'不恰当：'+w.r[w.a]+'。'}<br>${w.e}<br><span class="muted">依据：${w.b}</span></div>`).join('')}`:''}
+ ${S.hz.length+S.hzFixed.length?`<h3 style="margin-top:16px">签字的问题底稿</h3>${[...S.hzFixed,...S.hz.map(h=>h.id)].map(id=>WP.find(x=>x.id===id)).map(w=>`<div class="exp small"><b>${w.t}</b><br>${w.ok?'这一做法恰当。':'不恰当：'+w.r[w.a]+'。'}<br>${w.e}<br><span class="muted">依据：${w.b}</span></div>`).join('')}`:''}
  ${wr.length?`<h3 style="margin-top:16px">答错的题</h3>${wr.map(q=>`<div class="exp small"><b>${q.q}</b><br>正确答案：${q.o[q.a]}<br>${q.e}<br><span class="muted">依据：${q.b}</span></div>`).join('')}`:''}
  <div class="row actbar" style="margin-top:16px"><button class="btn main" data-a="start">再来一局</button></div></div>`}
 function viewHTML(){let h='';
@@ -1190,10 +1229,10 @@ function viewHTML(){let h='';
  <p><b>控制测试</b>：重新执行发现某循环控制有效时，该循环实质性程序工时 −1；舞弊属于特别风险，不减免。</p>
  <p><b>范围受限</b>：只会由事件触发，比如管理层不让函证、监盘不可行。你要判断理由是否合理、替代程序能否实施。审计期限用完不是范围受限，必须加班补做，扣声誉和审计费。</p>
  <p><b>精英怪</b>：凌驾之眼要完成准则要求的三项程序：测试会计分录、复核会计估计是否存在偏向、评价非常规交易。它会销毁凭证（当回合为它取得证据可阻止），还会施压同伙（本回合其他怪物攻击 +2）。</p>
- <p><b>监管检查</b>：底稿要同时包含外部证据（函证）、直接获取的证据（重新计算、观察、重新执行、抽盘）和分析程序，否则打不掉最后 1 点；检查官会调阅底稿（下回合锁定一类程序），还会抽出你本局复核过的底稿让你重新作答。意见错误的底稿每份使风险值 +5，复核失误每份 +2。</p>
- <p><b>底稿复核</b>：你是项目经理。怪物的意图“提交底稿”会在下回合开始时弹出一份助理底稿：先判断做法是否恰当，不恰当的再选理由。判断和理由都对，取得 1 项证据；判断对、理由错，不取得证据；判断错，声誉 −3，记为复核失误。</p>
- <p><b>管理层解释</b>：管理层会给出一个说法，你要选择恰当的佐证程序（会花工时）。仅凭解释下结论不恰当，声誉 −3。</p>
- <p><b>组合技</b>：分析程序标记“异常”后，下一次为它取得证据返还 1 工时；函证应收账款未回函后，用“检查期后付款与回款”取证，返还 1 工时；项目组讨论后获得职业怀疑，判断管理层解释时会得到提示。</p>
+ <p><b>监管检查</b>：底稿要同时包含外部证据（函证）、直接获取的证据（重新计算、观察、重新执行、抽盘）和分析程序，否则打不掉最后 1 点；检查官会调阅底稿（下回合锁定一类程序）。意见错误的底稿每份使风险值 +5；你签字的问题底稿会变成问题底稿怪（最多 4 只），要用恰当的程序整改，全部整改前打不掉检查官的最后 1 点。商店可以花审计费提前整改。</p>
+ <p><b>助理底稿</b>：你是项目经理。怪物的意图“提交底稿”会让一张底稿卡进入你的下回合手牌，并占掉一格（少抽一张）。点开后可以<b>签字归档</b>（0 工时）或<b>退回补做</b>（1 工时）。好底稿签字，立刻取得 1 项证据；有问题的底稿退回，助理补做后也取得 1 项证据。签了有问题的底稿不会马上暴露，而是在年末变成“问题底稿怪”。</p>
+ <p><b>管理层说法</b>：管理层会就某项风险给出说法，挂在怪物身上。用恰当的程序和做法打在它身上才能佐证；佐证之前，即使证据齐了也不能得出结论。</p>
+ <p><b>组合技</b>：分析程序标记“异常”后，下一次为它取得证据返还 1 工时；函证应收账款未回函后，用“检查期后付款与回款”取证，返还 1 工时；项目组讨论后获得职业怀疑，管理层说法上会提示可以用哪类程序佐证。</p>
  <p><b>提示</b>：程序没有取得证据时，现场只提示“未取得证据”，具体原因在出具报告后的“案件复盘”里说明。</p>
  <p><b>出具报告</b>：同一笔错报影响多个项目只算一笔；低于明显微小临界值的不累积；评价时看金额，也看性质；广泛性看影响是否超出特定项目，或是否属于报表的主要组成部分。</p>
  <table><thead><tr><th>原因</th><th>重大不广泛</th><th>重大且广泛</th></tr></thead><tbody><tr><td>未更正错报</td><td>保留</td><td>否定</td></tr><tr><td>审计范围受限</td><td>保留</td><td>无法表示</td></tr></tbody></table>
@@ -1237,7 +1276,11 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(a==='decclose'&&UI.dec){decClose();return}
  if(UI.modal||UI.pick||UI.dec)return;
  if(a==='enter')enter(k);
- else if(a==='card')clickCard(i);
+ else if(a==='card'){UI.wsel=null;clickCard(i)}
+ else if(a==='wpcard'&&B&&!B.over&&!B.busy){B.sel=null;UI.wsel=UI.wsel===i?null:i;render()}
+ else if(a==='wcancel'){UI.wsel=null;render()}
+ else if(a==='wpsign'&&UI.wsel!=null)wpSign(UI.wsel);
+ else if(a==='wpret'&&UI.wsel!=null)wpRet(UI.wsel);
  else if(a==='clue'&&B&&B.sel==null){UI.clueOpen=UI.clueOpen||{};UI.clueOpen[i]=!UI.clueOpen[i];render()}
  else if((a==='mon'||a==='tgt'||a==='go'||(a==='clue'&&el.closest('.mon.pick')))&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;goSel(a==='go'?null:i)}
  else if(a==='endturn')endTurn();
@@ -1248,16 +1291,20 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  else if(a==='toreward'){if(S.rep<=0){end(false,'声誉归零');return}UI.rw={cards:threeCards(),relics:B.cs.elite?shuffle(Object.keys(RELIC).filter(x=>!S.relics.includes(x))).slice(0,2):null};if(UI.rw.relics&&!UI.rw.relics.length)UI.rw.relics=null;go('reward')}
  else if(a==='relic'){S.relics.push(k);UI.rw.relicDone=true;fx('banner',{txt:'获得遗物：'+RELIC[k].n,cls:'skill'});render()}
  else if(a==='take'||a==='skip'){if(a==='take'){S.deck.push(UI.rw.cards[i]);fx('banner',{txt:'加入卡组：'+cardOf(UI.rw.cards[i]).n+(upg(UI.rw.cards[i])?'+':''),cls:'turn'})}if(UI.rw.train){nextLayer();return}
-  const cys=[B.cs.cyc,'general'];ask(pickQ(cys),ok=>{if(ok)addFee(10);nextLayer()},'考点小测 · 答对审计费 +10')}
+  nextLayer()}
  else if(a==='evopt'){const o=EVENTS[UI.ev].ops[i];UI.evPicked=i;if(o.fx.fee)addFee(o.fx.fee);if(o.fx.rep>0)heal(o.fx.rep);if(o.fx.rep<0){S.rep=Math.max(0,S.rep+o.fx.rep);fx('hurt',{n:-o.fx.rep})}if(o.fx.curse){S.deck.push('curse_indep');fx('banner',{txt:'获得诅咒：独立性受损',cls:'turn',delay:200})}render()}
  else if(a==='next'){if(S.rep<=0){end(false,'声誉归零');return}nextLayer()}
  else if(a==='trainq')ask(pickQ(['sales','purchase','inventory','general']),ok=>{if(ok){UI.rw={cards:threeCards(),train:true,title:'培训：选择一张新卡'};S.screen='reward'}else nextLayer()},'培训考核');
- else if(a==='buy'){const x=UI.shop.cards[i];if(x.sold)return;if(!canPay(el,40))return;S.fee-=40;x.sold=true;S.deck.push(x.id);fx('banner',{txt:'购入：'+cardOf(x.id).n+(upg(x.id)?'+':''),cls:'turn'});render()}
- else if(a==='buyrelic'){if(!canPay(el,80))return;S.fee-=80;UI.shop.relicSold=true;S.relics.push(UI.shop.relic);fx('banner',{txt:'获得遗物：'+RELIC[UI.shop.relic].n,cls:'skill'});render()}
- else if(a==='heal'){if(!canPay(el,30))return;S.fee-=30;UI.shop.healed=true;heal(6);render()}
- else if(a==='rm'){if(!canPay(el,50))return;UI.shop.removing=true;render()}
+ else if(a==='buy'){const x=UI.shop.cards[i];if(x.sold)return;if(!canPay(el,PRICE.card))return;S.fee-=PRICE.card;x.sold=true;S.deck.push(x.id);fx('banner',{txt:'购入：'+cardOf(x.id).n+(upg(x.id)?'+':''),cls:'turn'});render()}
+ else if(a==='buyrelic'){if(!canPay(el,PRICE.relic))return;S.fee-=PRICE.relic;UI.shop.relicSold=true;S.relics.push(UI.shop.relic);fx('banner',{txt:'获得遗物：'+RELIC[UI.shop.relic].n,cls:'skill'});render()}
+ else if(a==='heal'){if(!canPay(el,PRICE.heal))return;S.fee-=PRICE.heal;UI.shop.healed=true;heal(6);render()}
+ else if(a==='rm'){if(!canPay(el,PRICE.rm))return;UI.shop.removing=true;render()}
+ else if(a==='up'){if(!canPay(el,PRICE.up))return;UI.shop.upgrading=true;render()}
+ else if(a==='cancelup'){UI.shop.upgrading=false;render()}
+ else if(a==='doup'){if(S.fee>=PRICE.up&&!upg(S.deck[i])){S.fee-=PRICE.up;S.deck[i]+='+';UI.shop.upgraded=true;fx('banner',{txt:'强化：'+cardOf(S.deck[i]).n+'+',cls:'turn'})}UI.shop.upgrading=false;render()}
+ else if(a==='fixhz'){if(!S.hz.length||UI.shop.fixed>=2)return;if(!canPay(el,PRICE.fix))return;S.fee-=PRICE.fix;UI.shop.fixed++;const h=S.hz.shift();S.hzFixed.push(h.id);const w=WP.find(x=>x.id===h.id);UI.shop.msg=`已整改：${h.client}的底稿——${w.t}<br><span class="muted">不恰当：${w.r[w.a]}。</span>`;fx('banner',{txt:'问题底稿已整改',cls:'skill'});render()}
  else if(a==='cancelrm'){UI.shop.removing=false;render()}
- else if(a==='remove'){if(S.fee>=50){S.fee-=50;S.deck.splice(i,1);UI.shop.removed=true}UI.shop.removing=false;render()}
+ else if(a==='remove'){if(S.fee>=PRICE.rm){S.fee-=PRICE.rm;S.deck.splice(i,1);UI.shop.removed=true}UI.shop.removing=false;render()}
  else if(a==='rest'){heal(9);UI.restDone='你好好睡了一觉，声誉恢复 9 点。';render()}
  else if(a==='review'){let healed=0,removed=false,first=true;const one=done=>ask(pickQ(['sales','purchase','inventory','general']),ok=>{const before=S.rep;heal(ok?6:1);healed+=S.rep-before;if(ok&&first&&S.deck.includes('curse_indep')){S.deck.splice(S.deck.indexOf('curse_indep'),1);removed=true}first=false;done()},'复习');
   one(()=>one(()=>{UI.restDone=`复习完成：声誉恢复 ${healed} 点${removed?'，并移除了“独立性受损”':''}。`;render()}))}
