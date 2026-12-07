@@ -130,7 +130,7 @@ td.n{text-align:right;white-space:nowrap}
 .err{color:var(--bad);font-size:13px;min-height:20px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .note{font-size:12px;color:var(--soft);margin-top:14px}
-.hand.bh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,150px));justify-content:center;overflow:visible;gap:8px;padding:10px 0 8px}
+.hand.bh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,150px));justify-content:center;overflow:visible;gap:3px;padding:10px 0 8px}
 .hand.bh .card{min-height:150px}
 .card{--cc:#999;--cd:#555;position:relative;text-align:center;align-items:stretch;border-color:var(--cc);padding:20px 8px 8px}
 .card .gem{position:absolute;left:-6px;top:-6px;width:30px;height:30px;border-radius:50%;background:var(--cc);color:#fff;border:3px solid var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;z-index:1}
@@ -146,7 +146,8 @@ td.n{text-align:right;white-space:nowrap}
 .hand.bh{padding-top:22px!important;padding-bottom:24px!important}
 .hand.bh .card{transform:var(--fan,none);transform-origin:50% 220%;transition:transform .2s ease-out}
 .hand.bh .card:hover{transform:var(--fan,none) translateY(-8px)}
-.hand.bh .card.sel{transform:translateY(-18px) scale(1.06);z-index:5}
+.hand.bh .card.sel{transform:var(--fan,none) translateY(-16px) scale(1.05);z-index:5}
+.hand.bh .card.hint:not(.sel){transform:var(--fan,none) translateY(-6px)}
 .hand.bh .card.deal{animation:dealfan .45s ease-out both}
 @keyframes dealfan{0%{opacity:0;transform:translateY(90px) rotate(14deg) scale(.8)}100%{opacity:1;transform:var(--fan,none)}}
 .card.no{filter:grayscale(.7)}
@@ -333,6 +334,8 @@ td.n{text-align:right;white-space:nowrap}
 .choices{width:var(--mapw);margin:0 auto 10px;display:flex;flex-direction:column;gap:6px}
 .chc{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 3px 0 var(--line);transition:transform .12s}
 .chc:hover{transform:translateY(-2px);border-color:var(--accent)}.chc.big{border-color:#e2604c}.chc .chi{flex:none;width:40px;height:40px;border-radius:12px;background:var(--panel2);display:grid;place-items:center}.chc .cht{line-height:1.45}.chc .chip{margin:3px 4px 0 0}
+.hint{box-shadow:0 0 0 3px #2fbf71,0 0 16px 4px rgba(47,191,113,.55)!important;border-color:#2fbf71!important}
+.hintbad{box-shadow:0 0 0 3px #e2604c,0 0 14px 3px rgba(226,96,76,.5)!important;border-color:#e2604c!important}.hintchip{background:#2fbf71!important}
 .banner.egg{background:linear-gradient(90deg,#d4a017,#e3b34c);color:#3a2a00}
 .hero-rec{text-align:center;color:var(--soft);font-size:13px;margin:10px 0 0}
 .hero-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
@@ -643,7 +646,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j]
 const fmt=n=>n.toLocaleString('zh-CN');
 let S=null,B=null,UI={};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const EGGS={auto:'隐藏的助理',logo:'无保留意见',benford:'本福特定律',date:'特别的日子',night:'深夜复习',poke:'别戳了',gold:'金牌项目经理'};
+const EGGS={auto:'隐藏的助理',hint:'贴心前辈',logo:'无保留意见',benford:'本福特定律',date:'特别的日子',night:'深夜复习',poke:'别戳了',gold:'金牌项目经理'};
 function eggs(){return store.get('auditYearEggs')||{}}
 function egg(id,silent){const E=eggs();if(E[id])return false;E[id]=Date.now();store.set('auditYearEggs',E);if(!silent)fx('banner',{txt:'发现彩蛋 · '+EGGS[id],cls:'egg',delay:900});return true}
 function dayNote(){const d=new Date(),md=(d.getMonth()+1)+'-'+d.getDate();
@@ -1314,7 +1317,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.d
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,MAPN-1)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,MAPN)}/${MAPN}</span>
- ${S.relics.map(r=>`<span class="chip rl" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}${S.relics.length?`<button class="chip rlc" data-a="view" data-v="deck" title="${S.relics.map(r=>RELIC[r].n).join('、')}">遗物 ${S.relics.length}</button>`:''}${AUTO?'<button class="chip autochip" data-a="autooff" title="点击停止自动">自动中</button>':''}<span class="sp"></span>
+ ${S.relics.map(r=>`<span class="chip rl" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}${S.relics.length?`<button class="chip rlc" data-a="view" data-v="deck" title="${S.relics.map(r=>RELIC[r].n).join('、')}">遗物 ${S.relics.length}</button>`:''}${AUTO?'<button class="chip autochip" data-a="autooff" title="点击停止自动">自动中</button>':''}${HINT?'<button class="chip autochip hintchip" data-a="hintoff" title="点击关闭提示">提示中</button>':''}<span class="sp"></span>
  <button class="btn sm" data-a="view" data-v="deck" aria-label="查看卡组">卡组 ${S.deck.length}</button><button class="btn sm" data-a="view" data-v="help">规则</button></div>`}
 
 function render(){const _t=performance.now(),_r=document.documentElement.style;[[24,2400],[16,1600],[12,1200],[10,1000],[32,3200]].forEach(([k,d])=>_r.setProperty('--ph'+k,-(_t%d).toFixed(0)+'ms'));if(S&&S.screen!==lastScr){if(lastScr!==null){FXG++;fxL.querySelectorAll('.banner,.fl,.bigstamp,.ghost,.bit,.ring,.asstpop,.say').forEach(e=>e.remove())}lastScr=S.screen}applySeason();{const sc=S&&B&&(S.screen==='battle'||S.screen==='report')?(B.boss?'boss':B.cs.elite?'elite':'case'):'';if(sc)document.documentElement.dataset.scene=sc;else delete document.documentElement.dataset.scene}if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
@@ -1324,7 +1327,7 @@ function render(){const _t=performance.now(),_r=document.documentElement.style;[
  else if(sc==='reward')h+=rewardHTML();else if(sc==='event')h+=eventHTML();else if(sc==='train')h+=trainHTML();
  else if(sc==='shop')h+=shopHTML();else if(sc==='rest')h+=restHTML();else if(sc==='accept')h+=acceptHTML();else if(sc==='interim')h+=interimHTML();else if(sc==='eqcr')h+=eqcrHTML();else if(sc==='end')h+=endHTML();
  if(UI.view)h+=viewHTML();if(UI.pick&&B)h+=pickHTML();if(UI.dec&&B)h+=decHTML();if(UI.modal)h+=qHTML();if(UI.rv&&B)h+=rvHTML();const hs=[...app.querySelectorAll('.hand')].map(e=>e.scrollLeft);app.innerHTML=h;app.querySelectorAll('.hand').forEach((e,k)=>{if(hs[k])e.scrollLeft=hs[k]});if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
- S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false;m.pipSeen=m.got?m.got.map((g,ix)=>g?(m.pr&&m.pr[ix]?'pd':'ok'):null):null});B.deal=false;B.lastHours=B.hours}runFX();
+ S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false;m.pipSeen=m.got?m.got.map((g,ix)=>g?(m.pr&&m.pr[ix]?'pd':'ok'):null):null});B.deal=false;B.lastHours=B.hours}runFX();hintDecorate();
  const f=app.querySelector('.overlay .opt,.overlay .btn.main');if(f&&UI.modal)f.focus({preventScroll:true})}
 function titleHTML(){const rec=store.get('auditYearBest');
  const front=[['slime','sales'],['doc','purchase'],['coin','sales'],['clock','purchase'],['box','inventory'],['ghost','inventory']];
@@ -1554,6 +1557,7 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(el.dataset.a==='closeview'&&ev.target.closest('[data-stop]')&&!ev.target.closest('.btn'))return;
  const a=el.dataset.a,i=+el.dataset.i,k=el.dataset.k;
  if(a==='start'){newRun();return}
+ if(a==='hintoff'){toggleHint();return}
  if(a==='autooff'){toggleAuto(false);fx('banner',{txt:'自动模式关闭',cls:'turn'});return}
  if(a==='view'){UI.view=el.dataset.v;render();return}
  if(a==='closeview'){UI.view=null;render();return}
@@ -1610,20 +1614,37 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
 });
 
 /* ========== 隐藏功能：连点 5 下声誉条，本局自动进行 ========== */
+
+/* 半自动提示：连点 5 下审计费开启/关闭 */
+let HINT=false,hintTaps=[];
+function cardHint(id,m){const c=cardOf(id);if(c.ty==='curse'||B.locked===cid(id))return 0;let b=0;(c.tgt?(m?[m]:alive()):[null]).forEach(x=>{if(costOf(id,x)>B.hours)return;for(let j=0;j<(c.m?c.m.length:1);j++)b=Math.max(b,playVal(id,x,j))});return b}
+function hintDecorate(){if(!HINT||!S)return;const q=x=>app.querySelectorAll(x),on=(x,c='hint')=>q(x).forEach(e=>e.classList.add(c));const sc=S.screen;
+ if(UI.modal){const m=UI.modal;if(m.picked==null)on(`[data-a=ans][data-i="${Q[m.qi].a}"]`);return}
+ if(UI.dec&&B){const d=UI.dec,T=LIMTXT[d.type];if(d.picked==null)on(`[data-a=decopt][data-i="${d.ok?T.okIdx:T.badIdx}"]`);return}
+ if(sc==='battle'&&B&&!B.over){
+  if(UI.pick){const p=UI.pick,id=B.hand[p.i],m=B.mons[p.mi];cardOf(id).m.forEach((x,j)=>{if(playVal(id,m,j)>0)on(`[data-a=meth][data-i="${j}"]`)});return}
+  (B.wph||[]).forEach((c,j)=>{const w=WP.find(x=>x.id===c.id);on(`[data-a=wpcard][data-i="${j}"]`,w.ok?'hint':'hintbad')});
+  if(UI.wsel!=null&&B.wph[UI.wsel]){const w=WP.find(x=>x.id===B.wph[UI.wsel].id);on(w.ok?'[data-a=wpsign]':'[data-a=wpret]');return}
+  if(B.sel!=null){const id=B.hand[B.sel];alive().forEach(m=>{if(cardHint(id,m)>0){const mi=B.mons.indexOf(m);on(`.mon[data-mi="${mi}"]`);on(`[data-a=tgt][data-i="${mi}"]`)}});if(!cardOf(id).tgt&&cardHint(id)>0)on('[data-a=go]');return}
+  let any=false;B.hand.forEach((id,i)=>{if(cardHint(id)>0){any=true;on(`.hand [data-a=card][data-i="${i}"]`)}});if(!any&&!(B.wph&&B.wph.length))on('[data-a=endturn]');return}
+ if(sc==='report'&&UI.rep&&!UI.rep.res){const J=judge(B.cs);on(`[data-a=reason][data-k="${J.reasons[0]}"]`);on(`[data-a=op][data-i="${J.op}"]`);if(J.secGC)on('[data-a=sec][data-k=gc]');if(J.kamReq)on('[data-a=sec][data-k=kam]');return}
+ if(sc==='event'&&UI.evPicked==null){const ops=EVENTS[UI.ev].ops;let bi=0;ops.forEach((o,i)=>{if((o.fx.rep||0)>(ops[bi].fx.rep||0))bi=i});on(`[data-a=evopt][data-i="${bi}"]`)}}
+function toggleHint(){HINT=!HINT;if(HINT)egg('hint');fx('banner',{txt:HINT?'提示模式开启 · 再连点 5 下审计费关闭':'提示模式关闭',cls:HINT?'skill':'turn'});render()}
 let AUTO=false,autoT=null,autoTaps=[];
 function toggleAuto(on){AUTO=on===undefined?!AUTO:on;clearTimeout(autoT);if(AUTO){fx('banner',{txt:'自动模式开启 · 再连点 5 下声誉条关闭',cls:'skill'});egg('auto');autoT=setTimeout(autoTick,700)}else if(on===undefined)fx('banner',{txt:'自动模式关闭',cls:'turn'});render()}
 function autoTick(){if(!AUTO)return;try{autoStep()}catch(e){console.error(e)}if(AUTO)autoT=setTimeout(autoTick,RM?260:650)}
-function autoBest(){const al=alive();let best=null;
- B.hand.forEach((id,i)=>{const c=cardOf(id);if(c.ty==='curse'||B.locked===cid(id))return;const tg=c.tgt?al:[null];
-  tg.forEach(m=>{const cost=costOf(id,m);if(cost>B.hours)return;const ms=c.m?c.m.length:1;
-   for(let j=0;j<ms;j++){let v=0;const meth=c.m?c.m[j]:null;
+function playVal(id,m,j){const c=cardOf(id);let v=0;const meth=c.m?c.m[j]:null;{
     if(!c.tgt)v=cid(id)==='benford'?(alive().some(x=>!x.rev||(!x.anom&&!x.boss))?3:0):(cid(id)==='team_talk'&&!B.skeptic)?3:(cid(id)==='mgmt_talk'&&B.adj<.6?1.5:0);
     else if(meth&&meth.rv)v=m.rev?0.2:2.5;
     else if(cid(id)==='reperform')v=(m.boss||m.elite||m.flaw||B.ctrl[m.cy])?0:1;
     else{const r=evalPlay(id,j,m);v=r.d+((cid(id)==='inquiry'||cid(id)==='analytic')&&!m.rev?2:0);
      if(m.claim&&meth&&(MXK[m.claim]||[]).includes(meth.k))v+=4;if(m.flaw&&r.d>0)v+=3;
      if(m.boss&&m.hp<=1&&!bossOk())v=0;
-     if(m.boss&&B.bchain){const cat=cid(id)==='confirm'?'ext':cid(id)==='analytic'?'ana':['recalc','observe','reperform'].includes(cid(id))?'direct':null;if(cat&&!B.bchain[cat])v+=4}}
+     if(m.boss&&B.bchain){const cat=cid(id)==='confirm'?'ext':cid(id)==='analytic'?'ana':['recalc','observe','reperform'].includes(cid(id))?'direct':null;if(cat&&!B.bchain[cat])v+=4}}}return v}
+function autoBest(){const al=alive();let best=null;
+ B.hand.forEach((id,i)=>{const c=cardOf(id);if(c.ty==='curse'||B.locked===cid(id))return;const tg=c.tgt?al:[null];
+  tg.forEach(m=>{const cost=costOf(id,m);if(cost>B.hours)return;const ms=c.m?c.m.length:1;
+   for(let j=0;j<ms;j++){let v=playVal(id,m,j);
     v=v/(cost+0.6);if(v>0&&(!best||v>best.v))best={i,mi:m?B.mons.indexOf(m):null,j,v}}})});return best}
 function autoStep(){const q=x=>app.querySelector(x),tap=x=>{const el=q(x);if(el){el.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true}return false};
  if(UI.view){UI.view=null;render();return}
@@ -1654,6 +1675,7 @@ let logoTaps=[];app.addEventListener('click',e=>{
  if(!S&&e.target.closest('.hero .logo')){const now=Date.now();logoTaps=logoTaps.filter(t=>now-t<2500);logoTaps.push(now);if(logoTaps.length>=5){logoTaps=[];fx('stamp',{txt:'无保留意见',color:'#2f8a5b'});egg('logo');render()}return}
  if(S&&S.screen==='battle'&&B&&B.sel==null&&!AUTO){const sp=e.target.closest('.mon .spr');if(sp){const mi=+sp.closest('.mon').dataset.mi,m=B.mons[mi];if(m&&!m.dead){m.poke=(m.poke||0)+1;let t;if(m.poke>=7){m.poke=0;t=m.boss?'戳检查官？这一下会写进检查底稿。':m.elite?'再戳，我就把你调去盘仓库！':'再戳就去找审计委员会投诉你！';egg('poke')}else{const L=m.boss?POKE_B:m.elite?POKE_E:POKE;t=L[(m.poke-1)%L.length]}fx('say',{mi,txt:t});render()}return}}
 });
+app.addEventListener('click',e=>{if(!S||S.screen==='end'||!e.target.closest('.top .stat[title="审计费"]'))return;const now=Date.now();hintTaps=hintTaps.filter(t=>now-t<2500);hintTaps.push(now);if(hintTaps.length>=5){hintTaps=[];toggleHint()}});
 app.addEventListener('click',e=>{if(!S||S.screen==='end')return;if(!e.target.closest('.top .stat[title="声誉"]'))return;const now=Date.now();autoTaps=autoTaps.filter(t=>now-t<2500);autoTaps.push(now);if(autoTaps.length>=5){autoTaps=[];toggleAuto()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.view){UI.view=null;render();return}
  const t=e.target.closest&&e.target.closest('[role=button][data-a]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
