@@ -610,7 +610,7 @@ const EVENTS=[
   {l:'接受理由，改做替代程序',fx:{rep:-2},r:'理由不合理时，不能直接接受并改做替代程序。声誉 −2。'},
   {l:'认为理由不合理：与治理层沟通，并确定对审计工作和审计意见的影响',fx:{rep:3},r:'判断正确。声誉 +3。'}],
   e:'应当询问管理层不函证的原因，并获取证据评价其合理性。认为合理时，实施替代程序；认为不合理，或替代程序无法取得相关、可靠的证据时，应当与治理层沟通，并确定对审计工作和审计意见的影响。',b:'审计准则第1312号——函证'},
- {t:'暴雨中的盘点日',s:'存货盘点当天突降暴雨，道路封闭，你无法到达仓库现场。',ops:[
+ {t:'暴雨中的盘点日',s:'存货盘点当天突降暴雨，道路封闭，项目组无法到达仓库现场。',ops:[
   {l:'只取得客户的盘点表',fx:{rep:-5},r:'只拿盘点表无法获取存货存在的充分证据。声誉 −5。'},
   {l:'另择日期监盘，并对间隔期的交易实施审计程序',fx:{rep:3},r:'你重新安排了监盘，并测试了间隔期的收发记录。声誉 +3。'},
   {l:'直接发表无法表示意见',fx:{rep:-3},r:'过早下结论：应先另择日期监盘。声誉 −3。'}],
@@ -1006,7 +1006,7 @@ function pickWpFor(k,cy){const TS=TPL.filter(t=>t.k.includes(k)&&(!t.cy||t.cy.in
  const used=S.usedWp;let pool=WP.filter(w=>w.id[0]!=='T'&&WPK[w.id]&&WPK[w.id].includes(k)&&!used.includes(w.id));
  if(!pool.length||Math.random()<.25){const g=WP.filter(w=>WPGEN.includes(w.id)&&!used.includes(w.id));if(g.length)pool=g}
  if(!pool.length){S.usedWp=[];pool=WP.filter(w=>(WPK[w.id]||[]).includes(k)||WPGEN.includes(w.id))}const st=stats(),w=pool[wpick(pool.map(x=>1+3*wrongRate(st[x.id])))];S.usedWp.push(w.id);return w.id}
-function queueWp(k,m,slot){if(B.boss||!m||m.boss)return false;if(slot==null){B.wpN=(B.wpTurn===B.round?B.wpN||0:0);B.wpTurn=B.round;if(B.wpN>=2)return false;B.wpN++}B.wph.push({id:pickWpFor(k,m.cy),mi:B.mons.indexOf(m),slot,k});B.deal=true;log(`助理执行了“${methName(k)}”并交回底稿：复核签字后才能作为结论的依据。`);return true}
+function queueSum(m){if(B.boss||!m||m.boss)return false;const ks=[...new Set(m.usedK||[])],k=pick(ks.length?ks:['vouch']);B.wph.push({id:pickWpFor(k,m.cy),mi:B.mons.indexOf(m),slot:'all',k,ks});B.deal=true;log(`${m.acct}（${m.n}）的证据已经取齐，助理交回汇总底稿：复核后才能得出结论。`);return true}
 /* 管理层说法：能佐证的做法（与 MX[].a 对应的程序一致） */
 const MXK={m01:['terms','cutoff'],m02:['vouch'],m03:['cutoff','terms'],m04:['subseq','es_ecl'],m05:['conf_inv'],m06:['cutoff','trace'],m07:['conf_ar'],m08:['count_rp','count_pr'],m09:['unusual','conf_ap'],m10:['cutoff','trace']};
 /* 签错的底稿在监管检查时变成“问题底稿怪”，需要用这些做法整改 */
@@ -1077,7 +1077,7 @@ function startBoss(){const hp=18+5*S.problems.length;const m={id:'boss',n:'监�
 function log(t){B.logs.push(t);if(B.logs.length>4)B.logs.shift()}
 function drawN(n){for(let i=0;i<n;i++){if(!B.draw.length){if(!B.disc.length)break;B.draw=shuffle(B.disc);B.disc=[]}B.hand.push(B.draw.pop())}}
 function alive(){return B.mons.filter(m=>!m.dead)}
-function startTurn(){B.hours=3;B.dbl=false;B.sel=null;B.locked=B.lockNext;B.lockNext=null;B.mons.forEach(m=>m.hit=0);if(B.wpq&&B.wpq.length){B.wph.push(...B.wpq);B.wpq=[]}drawN(Math.max(2,5-(B.wph?B.wph.length:0)));B.deal=true;UI.wsel=null;
+function startTurn(){wpBack();if(!B.boss&&!alive().length&&!B.over){B.over=true;render();setTimeout(toReport,500);return}B.hours=3;B.dbl=false;B.sel=null;B.locked=B.lockNext;B.lockNext=null;B.mons.forEach(m=>m.hit=0);if(B.wpq&&B.wpq.length){B.wph.push(...B.wpq);B.wpq=[]}drawN(Math.max(2,5-(B.wph?B.wph.length:0)));B.deal=true;UI.wsel=null;
  if(B.destroyNext){const n=Math.min(B.destroyNext,B.hand.length);for(let k=0;k<n;k++){const x=R(B.hand.length);B.disc.push(B.hand.splice(x,1)[0])}B.destroyNext=0;log(`凭证被销毁：你失去了 ${n} 张手牌。`);fx('banner',{txt:`凭证被销毁 · 失去 ${n} 张手牌`,delay:500})}
  if(B.locked)log(`检查官调阅了你的“${CARD[B.locked].n}”底稿：本回合不能使用“${CARD[B.locked].n}”。`);fx('banner',{txt:B.round===1?(B.boss?'监管检查开始':B.cs.elite?'高风险案件！':'审计现场 · 开始'):`第 ${B.round} 回合`,cls:'turn'});
  if(B.skeptic){const u=alive().find(m=>!m.rev);if(u){u.rev=true;u.flip=true;fx('reveal',{mi:B.mons.indexOf(u),delay:300});log(`职业怀疑：揭示了${u.n}（${u.acct} · ${u.asr}）。`)}}
@@ -1094,15 +1094,16 @@ function queueRv(m,k){const mi=B.mons.indexOf(m);
 function pickWp(cy){const used=S.usedWp;let pool=WP.filter(w=>w.cy===cy&&!used.includes(w.id));if(Math.random()<.3||!pool.length){const g=WP.filter(w=>w.cy==='general'&&!used.includes(w.id));if(g.length)pool=g}if(!pool.length){S.usedWp=[];pool=WP.filter(w=>w.cy===cy)}const w=pick(pool);S.usedWp.push(w.id);return w.id}
 function pickMx(cy){let pool=MX.filter(x=>x.cy===cy&&!S.usedMx.includes(x.id));if(!pool.length)pool=MX.filter(x=>!S.usedMx.includes(x.id));if(!pool.length){S.usedMx=[];pool=MX.slice()}const x=pick(pool);S.usedMx.push(x.id);return x.id}
 function openRv(){if(!B||!B.pend||!B.pend.length||UI.rv||B.over)return;if(UI.modal||UI.dec||UI.pick){setTimeout(openRv,500);return}const p=B.pend[0];UI.rv=Object.assign({},p,{j:null,r:null,picked:null,res:null,err:'',ord:shuffle([0,1,2,3])});render()}
-function wpDone(c,m){if(c.slot!=null&&m&&m.pr){m.pr[c.slot]=false;if(!m.dead&&chainOk(m))defeat(m)}}
+function wpDone(c,m){if(c.slot!=null&&m&&m.pr){if(c.slot==='all')m.pr=m.pr.map(()=>false);else m.pr[c.slot]=false;if(!m.dead&&chainOk(m))defeat(m)}}
 function wpSign(j){const c=B.wph[j];if(!c||B.over||B.busy)return;const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.wph.splice(j,1);UI.wsel=null;
  B.wpLog.push({id:w.id,act:'sign',ok:w.ok,k:c.k});statRec(w.sk||w.id,w.sl||w.t.replace(/<[^>]+>/g,'').slice(0,28),w.ok);if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
  if(!w.ok)S.hz.push({id:w.id,client:B.cs.client});log(`你复核并签字：${methName(c.k)}（${m?m.acct:''}）。`);
  fx('asst',{k:'asst',txt:pick(['收到签字！我去整理归档～','签好啦，这份我拿去装订。','谢谢复核！下一份马上来。'])});wpDone(c,m);render();afterWp()}
-function wpRet(j){const c=B.wph[j];if(!c||B.over||B.busy)return;if(B.hours<1){fx('txt',{txt:'工时不足',cls:'miss'});log('工时不足：退回补做需要 1 工时。');render();return}
- const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.hours-=1;B.wph.splice(j,1);UI.wsel=null;B.wpLog.push({id:w.id,act:'ret',ok:w.ok,k:c.k});statRec(w.sk||w.id,w.sl||w.t.replace(/<[^>]+>/g,'').slice(0,28),!w.ok);if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
- if(!w.ok){log('退回后助理按你的复核意见补做，底稿问题已解决。');fx('asst',{k:'asst2',txt:pick(['啊…确实漏了，已经按复核意见补做好了！','明白，这里我重新做过了，请再看看。'])})}else{log('这份底稿没有问题，退回白白花了 1 工时。');fx('asst',{k:'asst2',txt:pick(['这份……我觉得没问题呀？','我又核对了一遍，没发现问题诶。'])})}
- wpDone(c,m);render();afterWp()}
+function wpRet(j){const c=B.wph[j];if(!c||B.over||B.busy)return;
+ const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.wph.splice(j,1);(B.wpr=B.wpr||[]).push({c,ok:w.ok});UI.wsel=null;B.wpLog.push({id:w.id,act:'ret',ok:w.ok,k:c.k});statRec(w.sk||w.id,w.sl||w.t.replace(/<[^>]+>/g,'').slice(0,28),!w.ok);if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
+ if(!w.ok){log(`退回：${w.r[w.a]}。助理按复核意见返工，下回合交回。`);fx('asst',{k:'asst2',txt:pick(['啊…确实漏了，我马上返工，下回合交回！','明白，我按复核意见重做，下回合给您。'])})}else{log('这份底稿其实没有问题，退回让助理白白返工了一回合。');fx('asst',{k:'asst2',txt:pick(['这份……我觉得没问题呀？我再核对一遍，下回合交回。','好的，我再查一遍，下回合给您。'])})}
+ render()}
+function wpBack(){const L=B.wpr||[];if(!L.length)return;B.wpr=[];L.forEach(({c,ok})=>{const m=B.mons[c.mi];log(`助理交回了返工后的${m?m.acct:''}底稿${ok?'（原稿本来就没有问题）':'，问题已经改正'}。`);wpDone(c,m)})}
 function afterWp(){if(!B.boss&&!alive().length&&!B.over){B.over=true;setTimeout(toReport,500)}}
 function flushWp(){[...(B.wph||[]),...(B.wpq||[])].forEach(c=>{const w=WP.find(x=>x.id===c.id);B.wpLog.push({id:w.id,act:'none',ok:w.ok,k:c.k});if(!w.ok)S.hz.push({id:w.id,client:B.cs.client})});B.wph=[];B.wpq=[]}
 function fillSlot(m,label){const idx=m.got?m.got.findIndex(g=>!g):-1;if(idx<0)return;const mi=B.mons.indexOf(m);m.got[idx]=label;m.hp=Math.max(0,m.hp-SW);m.hit=(m.hit||0)+1;fx('hit',{mi,d:SW,blocked:0,ty:'subst',delay:200,ev:true});log(`${label}：${m.n}取得 1 项证据（${m.got.filter(Boolean).length}/${m.got.length}）。`);if(chainOk(m))defeat(m)}
@@ -1177,14 +1178,14 @@ function play(i,mi,mj){if(B.over||B.busy)return;if(UI.rv||(B.pend&&B.pend.length
     log(`${meth&&c.m.length>1?meth.n:nm} → ${m.n}：造成 ${real} 点。${note}`);if(m.hp<=0)defeat(m)}
    else if(ev.kind==='fill'){
     if(k==='confirm'&&meth.reply&&!has('confirm_center')&&Math.random()<.25){m.noReply=true;fx('txt',{mi,txt:'未回函…',cls:'miss',delay:D});log('函证未回函：接着用“检查 → 检查期后付款与回款”作为替代程序，可返还 1 工时。')}
-    else{m.got[ev.slot]=meth.n;if(queueWp(meth.k,m,ev.slot))(m.pr=m.pr||[])[ev.slot]=true;B._wpd=true;m.hp=Math.max(0,m.hp-SW);m.hit=(m.hit||0)+1;fx('hit',{mi,d:SW,blocked:0,ty:c.ty,delay:D,ev:true});
+    else{m.got[ev.slot]=meth.n;if(!m.boss&&!B.boss){(m.pr=m.pr||[])[ev.slot]=true;(m.usedK=m.usedK||[]).push(meth.k);if(m.got.every(Boolean))queueSum(m)}m.hp=Math.max(0,m.hp-SW);m.hit=(m.hit||0)+1;fx('hit',{mi,d:SW,blocked:0,ty:c.ty,delay:D,ev:true});
      let combo='';if(m.anom){m.anom=false;B.hours++;combo='组合技“异常追查”：返还 1 工时。';fx('banner',{txt:'组合技 · 异常追查',delay:D-80})}
      if(meth.k==='subseq'&&m.noReply){m.noReply=false;B.hours++;combo+='组合技“替代程序”：返还 1 工时。';fx('banner',{txt:'组合技 · 替代程序',delay:D-80})}
      if(m.elite)fx('banner',{txt:`程序完成 · ${meth.n}`,cls:'skill',delay:D-60});
      log(`${meth.n} → ${m.n}：取得关键证据（${m.got.filter(Boolean).length}/${m.got.length}${m.pr&&m.pr[ev.slot]?'，待复核':''}）。${combo}`);
      if(chainOk(m))defeat(m);else if(m.claim&&m.got.every(Boolean))log('证据已经齐了，但管理层的说法还没有佐证，不能得出结论。')}}
    else{fx('txt',{mi,txt:'未取得证据',cls:'miss',delay:D});log(`${meth&&c.m.length>1?meth.n:nm} → ${m.n}：未取得相关证据。`);B.miss.push({p:meth&&c.m.length>1?meth.n:nm,m:m.n,a:m.acct+' · '+m.asr,why:ev.kind==='dup'?'这方面的证据已经取得，重复同一种程序补不上缺少的证据。':ev.note})}}}
- if(m&&!m.boss&&meth&&!B._wpd&&['rp','an_rev','an_inv','an_pur','ob_count'].includes(meth.k))queueWp(meth.k,m,null);B._wpd=false;
+ if(m&&!m.boss&&meth&&['rp','an_rev','an_inv','an_pur','ob_count'].includes(meth.k))(m.usedK=m.usedK||[]).push(meth.k);
  if(m&&!m.boss&&!m.dead&&m.claim&&meth&&(MXK[m.claim]||[]).includes(meth.k)){B.mxLog.push({id:m.claim,ok:true});m.claim=null;fx('txt',{mi,txt:'说法已佐证',cls:'heal',dy:-30,delay:D+250});log(`佐证完成：管理层关于${m.acct}的说法已经核实。`);if(chainOk(m))defeat(m)}
  render();
  if(!B.boss&&!alive().length){B.over=true;setTimeout(toReport,500)}}
@@ -1196,7 +1197,7 @@ function defeat(m){m.dead=true;m.rev=true;m.hp=0;m.fresh=true;fx('defeat',{mi:B.
  log(`${m.n}得出结论：错报 ${fmt(m.mis)} 万元，管理层${m.adj?'同意更正':'拒绝更正'}。`)}
 function endTurn(){if(B.over||B.busy||UI.modal||UI.dec||UI.rv||(B.pend&&B.pend.length))return;B.busy=true;B.disc.push(...B.hand);B.hand=[];B.sel=null;render();
  const acts=alive().slice();let k=0;
- const step=()=>{if(S.rep<=0||k>=acts.length){finishTurn();return}const m=acts[k++];if(m.dead){step();return}actMon(m);render();setTimeout(step,RM?120:620)};
+ const step=()=>{if(S.rep<=0||k>=acts.length){finishTurn();return}const m=acts[k++];if(m.dead||quiet(m)){step();return}actMon(m);render();setTimeout(step,RM?120:620)};
  setTimeout(step,RM?60:320)}
 function actMon(m){const indep=S.deck.includes('curse_indep'),mi=B.mons.indexOf(m);const it=m.intents[m.ti%m.intents.length];m.ti++;const k=it.replace(/\d/g,''),n=+it.replace(/\D/g,'')||0;
  if(k==='atk'){const ra=B.rally&&B.rallyBy!==m?B.rally:0;fx('atk',{mi});hurt((m.boss&&indep?n*2:n)+ra,`${m.n}的攻击`+(m.boss&&indep?'（独立性受损，翻倍）':'')+(ra?`（同伙施压 +${ra}）`:''),190)}
@@ -1293,6 +1294,7 @@ function pickHTML(){const p=UI.pick,id=B.hand[p.i],c=cardOf(id),m=B.mons[p.mi];
  ${m.boss?'':`<p class="small" style="margin:0 0 8px">${m.clue}</p>`}${m.claim?`<p class="small claimp"><b>管理层说法 · 待佐证：</b>${MX.find(x=>x.id===m.claim).t}</p>`:''}
  ${c.m.map((x,j)=>`<button class="opt" data-a="meth" data-i="${j}"><b>${x.n}</b><br><span class="small muted">${x.d}</span></button>`).join('')}
  <div class="row actbar"><button class="btn" data-a="closepick">取消</button></div></div></div>`}
+function quiet(m){return!m.boss&&!m.flaw&&m.got&&m.got.length&&m.got.every(Boolean)&&!m.claim}
 function intentK(m){return m.intents[m.ti%m.intents.length].replace(/\d/g,'')}
 function intentShort(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');return{atk:`攻击 ${n}`,wp:'提交底稿',mx:'管理层说法',press:'施压',spread:'蔓延',destroy:'销毁凭证',rally:'施压同伙',lock:'调阅底稿',audit:'质询底稿'}[k]}
 function intentTxt(m){const it=m.intents[m.ti%m.intents.length];const k=it.replace(/\d/g,''),n=it.replace(/\D/g,'');
@@ -1311,7 +1313,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.d
  const evn=m.got&&!m.boss&&ng?`<div class="evn">${m.got.map((g,ix)=>g?`<span class="chip good">✓ ${names?names[ix]:g}</span>`:'').join('')}</div>`:'';
  const kind=m.boss?' boss':m.elite?' elite':m.flaw?' flaw':'';
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon mon2${kind}${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
- ${stamp}<div class="stage">${m.dead?'':`<span class="intentb it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}<div class="spr">${spr(m.sp,pal,m.boss||m.elite?6:5)}</div><i class="shadow"></i></div>
+ ${stamp}<div class="stage">${m.dead?'':quiet(m)?'<span class="intentb it-wait" title="证据已齐，等待复核，不再行动">⏳ 待复核</span>':`<span class="intentb it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}<div class="spr">${spr(m.sp,pal,m.boss||m.elite?6:5)}</div><i class="shadow"></i></div>
  <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · 抽查底稿':(CYC[m.cy]===m.acct?'':CYC[m.cy]+' · ')+m.acct+' · '+asr}</div></div>
  ${ev}${evn}${tags.length?`<div class="row tags">${tags.join('')}</div>`:''}${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div>`}</${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,MAPN-1)]}</span>
@@ -1402,10 +1404,10 @@ function mapHTML(){const L=mapLayout(),{W,H,r}=L,av=avail();let roads='',done=''
  ${choiceHTML()}
  <div class="wmap"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="审计年度路线图">${deco}${roads}${done}${next}${ruler}${nodes}</svg></div>`}
 function fanOf(i,n){const c0=(n-1)/2,d=i-c0,st=n>1?Math.min(innerWidth<560?2.2:4.5,(innerWidth<560?9:18)/(n-1)):0;return`--fan:translateY(${(d*d*3.5).toFixed(1)}px) rotate(${(d*st).toFixed(1)}deg);`}
-function wpCardHTML(j,n){const c=B.wph[j],m=B.mons[c.mi];return`<button class="card wpc${UI.wsel===j?' sel':''}${B.deal?' deal':''}" style="--cc:#2f7fae;--cd:#1f5f86;${fanOf(j,n)}" data-a="wpcard" data-i="${j}" aria-label="助理底稿，${m?m.acct:''}"><span class="gem">底</span><div class="art"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">${pix(IICON.wp.r,{o:'#2f7fae'},0,0,30)}</svg></div><div class="cn">助理底稿</div><div class="sh">${c.k?CARD[Object.keys(CARD).find(x=>CARD[x].m&&CARD[x].m.some(y=>y.k===c.k))].n:''}${m?' · '+m.acct:''}</div></button>`}
+function wpCardHTML(j,n){const c=B.wph[j],m=B.mons[c.mi];return`<button class="card wpc${UI.wsel===j?' sel':''}${B.deal?' deal':''}" style="--cc:#2f7fae;--cd:#1f5f86;${fanOf(j,n)}" data-a="wpcard" data-i="${j}" aria-label="助理底稿，${m?m.acct:''}"><span class="gem">底</span><div class="art"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">${pix(IICON.wp.r,{o:'#2f7fae'},0,0,30)}</svg></div><div class="cn">汇总底稿</div><div class="sh">${m?m.acct:''}</div></button>`}
 function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null,nw=B.wph?B.wph.length:0,nh=B.hand.length+nw;
  let det='';if(UI.wsel!=null&&B.wph[UI.wsel]){const c=B.wph[UI.wsel],w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];
-  det=`<div class="cdetail" style="--cc:#2f7fae"><div class="cdh"><span class="gem2">底</span><div class="cdt"><b>助理底稿</b> <span class="small muted">${c.k?methName(c.k):CYC[w.cy]}${m?' · '+m.acct:''}</span></div><button class="xbtn" data-a="wcancel" aria-label="取消选择">×</button></div><div class="small cdd">${w.t}</div><div class="acts"><button class="btn main" data-a="wpsign">签字归档 · 0 工时</button><button class="btn" data-a="wpret" ${B.hours<1?'disabled':''}>退回补做 · 1 工时</button></div></div>`}if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
+  det=`<div class="cdetail" style="--cc:#2f7fae"><div class="cdh"><span class="gem2">底</span><div class="cdt"><b>${c.slot==='all'?'汇总底稿':'助理底稿'}</b> <span class="small muted">${m?m.acct+' · ':''}${c.ks?c.ks.map(k=>(methName(k).split(' → ')[1]||k)).join('、'):c.k?methName(c.k):CYC[w.cy]}</span></div><button class="xbtn" data-a="wcancel" aria-label="取消选择">×</button></div><div class="small cdd">${w.t}</div><div class="acts"><button class="btn main" data-a="wpsign">签字归档</button><button class="btn" data-a="wpret">退回返工 · 下回合交回</button></div></div>`}if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
   let acts='';
   const need=Math.min(...(c.tgt?al:[null]).map(m=>costOf(sel,m)));
   if(c.ty==='curse')acts='<p class="small muted" style="margin:6px 0 0">诅咒卡无法打出。</p>';
@@ -1448,7 +1450,7 @@ function reportHTML(){const cs=B.cs,r=UI.rep,its=items(cs),dis=cs.mons.filter(m=
  if(!r.res){h+=`<h3 style="margin-top:12px">1. 判断理由</h3>${Object.entries(REASONS).map(([k,v])=>`<button class="opt${r.reason===k?' chosen':''}" data-a="reason" data-k="${k}">${v}</button>`).join('')}
   <h3 style="margin-top:12px">2. 审计意见类型</h3><div class="grid3">${OPS.map((o,i)=>`<button class="opt${r.op===i?' chosen':''}" data-a="op" data-i="${i}">${o}</button>`).join('')}</div>
   ${cs.sc==='listed'||cs.sc==='gc'?`<h3 style="margin-top:12px">3. 审计报告中需要增加的部分</h3><div class="grid2"><button class="opt${r.gc?' chosen':''}" data-a="sec" data-k="gc">${r.gc?'☑':'☐'} “与持续经营相关的重大不确定性”部分</button><button class="opt${r.kam?' chosen':''}" data-a="sec" data-k="kam">${r.kam?'☑':'☐'} 关键审计事项部分</button></div>`:''}
-  <div class="err">${r.err}</div><div class="row actbar"><button class="btn main" data-a="submit">签发报告</button></div></div>`}
+  <div class="err">${r.err}</div><div class="row actbar"><button class="btn main" data-a="submit">提交报告</button></div></div>`}
  else{const{J,opOk,rsOk,rs0,secOk,fee,rep}=r.res;
   const lines=J.its.map(it=>it.lim?`事项 ${it.ev}：范围受限，涉及 ${fmt(it.exp)} 万元${it.perv?'，影响具有广泛性':''}。`:it.adj?`事项 ${it.ev}：已更正。`:it.mis<J.T?`事项 ${it.ev}：${fmt(it.mis)} 万元低于明显微小临界值，不累积。`:`事项 ${it.ev}：累积 ${fmt(it.mis)} 万元${it.nat?'；虽然低于重要性，但性质上重大（'+it.nat+'）':''}${it.perv?'；影响超出特定项目或涉及报表主要组成部分，具有广泛性':''}。`);
   h+=`<div class="exp"><h3 class="${opOk&&rsOk?'good':opOk?'gold':'bad'}">${opOk&&rsOk?'判断正确':opOk?(rs0?'意见类型和理由正确，但报告要增加的部分不对':'意见类型正确，但理由不对'):'意见类型错误'}</h3>
@@ -1522,7 +1524,7 @@ function viewHTML(){let h='';
  <p><b>范围受限</b>：只会由事件触发，比如管理层不让函证、监盘不可行。你要判断理由是否合理、替代程序能否实施。审计期限用完不是范围受限，必须加班补做，扣声誉和审计费。</p>
  <p><b>精英怪</b>：凌驾之眼要完成准则要求的三项程序：测试会计分录、复核会计估计是否存在偏向、评价非常规交易。它会销毁凭证（当回合为它取得证据可阻止），还会施压同伙（本回合其他怪物攻击 +2）。</p>
  <p><b>监管检查</b>：底稿要同时包含外部证据（函证）、直接获取的证据（重新计算、观察、重新执行、抽盘）和分析程序，否则打不掉最后 1 点；检查官会调阅底稿（下回合锁定一类程序）。意见错误的底稿每份使风险值 +5；你签字的问题底稿会变成问题底稿怪（最多 3 只），要用恰当的程序整改，全部整改前打不掉检查官的最后 1 点。商店可以花审计费提前整改。</p>
- <p><b>助理底稿</b>：你是项目经理，程序由助理去执行。程序取得证据后，证据格先变成黄色“待复核”；助理随即交回底稿卡，进入你的手牌；留到下回合还没处理的底稿会占掉手牌位置（少抽牌）。点开后可以<b>签字</b>（0 工时）或<b>退回补做</b>（1 工时）。只有复核签字后的证据才能作为结论的依据，所以证据齐了还要复核完才能得出结论。签了有问题的底稿，或审计报告日前没复核的有问题底稿，会在年末变成“问题底稿怪”（对应第1121号：项目合伙人应在审计报告日或之前通过复核确保已获取充分、适当的审计证据）。</p>
+ <p><b>助理底稿</b>：你是项目经理，程序由助理去执行。取得的证据先显示为黄色“待复核”；一只怪物的证据取齐后，助理交回一份<b>汇总底稿</b>，进入你的手牌（没处理的会占手牌位置）。你可以<b>签字</b>，或<b>退回返工</b>：退回不花你的工时，但助理要返工，证据下回合才能生效，最后一回合退回就来不及了。复核完才能对这只怪物得出结论。签了有问题的底稿，或审计报告日前没复核的有问题底稿，会在年末变成“问题底稿怪”（对应第1121号：项目合伙人应在审计报告日或之前通过复核确保已获取充分、适当的审计证据）。</p>
  <p><b>管理层说法</b>：管理层会就某项风险给出说法，挂在怪物身上。用恰当的程序和做法打在它身上才能佐证；佐证之前，即使证据齐了也不能得出结论。</p>
  <p><b>组合技</b>：分析程序标记“异常”后，下一次为它取得证据返还 1 工时；函证应收账款未回函后，用“检查期后付款与回款”取证，返还 1 工时；项目组讨论后获得职业怀疑，管理层说法上会提示可以用哪类程序佐证。</p>
  <p><b>提示</b>：程序没有取得证据时，现场只提示“未取得证据”，具体原因在出具报告后的“案件复盘”里说明。</p>
@@ -1655,7 +1657,7 @@ function autoStep(){const q=x=>app.querySelector(x),tap=x=>{const el=q(x);if(el)
  if(sc==='end'||!S){toggleAuto(false);return}
  if(sc==='map'){tap('[data-a=enter][data-k=case]')||tap('[data-a=enter][data-k=elite]')||tap('[data-a=enter][data-k=boss]')||tap('[data-a=enter]');return}
  if(sc==='battle'){if(B.over||B.busy)return;
-  if(B.wph&&B.wph.length){const j=B.wph.findIndex(c=>WP.find(x=>x.id===c.id).ok);if(j>=0){wpSign(j);return}if(B.hours>=1){wpRet(0);return}}
+  if(B.wph&&B.wph.length){const j=B.wph.findIndex(c=>WP.find(x=>x.id===c.id).ok);if(j>=0){wpSign(j);return}wpRet(0);return}
   if(B.sel!=null){B.sel=null}const b=autoBest();if(b)play(b.i,b.mi,b.j);else endTurn();return}
  if(sc==='report'){if(q('[data-a=reason]')&&UI.rep&&!UI.rep.res){const J=judge(B.cs);UI.rep.reason=J.reasons[0];UI.rep.op=J.op;UI.rep.gc=J.secGC;UI.rep.kam=J.kamReq;submitReport()}else tap('[data-a=toreward]');return}
  if(sc==='reward'){tap('[data-a=relic]')||tap('[data-a=take]')||tap('[data-a=skip]');return}
