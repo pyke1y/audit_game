@@ -369,6 +369,8 @@ td.n{text-align:right;white-space:nowrap}
 .mon2.boss .hpb{border-color:#c9a248}
 .mon2.flaw .sub{color:#a0505a!important}.mon2.flaw{border-color:#d4313f!important;background:linear-gradient(180deg,#fff5f3,var(--panel))!important}
 .mon2.flaw .stage{background:repeating-linear-gradient(45deg,#fde3e0 0 8px,#fbeeec 8px 16px)}
+.chip.autochip{flex:none;white-space:nowrap;border:0;font:inherit;font-size:12px;font-weight:700;background:#3f9c6a;color:#fff;cursor:pointer;animation:pulse 1.6s infinite}
+.top .stat[title="声誉"]{cursor:default;-webkit-tap-highlight-color:transparent;user-select:none}
 </style>
 </head>
 <body>
@@ -849,7 +851,7 @@ const MXK={m01:['terms','cutoff'],m02:['vouch'],m03:['cutoff','terms'],m04:['sub
 const FIX={s02:['conf_ar'],s03:['subseq'],s04:['terms'],s06:['cutoff'],s08:['an_rev'],s10:['conf_ar'],s11:['conf_ar','cutoff'],p01:['trace','subseq'],p03:['conf_ap'],p05:['unusual'],p06:['vouch','trace'],i01:['ob_count'],i02:['ob_count'],i03:['count_pr'],i04:['count_rp','count_pr'],i06:['cutoff'],i07:['conf_inv'],i08:['title'],i10:['count_rp','count_pr'],i11:['ob_count','count_pr'],g01:['trace','subseq'],g02:['vouch'],g03:['vouch','unusual'],g04:['vouch'],g05:['vouch'],g06:['vouch','terms'],g07:['vouch','trace'],g08:['vouch']};
 function methName(k){for(const c of Object.values(CARD))if(c.m){const x=c.m.find(y=>y.k===k);if(x)return c.n+' → '+x.n}return k}
 /* ========== 一局 ========== */
-function newRun(){UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,hz:[],hzFixed:[],seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};B=null;render()}
+function newRun(){if(typeof AUTO!=='undefined'&&AUTO){AUTO=false;clearTimeout(autoT)}UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,hz:[],hzFixed:[],seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};B=null;render()}
 function go(s){S.screen=s;render()}
 function nextLayer(){S.layer++;B=null;UI={scrollMap:true};go('map')}
 function enter(kind){S.path[S.layer]=kind;UI={};
@@ -1124,7 +1126,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.d
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,LAYERS.length)}/${LAYERS.length}</span>
- ${S.relics.map(r=>`<span class="chip rl" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}${S.relics.length?`<button class="chip rlc" data-a="view" data-v="deck" title="${S.relics.map(r=>RELIC[r].n).join('、')}">遗物 ${S.relics.length}</button>`:''}<span class="sp"></span>
+ ${S.relics.map(r=>`<span class="chip rl" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}${S.relics.length?`<button class="chip rlc" data-a="view" data-v="deck" title="${S.relics.map(r=>RELIC[r].n).join('、')}">遗物 ${S.relics.length}</button>`:''}${AUTO?'<button class="chip autochip" data-a="autooff" title="点击停止自动">自动中</button>':''}<span class="sp"></span>
  <button class="btn sm" data-a="view" data-v="deck" aria-label="查看卡组">卡组 ${S.deck.length}</button><button class="btn sm" data-a="view" data-v="help">规则</button></div>`}
 
 function render(){if(S&&S.screen!==lastScr){if(lastScr!==null){FXG++;fxL.querySelectorAll('.banner,.fl,.bigstamp,.ghost,.bit,.ring').forEach(e=>e.remove())}lastScr=S.screen}applySeason();{const sc=S&&B&&(S.screen==='battle'||S.screen==='report')?(B.boss?'boss':B.cs.elite?'elite':'case'):'';if(sc)document.documentElement.dataset.scene=sc;else delete document.documentElement.dataset.scene}if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
@@ -1341,6 +1343,7 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(el.dataset.a==='closeview'&&ev.target.closest('[data-stop]')&&!ev.target.closest('.btn'))return;
  const a=el.dataset.a,i=+el.dataset.i,k=el.dataset.k;
  if(a==='start'){newRun();return}
+ if(a==='autooff'){toggleAuto(false);fx('banner',{txt:'自动模式关闭',cls:'turn'});return}
  if(a==='view'){UI.view=el.dataset.v;render();return}
  if(a==='closeview'){UI.view=null;render();return}
  if(a==='ans'){answer(i);return}
@@ -1385,6 +1388,46 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  else if(a==='review'){let healed=0,removed=false,first=true;const one=done=>ask(pickQ(['sales','purchase','inventory','general']),ok=>{const before=S.rep;heal(ok?6:1);healed+=S.rep-before;if(ok&&first&&S.deck.includes('curse_indep')){S.deck.splice(S.deck.indexOf('curse_indep'),1);removed=true}first=false;done()},'复习');
   one(()=>one(()=>{UI.restDone=`复习完成：声誉恢复 ${healed} 点${removed?'，并移除了“独立性受损”':''}。`;render()}))}
 });
+
+/* ========== 隐藏功能：连点 5 下声誉条，本局自动进行 ========== */
+let AUTO=false,autoT=null,autoTaps=[];
+function toggleAuto(on){AUTO=on===undefined?!AUTO:on;clearTimeout(autoT);if(AUTO){fx('banner',{txt:'自动模式开启 · 再连点 5 下声誉条关闭',cls:'skill'});autoT=setTimeout(autoTick,700)}else if(on===undefined)fx('banner',{txt:'自动模式关闭',cls:'turn'});render()}
+function autoTick(){if(!AUTO)return;try{autoStep()}catch(e){console.error(e)}if(AUTO)autoT=setTimeout(autoTick,RM?260:650)}
+function autoBest(){const al=alive();let best=null;
+ B.hand.forEach((id,i)=>{const c=cardOf(id);if(c.ty==='curse'||B.locked===cid(id))return;const tg=c.tgt?al:[null];
+  tg.forEach(m=>{const cost=costOf(id,m);if(cost>B.hours)return;const ms=c.m?c.m.length:1;
+   for(let j=0;j<ms;j++){let v=0;const meth=c.m?c.m[j]:null;
+    if(!c.tgt)v=(cid(id)==='team_talk'&&!B.skeptic)?3:(cid(id)==='mgmt_talk'&&B.adj<.6?1.5:0);
+    else if(meth&&meth.rv)v=m.rev?0.2:2.5;
+    else if(cid(id)==='reperform')v=(m.boss||m.elite||m.flaw||B.ctrl[m.cy])?0:1;
+    else{const r=evalPlay(id,j,m);v=r.d+((cid(id)==='inquiry'||cid(id)==='analytic')&&!m.rev?2:0);
+     if(m.claim&&meth&&(MXK[m.claim]||[]).includes(meth.k))v+=4;
+     if(m.boss&&m.hp<=1&&!bossOk())v=0;
+     if(m.boss&&B.bchain){const cat=cid(id)==='confirm'?'ext':cid(id)==='analytic'?'ana':['recalc','observe','reperform'].includes(cid(id))?'direct':null;if(cat&&!B.bchain[cat])v+=4}}
+    v=v/(cost+0.6);if(v>0&&(!best||v>best.v))best={i,mi:m?B.mons.indexOf(m):null,j,v}}})});return best}
+function autoStep(){const q=x=>app.querySelector(x),tap=x=>{const el=q(x);if(el){el.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true}return false};
+ if(UI.view){UI.view=null;render();return}
+ if(UI.modal){const m=UI.modal;if(m.picked==null)answer(Q[m.qi].a);else{closeQ();render()}return}
+ if(UI.dec){const d=UI.dec,T=LIMTXT[d.type];if(d.picked==null)decPick(d.ok?T.okIdx:T.badIdx);else decClose();return}
+ if(UI.pick){UI.pick=null;render();return}
+ const sc=S&&S.screen;
+ if(sc==='end'||!S){toggleAuto(false);return}
+ if(sc==='map'){tap('[data-a=enter][data-k=case]')||tap('[data-a=enter][data-k=elite]')||tap('[data-a=enter][data-k=boss]')||tap('[data-a=enter]');return}
+ if(sc==='battle'){if(B.over||B.busy)return;
+  if(B.wph&&B.wph.length){const w=WP.find(x=>x.id===B.wph[0].id);if(w.ok||B.hours<1)wpSign(0);else wpRet(0);return}
+  if(B.sel!=null){B.sel=null}const b=autoBest();if(b)play(b.i,b.mi,b.j);else endTurn();return}
+ if(sc==='report'){if(q('[data-a=reason]')&&UI.rep&&!UI.rep.res){const J=judge(B.cs);UI.rep.reason=J.reasons[0];UI.rep.op=J.op;submitReport()}else tap('[data-a=toreward]');return}
+ if(sc==='reward'){tap('[data-a=relic]')||tap('[data-a=take]')||tap('[data-a=skip]');return}
+ if(sc==='event'){if(UI.evPicked==null){const ops=EVENTS[UI.ev].ops;let bi=0;ops.forEach((o,i)=>{if((o.fx.rep||0)>(ops[bi].fx.rep||0))bi=i});tap(`[data-a=evopt][data-i="${bi}"]`)}else tap('[data-a=next]');return}
+ if(sc==='shop'){const sh=UI.shop;if(sh.removing){tap('[data-a=cancelrm]');return}if(sh.upgrading){tap('[data-a=doup]')||tap('[data-a=cancelup]');return}
+  if(S.hz.length&&sh.fixed<2&&S.fee>=PRICE.fix){tap('[data-a=fixhz]');return}
+  if(!sh.healed&&S.rep<=S.max-6&&S.fee>=PRICE.heal){tap('[data-a=heal]');return}
+  if(!sh.upgraded&&S.fee>=PRICE.up+10){tap('[data-a=up]');return}
+  tap('[data-a=next]');return}
+ if(sc==='rest'){if(UI.restDone)tap('[data-a=next]');else tap('[data-a=rest]');return}
+ if(sc==='train'){tap('[data-a=trainq]');return}
+ tap('[data-a=next]')}
+app.addEventListener('click',e=>{if(!S||S.screen==='end')return;if(!e.target.closest('.top .stat[title="声誉"]'))return;const now=Date.now();autoTaps=autoTaps.filter(t=>now-t<2500);autoTaps.push(now);if(autoTaps.length>=5){autoTaps=[];toggleAuto()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.view){UI.view=null;render();return}
  const t=e.target.closest&&e.target.closest('[role=button][data-a]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 let lastVert=innerWidth<700;addEventListener('resize',()=>{const v=innerWidth<700;if(v!==lastVert){lastVert=v;if(S&&S.screen==='map')render()}});
