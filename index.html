@@ -328,6 +328,7 @@ td.n{text-align:right;white-space:nowrap}
 .asstpop{position:fixed;z-index:61;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:asin .25s ease-out}.asstpop .asspr{display:block;width:76px;height:76px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 0 0 3px #bfe3f5,0 6px 14px rgba(60,50,80,.28)}.asstpop .asspr img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.asstpop.nod .asspr{animation:nod .5s ease-in-out 2}.asstpop.scratch .asspr{animation:scr .35s ease-in-out 3}
 .asstpop .assay{background:#fff;border:3px solid #7c86a6;border-radius:14px 14px 14px 4px;padding:5px 10px;font-size:13px;color:#3a2f45;max-width:210px;line-height:1.35;margin-bottom:22px;box-shadow:0 3px 0 #7c86a6}
 @keyframes asin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes nod{50%{transform:translateY(4px)}}@keyframes scr{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.focusbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 auto 8px;width:clamp(300px,calc((100svh - 175px) * .6),100%);font-size:13px}.scbox{border-left:4px solid #e3b34c;background:#fff8e6;margin:6px 0 10px}
 .banner.egg{background:linear-gradient(90deg,#d4a017,#e3b34c);color:#3a2a00}
 .hero-rec{text-align:center;color:var(--soft);font-size:13px;margin:10px 0 0}
 .hero-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
@@ -415,19 +416,19 @@ function spr(kind,pal,px){const rows=SPR[kind],P=SPRPAL[kind]||PAL[pal],n=rows.l
 
 /* 风险怪物：科目、认定、线索都经过逐条核对 */
 const MON={
- fake_rev:{n:'虚构收入怪',cy:'sales',acct:'营业收入',asr:'发生',hp:9,sp:'blob',fraud:1,intents:['mx','atk2','spread','atk3'],spawn:'fake_ar',clue:'年末最后一周确认的收入约占全年三成，其中几家新客户的注册地址相同。'},
- fake_ar:{n:'虚列应收怪',cy:'sales',acct:'应收账款',asr:'存在',hp:6,sp:'coin',intents:['atk1','atk1','atk2'],clue:'几笔大额应收账款长期挂账，零星回款却来自与客户无关的第三方账户。'},
- cutoff_rev:{n:'跨期收入怪',cy:'sales',acct:'营业收入',asr:'截止',hp:7,sp:'clock',intents:['atk1','atk2','atk2'],clue:'一批订单的合同约定“客户验收后取得商品控制权”。货物 12 月 28 日发出，客户次年 1 月 6 日签收验收，收入却记在了本年 12 月。'},
- bad_debt:{n:'坏账少提怪',cy:'sales',acct:'应收账款',asr:'准确性、计价和分摊',hp:7,sp:'coin',intents:['mx','atk2','atk2'],clue:'几笔账龄超过三年的应收账款金额较大，债务人已停止经营、期后没有任何回款，公司仍按原比例计提坏账准备。'},
- promo:{n:'年底促销怪',cy:'sales',acct:'营业收入',asr:'发生',hp:4,sp:'blob',dis:1,intents:['atk1','atk1'],clue:'12 月收入环比增长 40%。管理层称当月举办了全渠道促销，往年同期也有类似增长。'},
- hidden_ap:{n:'隐身负债怪',cy:'purchase',acct:'应付账款',asr:'完整性',hp:8,sp:'ghost',intents:['atk1','atk2','atk2'],clue:'次年 1 月支付了一大笔材料款，账上却找不到对应的年末应付账款。'},
- fake_pur:{n:'虚假采购怪',cy:'purchase',acct:'采购交易',asr:'发生',hp:8,sp:'doc',fraud:1,intents:['mx','atk2','press','atk3'],clue:'年末向一家刚成立的供应商支付大额货款，找不到对应的验收入库记录。'},
- cutoff_pur:{n:'采购跨期怪',cy:'purchase',acct:'采购交易',asr:'截止',hp:6,sp:'clock',intents:['atk1','atk1','atk2'],clue:'12 月 29 日已验收入库的一批材料，发票次年才到，本年既没有确认存货，也没有确认应付账款。'},
- equip:{n:'大额采购怪',cy:'purchase',acct:'采购交易',asr:'发生',hp:4,sp:'doc',dis:1,intents:['atk1','atk1'],clue:'年末采购了一批生产设备，金额较大；董事会已审批，合同、验收单和发票齐全。'},
- ghost_inv:{n:'幽灵存货怪',cy:'inventory',acct:'存货',asr:'存在',hp:9,sp:'ghost',trait:'涂改',intents:['atk1','atk2','atk3'],clue:'仓库管理员不让进入 B 库区，盘点表上有多处涂改。'},
- npv_inv:{n:'跌价未提怪',cy:'inventory',acct:'存货',asr:'准确性、计价和分摊',hp:7,sp:'box',intents:['mx','atk2','atk2'],clue:'一批产品已经停产，近期售价持续低于成本，账面没有计提存货跌价准备。'},
- consign:{n:'代销混入怪',cy:'inventory',acct:'存货',asr:'权利和义务',hp:6,sp:'box',intents:['atk1','atk1','atk2'],clue:'仓库里一批别人委托代销的商品，也被计入了公司存货。'},
- season:{n:'季节备货怪',cy:'inventory',acct:'存货',asr:'存在',hp:4,sp:'box',dis:1,intents:['atk1','atk1'],clue:'期末存货比上年增加 30%。管理层称为春节旺季提前备货，与往年同期规律一致。'},
+ fake_rev:{n:'虚构收入怪',cy:'sales',acct:'营业收入',asr:'发生',hp:9,sp:'blob',fraud:1,intents:['mx','atk2','spread','atk3'],spawn:'fake_ar',clue:'年末最后一周确认收入 {exp} 万元，约占全年{p30}，其中几家新客户的注册地址相同。'},
+ fake_ar:{n:'虚列应收怪',cy:'sales',acct:'应收账款',asr:'存在',hp:6,sp:'coin',intents:['atk1','atk1','atk2'],clue:'{n3} 笔应收账款合计 {exp} 万元长期挂账，零星回款却来自与客户无关的第三方账户。'},
+ cutoff_rev:{n:'跨期收入怪',cy:'sales',acct:'营业收入',asr:'截止',hp:7,sp:'clock',intents:['atk1','atk2','atk2'],clue:'一批订单的合同约定“客户验收后取得商品控制权”。货物 12 月 {d1} 日发出，客户次年 1 月 {d2} 日签收验收，{mis} 万元收入却记在了本年 12 月。'},
+ bad_debt:{n:'坏账少提怪',cy:'sales',acct:'应收账款',asr:'准确性、计价和分摊',hp:7,sp:'coin',intents:['mx','atk2','atk2'],clue:'{n3} 笔账龄超过三年的应收账款合计 {exp} 万元，债务人已停止经营、期后没有任何回款，公司仍按原比例计提坏账准备。'},
+ promo:{n:'年底促销怪',cy:'sales',acct:'营业收入',asr:'发生',hp:4,sp:'blob',dis:1,intents:['atk1','atk1'],clue:'12 月收入环比增长 {g}%。管理层称当月举办了全渠道促销，往年同期也有类似增长。'},
+ hidden_ap:{n:'隐身负债怪',cy:'purchase',acct:'应付账款',asr:'完整性',hp:8,sp:'ghost',intents:['atk1','atk2','atk2'],clue:'次年 1 月 {d2} 日支付了一笔 {mis} 万元的材料款，账上却找不到对应的年末应付账款。'},
+ fake_pur:{n:'虚假采购怪',cy:'purchase',acct:'采购交易',asr:'发生',hp:8,sp:'doc',fraud:1,intents:['mx','atk2','press','atk3'],clue:'12 月 {d1} 日向一家成立仅 {mo} 个月的供应商支付货款 {exp} 万元，找不到对应的验收入库记录。'},
+ cutoff_pur:{n:'采购跨期怪',cy:'purchase',acct:'采购交易',asr:'截止',hp:6,sp:'clock',intents:['atk1','atk1','atk2'],clue:'12 月 {d1} 日已验收入库的一批材料（{mis} 万元），发票次年才到，本年既没有确认存货，也没有确认应付账款。'},
+ equip:{n:'大额采购怪',cy:'purchase',acct:'采购交易',asr:'发生',hp:4,sp:'doc',dis:1,intents:['atk1','atk1'],clue:'12 月采购了一批生产设备，金额 {exp} 万元；董事会已审批，合同、验收单和发票齐全。'},
+ ghost_inv:{n:'幽灵存货怪',cy:'inventory',acct:'存货',asr:'存在',hp:9,sp:'ghost',trait:'涂改',intents:['atk1','atk2','atk3'],clue:'仓库管理员不让进入 B 库区（账面存货 {exp} 万元），盘点表上有多处涂改。'},
+ npv_inv:{n:'跌价未提怪',cy:'inventory',acct:'存货',asr:'准确性、计价和分摊',hp:7,sp:'box',intents:['mx','atk2','atk2'],clue:'一批产品已经停产，账面成本 {exp} 万元，近期售价持续低于成本，账面没有计提存货跌价准备。'},
+ consign:{n:'代销混入怪',cy:'inventory',acct:'存货',asr:'权利和义务',hp:6,sp:'box',intents:['atk1','atk1','atk2'],clue:'仓库里一批别人委托代销的商品（{mis} 万元），也被计入了公司存货。'},
+ season:{n:'季节备货怪',cy:'inventory',acct:'存货',asr:'存在',hp:4,sp:'box',dis:1,intents:['atk1','atk1'],clue:'期末存货比上年增加 {g}%。管理层称为春节旺季提前备货，与往年同期规律一致。'},
  override:{n:'凌驾之眼',cy:'general',acct:'管理层凌驾',asr:'凌驾于控制之上',hp:14,sp:'eye',elite:1,fraud:1,global:1,chain:['je','bias','unusual'],intents:['atk3','destroy','rally','atk3','press'],clue:'管理层可以绕过内部控制，直接作出会计分录或调整会计估计。准则要求的三项程序全部完成前，不能得出结论。'}};
 /* 证据格：每格列出可以提供关键证据的做法；凑齐才能得出结论。同类证据重复取得不会填新格 */
 const SLOTS={fake_rev:[['vouch'],['conf_ar','subseq']],fake_ar:[['conf_ar','subseq'],['vouch']],cutoff_rev:[['cutoff'],['terms']],bad_debt:[['rc_bad'],['es_ecl','subseq']],promo:[['an_rev'],['vouch','terms','conf_ar']],
@@ -918,9 +919,67 @@ const WPK={s01:['conf_ar'],s02:['conf_ar'],s03:['conf_ar','subseq'],s04:['conf_a
  i01:['ob_count'],i02:['ob_count'],i03:['count_rp','count_pr'],i04:['count_rp','count_pr'],i05:['ob_count'],i06:['ob_count','cutoff'],i07:['conf_inv'],i08:['ob_count','title'],i09:['ob_count'],i10:['count_rp','count_pr'],i11:['ob_count'],i12:['ob_count'],i13:['ob_count','count_pr'],
  g01:['trace','subseq','vouch'],g02:['rp'],g03:['rp'],g04:['an_rev','an_inv','an_pur'],g06:['an_rev'],g08:['rp']};
 const WPGEN=['d01','d02','d03','d04','d05','d06','d07','d13','g05','g07'];
-function pickWpFor(k,cy){const used=S.usedWp;let pool=WP.filter(w=>WPK[w.id]&&WPK[w.id].includes(k)&&!used.includes(w.id));
+
+/* ---------- 底稿模板：要素随机组合，一处细节决定对错（A+D） ---------- */
+const WP_BASE=WP.length;let TPLN=0;
+const CYW={sales:{who:'客户',acct:'应收账款',after:'期后回款',ev:'发运单和客户签收记录',mgr:'销售经理',doc:'销售订单信用审批单'},purchase:{who:'供应商',acct:'应付账款',after:'期后付款',ev:'验收入库单和供应商发货单',mgr:'采购经理',doc:'采购付款审批单'},inventory:{who:'供应商',acct:'应付账款',after:'期后付款',ev:'验收入库单和供应商发货单',mgr:'采购经理',doc:'存货出库审批单'}};
+const TPL=[
+{id:'conf',n:'函证过程控制',k:['conf_ar','conf_ap'],cy:['sales','purchase'],fix:c=>[c.k],b:'审计准则第1312号——函证 第十四条、第十九条、第二十一条',
+ intro:c=>`助理对 ${c.n1} 家${c.w.who}的${c.w.acct}实施积极式函证：`,
+ el:[
+  {id:'addr',ok:c=>'寄发前，把被询证者的名称和地址与合同、对方官网逐一核对',bad:c=>'直接使用被审计单位财务部提供的地址清单寄发，没有核对',why:'被询证者的名称和地址需要注册会计师核实，不能直接采用被审计单位提供的信息（对询证函保持控制，包括正确填列被询证者的名称和地址）'},
+  {id:'send',ok:c=>'询证函盖章后，由助理亲自到快递网点寄出',bad:c=>'询证函盖章后，交给被审计单位行政部统一寄出',why:'询证函应由注册会计师直接发出，不能借用被审计单位的邮寄设施，以防被拦截或篡改'},
+  {id:'back',ok:c=>'询证函写明请被询证者直接回函至会计师事务所',bad:c=>'询证函上的回函地址填写为被审计单位财务部，由其收到后转交',why:'询证函应写明被询证者直接向注册会计师回函的地址；回函经被审计单位转交，可靠性就无法保证'},
+  [{id:'nor',ok:c=>`${c.n2} 户未回函，助理逐户检查了${c.w.after}和相关原始凭证（替代程序）`,bad:c=>`${c.n2} 户未回函，其中金额较小的 1 户没有实施任何替代程序`,why:'未回函时应当对未回函项目实施替代程序，不能因为金额小就省略'},
+   {id:'diff',ok:c=>`1 户回函比账面差 ${c.d} 万元，助理检查了${c.w.ev}，查明差异原因并记录`,bad:c=>`1 户回函比账面差 ${c.d} 万元，助理询问${c.w.mgr}后，直接把差异记为时间性差异`,why:'回函不符时应当调查不符事项，确定是否表明存在错报；仅凭询问不能得出结论'}]]},
+{id:'count',n:'存货监盘',k:['ob_count','count_rp','count_pr'],fix:c=>['ob_count','count_pr'],b:'审计准则第1311号 第五条；中注协审计准则问题解答第3号——存货监盘；CPA《审计》教材',
+ intro:c=>`助理参加了${c.loc}的存货监盘：`,
+ el:[
+  {id:'date',ok:c=>`盘点在 12 月 ${c.d1} 日进行，助理对盘点日至 12 月 31 日之间的出入库实施了双向检查`,bad:c=>`盘点在 12 月 ${c.d1} 日进行，助理直接把盘点结果作为年末余额，没有检查此后的出入库`,why:'盘点日不是财务报表日时，还应实施其他审计程序，确定盘点日至财务报表日之间的存货变动已恰当记录'},
+  {id:'dir',ok:c=>'抽盘时既从盘点表选取项目追查至实物，也从实物选取项目追查至盘点表',bad:c=>'抽盘时只从盘点表选取项目追查至实物',why:'从盘点表追查至实物主要测试存在；还需要从实物追查至盘点表，测试盘点记录是否完整'},
+  {id:'pre',ok:c=>'抽盘项目由助理在现场随机选定，没有事先告知仓库人员',bad:c=>'为提高效率，助理提前一天把拟抽盘的项目清单发给了仓库主管',why:'应尽可能避免让被审计单位事先了解将抽盘的存货项目'},
+  [{id:'tag',ok:c=>'盘点结束时，助理取得了已使用、作废和未使用盘点表单的号码记录，并核对编号连续',bad:c=>'盘点结束后，助理只取得了盘点结果汇总表，没有核对盘点表单编号是否连续',why:'需要关注盘点表单的使用和控制，盘点结束时取得已使用、作废和未使用表单的号码记录，防止表单被增减'},
+   {id:'help',ok:c=>'仓库人手紧张，助理仍只在旁观察和记录，没有参与清点',bad:c=>'仓库人手紧张，助理帮忙清点了两个货架',why:'注册会计师在存货监盘中不应协助被审计单位的盘点工作'}]]},
+{id:'samp',n:'控制测试抽样',k:['rp'],fix:c=>['rp'],b:'审计准则第1314号——审计抽样 第十七条、第十九条、第二十条、第二十一条',
+ intro:c=>`助理测试${c.w.doc}的审批控制，样本量 ${c.n} 张：`,
+ el:[
+  {id:'sel',ok:c=>`总体为本年 ${c.N} 张，按间隔 ${c.N}÷${c.n}=${c.iv}、从随机起点第 ${c.st} 张开始系统选样`,bad:c=>`总体为本年 ${c.N} 张，助理只从 12 月份的单据中选取样本`,why:'选取样本时应当使总体中的每个抽样单元都有被选取的机会；只抽 12 月不能代表全年'},
+  {id:'lost',ok:c=>'选中的 1 张是已作废的空白单据，助理另选了一张替代',bad:c=>'选中的 1 张找不到原件（单据丢失），助理另选了一张替代',why:'作废、不适用的单据可以用替代项目；单据丢失导致无法实施程序的，应视为一项控制偏差，不能另选替代'},
+  {id:'dev',ok:c=>'发现 1 项未经审批的偏差，助理查明了原因，并评价了它对控制有效性的影响',bad:c=>'发现 1 项未经审批的偏差，助理认为只是个别疏忽，没有调查原因',why:'应当调查识别出的所有偏差的性质和原因，并评价其影响'}]},
+{id:'cutS',n:'收入截止测试',k:['cutoff'],cy:['sales'],fix:c=>['cutoff','terms'],b:'CPA《审计》教材：截止测试；《企业会计准则第14号——收入》',
+ intro:c=>'助理对营业收入实施截止测试：',
+ el:[
+  {id:'win',ok:c=>`选取资产负债表日前后各 ${c.dd} 天的发运记录和收入记录`,bad:c=>`只选取资产负债表日前 ${c.dd} 天的记录，没有检查期后`,why:'截止测试需要选取资产负债表日前后若干天的交易，只看一侧无法发现跨期'},
+  {id:'dir',ok:c=>'为查找少记的收入，从发运单查至收入明细账',bad:c=>'为查找少记的收入，从收入明细账查至发运单',why:'从明细账查至发运单，测试的是已入账收入是否真实（多记）；要发现少记，应从发运单查至明细账'},
+  {id:'base',ok:c=>'按合同约定的控制权转移时点（客户签收验收）判断收入的归属期间',bad:c=>'按销售发票的开具日期判断收入的归属期间',why:'收入应在客户取得商品控制权时确认，发票开具日期不能作为截止依据'}]},
+{id:'cutP',n:'采购截止测试',k:['cutoff'],cy:['purchase','inventory'],fix:c=>['cutoff','trace'],b:'CPA《审计》教材：截止测试、应付账款审计',
+ intro:c=>'助理对采购与应付账款实施截止测试：',
+ el:[
+  {id:'win',ok:c=>`选取资产负债表日前后各 ${c.dd} 天的验收入库记录和应付账款记录`,bad:c=>`只选取资产负债表日前 ${c.dd} 天的记录，没有检查期后`,why:'截止测试需要选取资产负债表日前后若干天的交易，只看一侧无法发现跨期'},
+  {id:'dir',ok:c=>'为查找漏记的负债，从验收入库单查至应付账款明细账',bad:c=>'为查找漏记的负债，从应付账款明细账查至验收入库单',why:'从明细账查至入库单只能验证已入账的负债是否真实；要发现漏记，应从入库单等原始凭证查至明细账'},
+  {id:'base',ok:c=>'对 12 月底已验收入库、发票未到的材料，按验收入库日期暂估入账',bad:c=>'对 12 月底已验收入库、发票未到的材料，等次年发票到达后再入账',why:'已验收入库的存货在年末应暂估确认存货和应付账款，不能等发票到达再入账'}]},
+{id:'doc',n:'底稿记录',k:['vouch','trace','subseq','terms','title'],fix:c=>[c.k],b:'审计准则第1131号——审计工作底稿 第十一条、第十三条',
+ intro:c=>`助理交回一份“${c.proc}”底稿：`,
+ el:[
+  {id:'id',ok:c=>`列明了所检查 ${c.n2+6} 笔凭证的日期和编号`,bad:c=>`只写了“已检查 ${c.n2+6} 笔凭证，未见异常”，没有列明是哪些凭证`,why:'应当记录所测试项目的识别特征，便于复核和重新执行'},
+  {id:'who',ok:c=>'注明了执行程序的助理姓名和完成日期',bad:c=>'执行人和日期栏空白，看不出是谁、在什么时候执行的程序',why:'应当记录审计工作的执行人员及完成该项工作的日期'},
+  {id:'inc',ok:c=>'其中 1 笔凭证金额与明细账不一致，底稿记录了差异原因和处理结论',bad:c=>'其中 1 笔凭证金额与明细账不一致，助理在底稿中删去了这笔记录',why:'识别出与最终结论不一致的信息时，应当记录如何处理该不一致'}]}];
+function stats(){return store.get('auditYearStats')||{}}
+function wrongRate(e){return e?(e.w+.5)/(e.n+1):.3}
+function statRec(key,label,right){const s=stats(),e=s[key]||(s[key]={n:0,w:0,l:label});e.n++;if(!right)e.w++;e.l=label;store.set('auditYearStats',s)}
+function wpick(ws){const t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ws.length;i++){if((r-=ws[i])<0)return i}return ws.length-1}
+function genTpl(T,k,cy){const w=CYW[cy]||CYW.sales,c={k,cy,w,n1:8+R(15),n2:2+R(3),d:(2+R(9))*10,d1:20+R(9),dd:3+R(5),loc:pick(['原材料库','成品库','华东仓','外租仓库']),n:pick([20,25,40]),iv:30+R(61),proc:(methName(k).split(' → ')[1]||methName(k))};c.N=c.n*c.iv;c.st=1+R(c.iv);
+ const els=T.el.map(e=>Array.isArray(e)?pick(e):e),st=stats();let bad=-1;
+ if(Math.random()<.5)bad=wpick(els.map(e=>1+3*wrongRate(st['T:'+T.id+':'+e.id])));
+ const id='T'+(++TPLN)+'_'+T.id;
+ WP.push({id,cy,tpl:T.id,t:T.intro(c)+els.map((e,i)=>`<br>${'①②③④'[i]} ${(i===bad?e.bad:e.ok)(c)}`).join(''),ok:bad<0,a:0,
+  r:[bad<0?'各项做法都符合要求':els[bad].why],e:bad<0?'这份底稿各项做法都恰当。要点：'+els.map(e=>e.why).join('；')+'。':'其余各项做法恰当。'+els[bad].why+'。',b:T.b,
+  sk:'T:'+T.id+':'+(bad<0?'ok':els[bad].id),sl:T.n+'：'+(bad<0?'判断各项都恰当':els[bad].why.split('，')[0])});
+ FIX[id]=T.fix(c);return id}
+function pickWpFor(k,cy){const TS=TPL.filter(t=>t.k.includes(k)&&(!t.cy||t.cy.includes(cy)));if(TS.length&&Math.random()<.5)return genTpl(pick(TS),k,cy);
+ const used=S.usedWp;let pool=WP.filter(w=>w.id[0]!=='T'&&WPK[w.id]&&WPK[w.id].includes(k)&&!used.includes(w.id));
  if(!pool.length||Math.random()<.25){const g=WP.filter(w=>WPGEN.includes(w.id)&&!used.includes(w.id));if(g.length)pool=g}
- if(!pool.length){S.usedWp=[];pool=WP.filter(w=>(WPK[w.id]||[]).includes(k)||WPGEN.includes(w.id))}const w=pick(pool);S.usedWp.push(w.id);return w.id}
+ if(!pool.length){S.usedWp=[];pool=WP.filter(w=>(WPK[w.id]||[]).includes(k)||WPGEN.includes(w.id))}const st=stats(),w=pool[wpick(pool.map(x=>1+3*wrongRate(st[x.id])))];S.usedWp.push(w.id);return w.id}
 function queueWp(k,m,slot){if(B.boss||!m||m.boss)return false;if(slot==null){B.wpN=(B.wpTurn===B.round?B.wpN||0:0);B.wpTurn=B.round;if(B.wpN>=2)return false;B.wpN++}B.wph.push({id:pickWpFor(k,m.cy),mi:B.mons.indexOf(m),slot,k});B.deal=true;log(`助理执行了“${methName(k)}”并交回底稿：复核签字后才能作为结论的依据。`);return true}
 /* 管理层说法：能佐证的做法（与 MX[].a 对应的程序一致） */
 const MXK={m01:['terms','cutoff'],m02:['vouch'],m03:['cutoff','terms'],m04:['subseq','es_ecl'],m05:['conf_inv'],m06:['cutoff','trace'],m07:['conf_ar'],m08:['count_rp','count_pr'],m09:['unusual','conf_ap'],m10:['cutoff','trace']};
@@ -929,7 +988,7 @@ const FIX={s02:['conf_ar'],s03:['subseq'],s04:['terms'],s06:['cutoff'],s08:['an_
 Object.assign(FIX,{d01:['vouch','trace'],d02:['vouch'],d04:['vouch'],d06:['terms'],d07:['terms'],d13:['vouch']});
 function methName(k){for(const c of Object.values(CARD))if(c.m){const x=c.m.find(y=>y.k===k);if(x)return c.n+' → '+x.n}return k}
 /* ========== 一局 ========== */
-function newRun(){if(typeof AUTO!=='undefined'&&AUTO){AUTO=false;clearTimeout(autoT)}UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,hz:[],hzFixed:[],seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};B=null;render()}
+function newRun(){if(typeof AUTO!=='undefined'&&AUTO){AUTO=false;clearTimeout(autoT)}UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,hz:[],hzFixed:[],seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};{const ks=Object.keys(SCN),st=stats(),a=ks[wpick(ks.map(x=>1+3*wrongRate(st['S:'+x])))];let b;do{b=pick(ks)}while(b===a);S.focus=[a,b]}B=null;render()}
 function go(s){S.screen=s;render()}
 function nextLayer(){S.layer++;B=null;UI={scrollMap:true};go('map')}
 function enter(kind){S.path[S.layer]=kind;UI={};
@@ -943,15 +1002,28 @@ function enter(kind){S.path[S.layer]=kind;UI={};
 const SW=4;
 function mkMon(id,cs,parent){const t=MON[id],P=cs.P,M=cs.M,sl=SLOTS[id]||[];const hp0=SW*sl.length;
  const m={id,n:t.n,cy:t.cy,acct:t.acct,asr:t.asr,hp:hp0,max:hp0,sh:0,sp:t.sp,fraud:!!t.fraud,dis:!!t.dis,elite:!!t.elite,global:!!t.global,trait:t.trait||'',intents:t.intents,spawn:t.spawn,clue:t.clue,ti:t.elite?0:R(t.intents.length),rev:!!t.elite,dead:false,hit:0,slots:sl,got:sl.map(()=>null),accts:ACCTS[id]||[t.acct]};
- if(parent){m.ev=parent.ev;m.mis=parent.mis;m.exp=parent.exp;m.share=parent.share;m.nat=parent.nat;return m}
+ if(parent){m.ev=parent.ev;m.mis=parent.mis;m.exp=parent.exp;m.share=parent.share;m.nat=parent.nat;m.clue=fillClue(m.clue,m);return m}
  m.ev=(cs.evSeq=(cs.evSeq||0)+1);
  if(m.dis){m.mis=0;m.exp=Math.round(M*rnd(1.2,2.5)/10)*10}
  else if(m.global){m.mis=Math.round(P*rnd(.55,.75)/10)*10;m.exp=m.mis}
  else{const r=Math.random();m.mis=r<.15?Math.max(1,Math.round(M*rnd(.01,.04))):r<.45?Math.round(M*rnd(.2,.8)/10)*10:Math.round(M*rnd(1.2,3)/10)*10;m.exp=Math.max(Math.round(M*rnd(1.2,3)/10)*10,Math.round(m.mis*1.2/10)*10);
   if(m.mis>=cs.T&&m.mis<M&&Math.random()<.35)m.nat='这笔错报使公司的利润刚好达到银行借款合同约定的指标'}
  const bs=m.accts.find(a=>['应收账款','存货','应付账款'].includes(a));if(bs&&!m.global)m.share={a:bs,p:Math.random()<.25?Math.round(rnd(52,70)):Math.round(rnd(8,35))};
- return m}
+ m.clue=fillClue(m.clue,m);return m}
+function fillClue(s,m){const v={mis:()=>fmt(m.mis),exp:()=>fmt(m.exp),d1:()=>24+R(8),d2:()=>3+R(10),g:()=>25+R(31),n3:()=>3+R(4),mo:()=>2+R(5),p30:()=>pick(['近三成','三成多','约四成'])};return(s||'').replace(/\{(\w+)\}/g,(x,k)=>v[k]?v[k]():x)}
 const LIMIT_ON={fake_rev:'confirm',fake_ar:'confirm',promo:'confirm',hidden_ap:'confirm',consign:'confirm',ghost_inv:'count',season:'count'};
+
+const SCN={listed:{n:'上市公司',chip:'上市公司'},first:{n:'首次承接',chip:'首次承接'},gc:{n:'持续经营疑虑',chip:'持续经营存疑'},repr:{n:'管理层书面声明',chip:''}};
+function addScenario(cs){if(!S.focus||Math.random()>.6)return;const k=S.focus[wpick(S.focus.map(x=>1+3*wrongRate(stats()['S:'+x])))];cs.sc=k;const M=cs.M;
+ if(k==='first'){cs.open={lim:Math.random()<.5,exp:Math.round(M*rnd(1.2,2.5)/10)*10,acct:pick(['存货','固定资产','应收账款'])};cs.pmPct=50;cs.PM=Math.round(M*.5/10)*10;cs.pmWhy='首次接受委托'}
+ if(k==='gc')cs.gc={adq:Math.random()<.6};
+ if(k==='repr')cs.repr=Math.random()<.5}
+function scFacts(cs){if(!cs.sc)return'';let t='';
+ if(cs.sc==='listed')t='被审计单位是上市公司。';
+ if(cs.sc==='first')t=cs.open.lim?`首次承接：上期财务报表未经审计，${cs.open.acct}期初余额 ${fmt(cs.open.exp)} 万元的相关会计记录不完整，实施替代程序后仍无法获取充分、适当的审计证据。`:`首次承接：上期由前任注册会计师审计。通过查阅前任注册会计师的工作底稿，并对${cs.open.acct}期初余额实施审计程序，已获取充分、适当的审计证据。`;
+ if(cs.sc==='gc')t=`被审计单位连续两年亏损，流动负债高于流动资产。经评估，运用持续经营假设适当，但存在重大不确定性；财务报表附注<b>${cs.gc.adq?'已充分披露':'没有充分披露'}</b>这一重大不确定性。`;
+ if(cs.sc==='repr')t=cs.repr?'管理层<b>拒绝签署</b>针对财务报表编制责任和所提供信息完整性的书面声明。':'管理层起初不愿签署书面声明，经沟通后<b>已签署</b>，内容完整。';
+ return`<div class="exp small scbox"><b>案件情境 · ${SCN[cs.sc].n}</b><br>${t}</div>`}
 function genCase(kind){const P=Math.round(rnd(30,120))*100,pct=5,M=Math.round(P*pct/100/10)*10;
  const low=kind==='elite'||Math.random()<.5,pmPct=low?50:75,pmWhy=kind==='elite'?'项目总体风险较高':low?pick(['首次接受委托','以前年度审计调整较多','存在值得关注的内部控制缺陷']):pick(['连续审计，以前年度审计调整较少','项目总体风险为低到中等']);
  const cs={client:pick(CLIENTS)+pick(INDS),P,pct,M,PM:Math.round(M*pmPct/100/10)*10,pmPct,pmWhy,T:Math.max(1,Math.round(M*.05)),elite:kind==='elite'};
@@ -962,7 +1034,7 @@ function genCase(kind){const P=Math.round(rnd(30,120))*100,pct=5,M=Math.round(P*
   if(S.layer===0||Math.random()<.5)ids.push(DIS[cyc]);
   else{const oc=pick(Object.keys(POOL));const opts=POOL[oc].filter(x=>x!==first&&x!=='fake_ar');ids.push(pick(opts))}}
  cs.mons=ids.map(id=>mkMon(id,cs));
- const cand=cs.mons.filter(m=>LIMIT_ON[m.id]);if(cand.length&&Math.random()<.4){const m=pick(cand);cs.lim={ev:m.ev,type:LIMIT_ON[m.id],ok:Math.random()<.5,done:false}}
+ addScenario(cs);const cand=cs.mons.filter(m=>LIMIT_ON[m.id]);if(cand.length&&Math.random()<.4){const m=pick(cand);cs.lim={ev:m.ev,type:LIMIT_ON[m.id],ok:Math.random()<.5,done:false}}
  return cs}
 function startBattle(cs){B={cs,mons:cs.mons,lim:cs.lim||null,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:5+(cs.elite?1:0)+(has('calendar')?1:0),hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,ctrl:{},ctrlRoll:{sales:Math.random()<.6,purchase:Math.random()<.6,inventory:Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};startTurn();S.screen='battle';render()}
 function startBoss(){const hp=18+5*S.problems.length;const m={id:'boss',n:'监管检查官',cy:'general',acct:'抽查底稿',asr:'—',hp,max:hp,sh:0,sp:'lens',boss:true,intents:['atk2','lock','atk3','lock','atk3'],ti:0,rev:true,dead:false,hit:0,clue:`抽查本局底稿：意见问题底稿 ${S.problems.length} 份（每份风险值 +5）。你签字的问题底稿会变成问题底稿怪，全部整改前打不掉最后 1 点。底稿要同时有外部证据、直接获取的证据和分析程序，否则打不掉最后 1 点。`};
@@ -991,11 +1063,11 @@ function pickMx(cy){let pool=MX.filter(x=>x.cy===cy&&!S.usedMx.includes(x.id));i
 function openRv(){if(!B||!B.pend||!B.pend.length||UI.rv||B.over)return;if(UI.modal||UI.dec||UI.pick){setTimeout(openRv,500);return}const p=B.pend[0];UI.rv=Object.assign({},p,{j:null,r:null,picked:null,res:null,err:'',ord:shuffle([0,1,2,3])});render()}
 function wpDone(c,m){if(c.slot!=null&&m&&m.pr){m.pr[c.slot]=false;if(!m.dead&&chainOk(m))defeat(m)}}
 function wpSign(j){const c=B.wph[j];if(!c||B.over||B.busy)return;const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.wph.splice(j,1);UI.wsel=null;
- B.wpLog.push({id:w.id,act:'sign',ok:w.ok,k:c.k});if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
+ B.wpLog.push({id:w.id,act:'sign',ok:w.ok,k:c.k});statRec(w.sk||w.id,w.sl||w.t.replace(/<[^>]+>/g,'').slice(0,28),w.ok);if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
  if(!w.ok)S.hz.push({id:w.id,client:B.cs.client});log(`你复核并签字：${methName(c.k)}（${m?m.acct:''}）。`);
  fx('asst',{k:'asst',txt:pick(['收到签字！我去整理归档～','签好啦，这份我拿去装订。','谢谢复核！下一份马上来。'])});wpDone(c,m);render();afterWp()}
 function wpRet(j){const c=B.wph[j];if(!c||B.over||B.busy)return;if(B.hours<1){fx('txt',{txt:'工时不足',cls:'miss'});log('工时不足：退回补做需要 1 工时。');render();return}
- const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.hours-=1;B.wph.splice(j,1);UI.wsel=null;B.wpLog.push({id:w.id,act:'ret',ok:w.ok,k:c.k});if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
+ const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.hours-=1;B.wph.splice(j,1);UI.wsel=null;B.wpLog.push({id:w.id,act:'ret',ok:w.ok,k:c.k});statRec(w.sk||w.id,w.sl||w.t.replace(/<[^>]+>/g,'').slice(0,28),!w.ok);if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
  if(!w.ok){log('退回后助理按你的复核意见补做，底稿问题已解决。');fx('asst',{k:'asst2',txt:pick(['啊…确实漏了，已经按复核意见补做好了！','明白，这里我重新做过了，请再看看。'])})}else{log('这份底稿没有问题，退回白白花了 1 工时。');fx('asst',{k:'asst2',txt:pick(['这份……我觉得没问题呀？','我又核对了一遍，没发现问题诶。'])})}
  wpDone(c,m);render();afterWp()}
 function afterWp(){if(!B.boss&&!alive().length&&!B.over){B.over=true;setTimeout(toReport,500)}}
@@ -1110,25 +1182,30 @@ function finishTurn(){B.busy=false;B.rally=0;B.rallyBy=null;
 
 /* ========== 审计意见 ========== */
 const OPS=['无保留意见','保留意见','否定意见','无法表示意见'];
-const REASONS={none:'不存在重大错报，也不存在重大的审计范围受限',mis:'存在重大错报，但不具有广泛性',misP:'存在重大且具有广泛性的错报',scope:'无法获取充分适当的审计证据，可能影响重大但不广泛',scopeP:'无法获取充分适当的审计证据，可能影响重大且广泛'};
+const REASONS={none:'不存在重大错报，也不存在重大的审计范围受限',mis:'存在重大错报，但不具有广泛性',misP:'存在重大且具有广泛性的错报',scope:'无法获取充分适当的审计证据，可能影响重大但不广泛',scopeP:'无法获取充分适当的审计证据，可能影响重大且广泛',repr:'管理层不提供要求的书面声明'};
 function items(cs){const g={};cs.mons.forEach(m=>{if(m.dis||m.boss)return;const it=g[m.ev]||(g[m.ev]={ev:m.ev,names:[],accts:new Set(),mis:m.mis,exp:m.exp,lim:false,done:false,adj:null,share:m.share,nat:m.nat,global:m.global});
   it.names.push(m.n);m.accts.forEach(a=>it.accts.add(a));if(m.lim)it.lim=true;if(m.dead&&!m.lim){it.done=true;if(m.adj!=null)it.adj=m.adj}});
- return Object.values(g).map(it=>{it.accts=[...it.accts];it.perv=it.global||it.accts.length>=3||!!(it.share&&it.share.p>=50);return it})}
+ const out=Object.values(g).map(it=>{it.accts=[...it.accts];it.perv=it.global||it.accts.length>=3||!!(it.share&&it.share.p>=50);return it});
+ if(cs.open&&cs.open.lim)out.push({ev:'期初',names:['期初余额'],accts:[cs.open.acct],mis:0,exp:cs.open.exp,lim:true,done:false,adj:null,perv:false});return out}
 function judge(cs){const M=cs.M,T=cs.T,its=items(cs);
  const unc=its.filter(it=>it.done&&!it.lim&&!it.adj),acc=unc.filter(it=>it.mis>=T),scI=its.filter(it=>it.lim);
  const misT=acc.reduce((a,it)=>a+it.mis,0),scT=scI.reduce((a,it)=>a+it.exp,0);
  const natI=acc.filter(it=>it.nat);
- const misM=misT>=M||natI.length>0,scM=scT>=M,misP=misM&&acc.some(it=>it.perv),scP=scM&&scI.some(it=>it.perv);
+const gcBad=!!(cs.gc&&!cs.gc.adq);
+ const misM=misT>=M||natI.length>0||gcBad,scM=scT>=M,misP=misM&&acc.some(it=>it.perv),scP=scM&&scI.some(it=>it.perv);
  let op=0,reasons=['none'];const a=misM?(misP?2:1):0,b=scM?(scP?2:1):0;
  if(a||b){if(b===2){op=3;reasons=['scopeP']}else if(a===2){op=2;reasons=['misP']}else{op=1;reasons=[];if(a===1)reasons.push('mis');if(b===1)reasons.push('scope')}}
- return{op,reasons,misT,scT,M,T,P:cs.P,misP,scP,misM,scM,its,unc,acc,scI,natI}}
+ if(cs.repr){op=3;reasons=['repr']}
+ const secGC=!!(cs.gc&&cs.gc.adq)&&op!==3,kamReq=cs.sc==='listed'&&op!==3,secAsk=cs.sc==='listed'||cs.sc==='gc';
+ return{op,reasons,misT,scT,M,T,P:cs.P,misP,scP,misM,scM,its,unc,acc,scI,natI,gcBad,secGC,kamReq,secAsk}}
 function toReport(){if(S.screen!=='battle')return;flushWp();(B.mons||[]).forEach(m=>{if(m.claim){B.mxLog.push({id:m.claim,ok:false});m.claim=null}});UI.rep={reason:null,op:null,res:null,err:''};go('report')}
 function submitReport(){const r=UI.rep;if(!r.reason||!r.op&&r.op!==0){r.err='请先选择理由和意见类型。';render();return}
- const J=judge(B.cs),opOk=r.op===J.op,rsOk=J.reasons.includes(r.reason),found=J.its.filter(it=>it.done&&!it.lim).length;
+ const J=judge(B.cs),opOk=r.op===J.op,secOk=!J.secAsk||(J.op===3?!r.kam:(!!r.gc===J.secGC&&(!J.kamReq||!!r.kam))),rs0=J.reasons.includes(r.reason),rsOk=rs0&&secOk,found=J.its.filter(it=>it.done&&!it.lim).length;
+ statRec('R:'+J.reasons[0],'审计意见：'+REASONS[J.reasons[0]],opOk&&rs0);if(B.cs.sc)statRec('S:'+B.cs.sc,'案件情境：'+SCN[B.cs.sc].n,opOk&&rsOk);
  let fee=10+15*found,rep=0;if(opOk&&rsOk){fee+=20;rep=3}else if(opOk){fee+=10}else{rep=-(has('qc')?5:10)}
  addFee(fee);if(rep>0)heal(rep);else if(rep<0)hurt(-rep,'审计意见错误',700);S.cases++;fx('stamp',{txt:opOk&&rsOk?'判断正确':opOk?'理由有误':'意见错误',color:opOk&&rsOk?'#2f8a5b':opOk?'#c98a12':'#c0413a'});if(opOk)S.opOk++;
  if(!(opOk&&rsOk))S.problems.push({cy:B.cs.cyc,client:B.cs.client,chose:OPS[r.op],right:OPS[J.op]});
- r.res={J,opOk,rsOk,fee,rep};render()}
+ r.res={J,opOk,rsOk,rs0,secOk,fee,rep};render()}
 
 /* ========== 题目 ========== */
 function pickQ(cys){let pool=Q.map((q,i)=>i).filter(i=>cys.includes(Q[i].cy)&&!S.usedQ.includes(i));
@@ -1224,7 +1301,7 @@ function titleHTML(){const rec=store.get('auditYearBest');
  return`<div class="hero"><div class="hero-sky"><div class="hero-head"><span class="hero-badge">CPA《审计》 · 卡牌肉鸽</span><h1 class="logo">审计年度</h1><p class="hero-tag">你是项目经理。一年七站，派助理取证、复核底稿、识破管理层的说法，<br>最后撑过年末的监管检查。</p></div>
  <div class="hero-stage"><div class="hero-boss"><div class="hb exec">${spr('exec','elite',9)}<span>凌驾之眼</span></div><div class="hb insp">${spr('insp','boss',9)}<span>监管检查官</span></div></div>
  <div class="hero-front">${front.map(([k,p],n)=>`<span class="hf" style="--d:${n*.25}s">${spr(k,p,4.5)}</span>`).join('')}</div><div class="hero-ground"></div></div></div>
- <div class="hero-body"><div class="hero-feat"><span><b>3</b> 大循环</span><span><b>${WP.length}</b> 份助理底稿</span><span><b>10</b> 种管理层说法</span><span><b>7</b> 站年度地图</span></div>
+ <div class="hero-body"><div class="hero-feat"><span><b>3</b> 大循环</span><span><b>${WP_BASE}+</b> 份助理底稿</span><span><b>10</b> 种管理层说法</span><span><b>7</b> 站年度地图</span></div>
  <div class="hero-cta"><button class="btn main big" data-a="start">开始审计年度</button><button class="btn" data-a="view" data-v="help">规则</button></div>
  ${rec?`<p class="hero-rec">已玩 <b>${rec.runs}</b> 局 · 通过监管检查 <b>${rec.wins}</b> 次</p>`:''}
  ${(()=>{const t=dayNote();return t?`<p class="hero-day">📅 ${t}</p>`:''})()}
@@ -1288,7 +1365,7 @@ function mapHTML(){const L=mapLayout(),{W,H,r}=L;let roads='',done='',next='',no
  const cur=L.st[Math.min(S.layer,L.st.length-1)];
  const pinX=cur[0].x+(cur[0].k==='elite'||cur[0].k==='boss'?L.r+20:L.r+14),pinY=cur[0].y-L.r+2;
  const pin=`<g class="pin" style="fill:var(--accent)"><path d="M${pinX} ${pinY+10}l-7-10h14z"/><circle cx="${pinX}" cy="${pinY-1}" r="8"/><circle cx="${pinX}" cy="${pinY-1}" r="3.2" fill="#fff"/></g>`;
- return`<div class="row" style="justify-content:space-between;margin:0 auto 8px;width:clamp(300px,calc((100svh - 175px) * .6),100%)"><h2>审计年度路线</h2><span class="small muted">从下往上前进</span></div>
+ return`<div class="row" style="justify-content:space-between;margin:0 auto 8px;width:clamp(300px,calc((100svh - 175px) * .6),100%)"><h2>审计年度路线</h2><span class="small muted">从下往上前进</span></div>${S.focus?`<div class="focusbar">本年度客户特点：${S.focus.map(k=>`<span class="chip gold">${SCN[k].n}</span>`).join('')}<span class="small muted">部分案件会遇到</span></div>`:''}
  <div class="wmap"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="审计年度路线图">
  ${deco}${roads}${done}${next}${ruler}${nodes}${S.layer<LAYERS.length&&cur.length===1?pin:''}</svg></div>
  <p class="small muted" style="margin:8px auto 0;width:clamp(300px,calc((100svh - 175px) * .6),100%)">7 月必经高风险案件（带舞弊风险的精英怪，必掉遗物）；年末是监管检查。</p>`}
@@ -1308,7 +1385,7 @@ function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=
   else acts=`<div class="small muted" style="margin:6px 0 4px">选择目标（也可以直接点上方的怪物）</div><div class="tgts">${al.map(m=>{const pal=m.boss?'boss':m.elite?'elite':m.cy;return`<button class="tgtc" data-a="tgt" data-i="${B.mons.indexOf(m)}"><span class="tsp">${spr(m.sp,pal,3)}</span><span class="tnm"><b>${m.n}</b><small>${m.boss?'监管检查 · 风险值 '+Math.max(0,m.hp)+'/'+m.max:m.acct+' · '+(m.rev?m.asr:'？')+' · 证据 '+m.got.filter(Boolean).length+'/'+m.got.length}</small></span></button>`}).join('')}</div>`;
   det=`<div class="cdetail" style="--cc:${cc}"><div class="cdh"><span class="gem2">${c.ty==='curse'?'×':cost}</span><span class="cdi">${cardIcon(k,22)}</span><div class="cdt"><b>${c.n}${upg(sel)?'+':''}</b> <span class="small muted">${TYN[c.ty]}${c.m&&c.m.length>1?' · '+c.m.length+' 种做法':''}</span></div><button class="xbtn" data-a="cancel" aria-label="取消选择">×</button></div><div class="small cdd">${c.d}</div>${acts}</div>`}
  return`<div class="bwrap"><div class="case"><span class="scene">${cs.boss?'监管检查':cs.elite?'高风险案件':'审计现场'}</span><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip pl">税前利润 ${fmt(cs.P)} 万</span><span class="chip">重要性 ${fmt(cs.M)} 万</span>`}
- <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}</div>
+ <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}${cs.sc&&SCN[cs.sc].chip?`<span class="chip gold">${SCN[cs.sc].chip}</span>`:''}</div>
  <div class="field"><div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div></div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
  <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(nh,1)}">${(B.wph||[]).map((c,j)=>wpCardHTML(j,nh)).join('')+B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i+nw:null,fan:{i:i+nw,n:nh},no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
@@ -1317,6 +1394,14 @@ function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=
  <button class="btn main" data-a="endturn" ${B.busy||B.over?'disabled':''}>${B.busy?'怪物行动中…':'结束回合'}</button></div></div></div>`}
 function factsOf(it,cs){const f=[`影响：${it.accts.join('、')}`];if(it.global)f.push('涉及管理层凌驾，影响多个报表项目');
  if(it.share)f.push(`${it.share.a}占资产总额 ${it.share.p}%`);if(it.nat)f.push(it.nat);return f.join('；')}
+
+function scExplain(cs,J,r){if(!cs.sc)return'';const L=[];
+ if(cs.sc==='repr')L.push(cs.repr?'管理层不提供针对财务报表编制责任和信息完整性的书面声明：应当发表<b>无法表示意见</b>（审计准则第1341号第十九条）。':'管理层已签署书面声明，这一事项不影响审计意见。');
+ if(cs.sc==='first')L.push(cs.open.lim?'无法就期初余额获取充分、适当的审计证据：应当发表保留意见或无法表示意见（审计准则第1331号第十二条）；本案件期初余额的影响重大但不广泛，单独看应发表保留意见'+(J.op===1?'。':`，结合其他事项最终为${OPS[J.op]}。`):'期初余额已获取充分、适当的审计证据，不影响审计意见。');
+ if(cs.sc==='gc')L.push(cs.gc.adq?'运用持续经营假设适当、存在重大不确定性且已充分披露：发表无保留意见时，增加以“与持续经营相关的重大不确定性”为标题的单独部分（审计准则第1324号第二十一条）'+(J.op===3?'；本案件已发表无法表示意见，此处不再考核。':'。'):'重大不确定性没有充分披露，属于财务报表的重大错报：应当发表保留意见或否定意见（审计准则第1324号）；本案件这一事项影响不具有广泛性，单独看应发表保留意见'+(J.op===1?'':`（结合其他事项最终为${OPS[J.op]}）`)+'，也不增加“与持续经营相关的重大不确定性”部分。');
+ if(cs.sc==='listed')L.push(J.op===3?'上市公司审计通常要沟通关键审计事项；但发表无法表示意见时，不得在审计报告中沟通关键审计事项（审计准则第1504号第六条）。':'上市实体整套通用目的财务报表审计，应当在审计报告中沟通关键审计事项（审计准则第1504号第六条）。');
+ if(J.secAsk){const want=[];if(J.secGC)want.push('“与持续经营相关的重大不确定性”部分');if(J.kamReq)want.push('关键审计事项部分');const got=[];if(r.gc)got.push('持续经营部分');if(r.kam)got.push('关键审计事项部分');L.push(`应增加：${want.join('、')||'无'}${cs.sc==='gc'&&J.op!==3?'（非上市公司不强制沟通关键审计事项，选不选都可以）':''}；你选了：${got.join('、')||'无'}。`)}
+ return`<div class="exp small scbox"><b>案件情境 · ${SCN[cs.sc].n}</b><ul style="margin:4px 0 0;padding-left:18px">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
 function caseReview(){const L=B.wpLog||[],X=B.mxLog||[],M=B.miss||[];if(!L.length&&!X.length&&!M.length)return'';
  const wl=L.map(e=>{const w=WP.find(x=>x.id===e.id);const good=(e.act==='sign'&&e.ok)||(e.act==='ret'&&!e.ok);const act={sign:'签字',ret:'退回',none:'未处理'}[e.act];
   const tag=good?'<span class="good">处理正确</span>':e.act==='sign'?'<span class="bad">签错了，留下隐患</span>':e.act==='ret'?'<span class="gold">退回了没问题的底稿</span>':(e.ok?'<span class="muted">未处理</span>':'<span class="bad">未处理就归档，留下隐患</span>');
@@ -1328,18 +1413,19 @@ function reportHTML(){const cs=B.cs,r=UI.rep,its=items(cs),dis=cs.mons.filter(m=
   return`<tr><td><b>事项 ${it.ev}</b>：${it.names.join('、')}<div class="small muted">${factsOf(it,cs)}</div></td><td>${st}</td></tr>`}).join('')+dis.map(m=>`<tr><td>${m.n}<div class="small muted">${m.acct} · ${m.asr}</div></td><td><span class="good">有合理解释，无错报</span></td></tr>`).join('');
  let h=`<div class="panel"><h2>出具审计报告</h2>
  <div class="exp small" style="margin:6px 0 10px"><b>重要性</b>：以经常性业务税前利润 ${fmt(cs.P)} 万元为基准，按 ${cs.pct}% 确定财务报表整体的重要性 <b>${fmt(cs.M)} 万元</b>（参照中注协审计准则问题解答的示例：营利性制造业企业可采用经常性业务税前利润的 5%）。<br>实际执行的重要性：${fmt(cs.PM)} 万元（${cs.pmPct}%，因为${cs.pmWhy}）。<br>明显微小错报的临界值：${fmt(cs.T)} 万元，低于它的错报不需要累积。</div>
- <table><thead><tr><th>事项</th><th>结果</th></tr></thead><tbody>${rows}</tbody></table>
+ ${scFacts(cs)}<table><thead><tr><th>事项</th><th>结果</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="small muted">同一笔错报可能同时影响多个报表项目，只算一笔。评价时既看金额（单独和汇总），也看性质；广泛性看影响是否超出特定项目，或是否属于报表的主要组成部分。</p>`;
  if(!r.res){h+=`<h3 style="margin-top:12px">1. 判断理由</h3>${Object.entries(REASONS).map(([k,v])=>`<button class="opt${r.reason===k?' chosen':''}" data-a="reason" data-k="${k}">${v}</button>`).join('')}
   <h3 style="margin-top:12px">2. 审计意见类型</h3><div class="grid3">${OPS.map((o,i)=>`<button class="opt${r.op===i?' chosen':''}" data-a="op" data-i="${i}">${o}</button>`).join('')}</div>
+  ${cs.sc==='listed'||cs.sc==='gc'?`<h3 style="margin-top:12px">3. 审计报告中需要增加的部分 <span class="small muted">（可多选，也可不选）</span></h3><div class="grid2"><button class="opt${r.gc?' chosen':''}" data-a="sec" data-k="gc">${r.gc?'☑':'☐'} “与持续经营相关的重大不确定性”部分</button><button class="opt${r.kam?' chosen':''}" data-a="sec" data-k="kam">${r.kam?'☑':'☐'} 关键审计事项部分</button></div>`:''}
   <div class="err">${r.err}</div><div class="row actbar"><button class="btn main" data-a="submit">签发报告</button></div></div>`}
- else{const{J,opOk,rsOk,fee,rep}=r.res;
+ else{const{J,opOk,rsOk,rs0,secOk,fee,rep}=r.res;
   const lines=J.its.map(it=>it.lim?`事项 ${it.ev}：范围受限，涉及 ${fmt(it.exp)} 万元${it.perv?'，影响具有广泛性':''}。`:it.adj?`事项 ${it.ev}：已更正。`:it.mis<J.T?`事项 ${it.ev}：${fmt(it.mis)} 万元低于明显微小临界值，不累积。`:`事项 ${it.ev}：累积 ${fmt(it.mis)} 万元${it.nat?'；虽然低于重要性，但性质上重大（'+it.nat+'）':''}${it.perv?'；影响超出特定项目或涉及报表主要组成部分，具有广泛性':''}。`);
-  h+=`<div class="exp"><h3 class="${opOk&&rsOk?'good':opOk?'gold':'bad'}">${opOk&&rsOk?'判断正确':opOk?'意见类型正确，但理由不对':'意见类型错误'}</h3>
+  h+=`<div class="exp"><h3 class="${opOk&&rsOk?'good':opOk?'gold':'bad'}">${opOk&&rsOk?'判断正确':opOk?(rs0?'意见类型和理由正确，但报告要增加的部分不对':'意见类型正确，但理由不对'):'意见类型错误'}</h3>
   <p>正确答案：<b>${OPS[J.op]}</b>。理由：${J.reasons.map(k=>REASONS[k]).join('；或')}。</p>
   <ul class="small" style="margin:6px 0;padding-left:18px">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
   <p class="small">累积的未更正错报合计 ${fmt(J.misT)} 万元，重要性 ${fmt(J.M)} 万元${J.natI.length?'；另有性质上重大的错报':''}。</p>
-  <p class="small muted">依据：审计准则第1251号——评价审计过程中识别出的错报；第1502号——在审计报告中发表非无保留意见</p>
+  ${scExplain(B.cs,J,r)}<p class="small muted">依据：审计准则第1251号——评价审计过程中识别出的错报；第1502号——在审计报告中发表非无保留意见</p>
   <p>审计费 +${fee}${rep?`，声誉 ${rep>0?'+':''}${rep}`:''}${!(opOk&&rsOk)?'，这份底稿会被监管检查抽查':''}。</p></div>
   ${caseReview()}
   <div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="toreward">领取奖励</button></div></div>`}
@@ -1378,7 +1464,8 @@ function endHTML(){const e=UI.end,mins=Math.max(1,Math.round((Date.now()-S.t0)/6
  ${S.problems.length?`<h3 style="margin-top:16px">问题底稿</h3>${S.problems.map(p=>`<div class="exp small">${p.client}：你选了“${p.chose}”，应为“${p.right}”${p.chose===p.right?'（意见对，理由错）':''}。</div>`).join('')}`:''}
  ${S.hz.length+S.hzFixed.length?`<h3 style="margin-top:16px">签字的问题底稿</h3>${[...S.hzFixed,...S.hz.map(h=>h.id)].map(id=>WP.find(x=>x.id===id)).map(w=>`<div class="exp small"><b>${w.t}</b><br>${w.ok?'这一做法恰当。':'不恰当：'+w.r[w.a]+'。'}<br>${w.e}<br><span class="muted">依据：${w.b}</span></div>`).join('')}`:''}
  ${wr.length?`<h3 style="margin-top:16px">答错的题</h3>${wr.map(q=>`<div class="exp small"><b>${q.q}</b><br>正确答案：${q.o[q.a]}<br>${q.e}<br><span class="muted">依据：${q.b}</span></div>`).join('')}`:''}
- <div class="row actbar" style="margin-top:16px"><button class="btn main" data-a="start">再来一局</button></div></div>`}
+ ${weakHTML()}<div class="row actbar" style="margin-top:16px"><button class="btn main" data-a="start">再来一局</button></div></div>`}
+function weakHTML(){const st=stats(),L=Object.entries(st).filter(([k,e])=>e.w>0).sort((a,b)=>wrongRate(b[1])-wrongRate(a[1])||b[1].w-a[1].w).slice(0,5);if(!L.length)return'';return`<h3 style="margin-top:16px">薄弱知识点（累计）</h3><table><tbody>${L.map(([k,e])=>`<tr><td>${e.l}</td><td class="n">错 ${e.w} / ${e.n}</td></tr>`).join('')}</tbody></table><p class="small muted">之后的局里，这些知识点会更常出现。</p>`}
 function viewHTML(){let h='';
  if(UI.view==='deck'){const cnt={};(S?S.deck:START).forEach(id=>cnt[id]=(cnt[id]||0)+1);
   h=`${S&&S.relics.length?`<h2>遗物（${S.relics.length}）</h2><table><tbody>${S.relics.map(r=>`<tr><td><b>${RELIC[r].n}</b></td><td>${RELIC[r].d}</td></tr>`).join('')}</tbody></table>`:''}<h2>卡组（${S?S.deck.length:START.length} 张）</h2><div class="hand" style="flex-wrap:wrap">${Object.keys(cnt).map(id=>cardHTML(id,0,{act:'none'}).replace('<div class="cn">',`<div class="cn">${cnt[id]>1?'×'+cnt[id]+' ':''}`)).join('')}</div>`}
@@ -1449,6 +1536,7 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  else if(a==='cancel'){B.sel=null;render()}
  else if(a==='reason'){UI.rep.reason=k;UI.rep.err='';render()}
  else if(a==='op'){UI.rep.op=i;UI.rep.err='';render()}
+ else if(a==='sec'){UI.rep[k]=!UI.rep[k];render()}
  else if(a==='submit')submitReport();
  else if(a==='toreward'){if(S.rep<=0){end(false,'声誉归零');return}UI.rw={cards:threeCards(),relics:B.cs.elite?shuffle(Object.keys(RELIC).filter(x=>!S.relics.includes(x))).slice(0,2):null};if(UI.rw.relics&&!UI.rw.relics.length)UI.rw.relics=null;go('reward')}
  else if(a==='relic'){S.relics.push(k);UI.rw.relicDone=true;fx('banner',{txt:'获得遗物：'+RELIC[k].n,cls:'skill'});render()}
@@ -1499,7 +1587,7 @@ function autoStep(){const q=x=>app.querySelector(x),tap=x=>{const el=q(x);if(el)
  if(sc==='battle'){if(B.over||B.busy)return;
   if(B.wph&&B.wph.length){const j=B.wph.findIndex(c=>WP.find(x=>x.id===c.id).ok);if(j>=0){wpSign(j);return}if(B.hours>=1){wpRet(0);return}}
   if(B.sel!=null){B.sel=null}const b=autoBest();if(b)play(b.i,b.mi,b.j);else endTurn();return}
- if(sc==='report'){if(q('[data-a=reason]')&&UI.rep&&!UI.rep.res){const J=judge(B.cs);UI.rep.reason=J.reasons[0];UI.rep.op=J.op;submitReport()}else tap('[data-a=toreward]');return}
+ if(sc==='report'){if(q('[data-a=reason]')&&UI.rep&&!UI.rep.res){const J=judge(B.cs);UI.rep.reason=J.reasons[0];UI.rep.op=J.op;UI.rep.gc=J.secGC;UI.rep.kam=J.kamReq;submitReport()}else tap('[data-a=toreward]');return}
  if(sc==='reward'){tap('[data-a=relic]')||tap('[data-a=take]')||tap('[data-a=skip]');return}
  if(sc==='event'){if(UI.evPicked==null){const ops=EVENTS[UI.ev].ops;let bi=0;ops.forEach((o,i)=>{if((o.fx.rep||0)>(ops[bi].fx.rep||0))bi=i});tap(`[data-a=evopt][data-i="${bi}"]`)}else tap('[data-a=next]');return}
  if(sc==='shop'){const sh=UI.shop;if(sh.removing){tap('[data-a=cancelrm]');return}if(sh.upgrading){tap('[data-a=doup]')||tap('[data-a=cancelup]');return}
