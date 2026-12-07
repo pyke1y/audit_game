@@ -1197,9 +1197,10 @@ function defeat(m){m.dead=true;m.rev=true;m.hp=0;m.fresh=true;fx('defeat',{mi:B.
  log(`${m.n}得出结论：错报 ${fmt(m.mis)} 万元，管理层${m.adj?'同意更正':'拒绝更正'}。`)}
 function endTurn(){if(B.over||B.busy||UI.modal||UI.dec||UI.rv||(B.pend&&B.pend.length))return;B.busy=true;B.disc.push(...B.hand);B.hand=[];B.sel=null;render();
  const acts=alive().slice();let k=0;
- const step=()=>{if(S.rep<=0||k>=acts.length){finishTurn();return}const m=acts[k++];if(m.dead||quiet(m)){step();return}actMon(m);render();setTimeout(step,RM?120:620)};
+ const step=()=>{if(S.rep<=0||k>=acts.length){finishTurn();return}const m=acts[k++];if(m.dead){step();return}actMon(m);render();setTimeout(step,RM?120:620)};
  setTimeout(step,RM?60:320)}
 function actMon(m){const indep=S.deck.includes('curse_indep'),mi=B.mons.indexOf(m);const it=m.intents[m.ti%m.intents.length];m.ti++;const k=it.replace(/\d/g,''),n=+it.replace(/\D/g,'')||0;
+ if(quiet(m)){if(k==='atk'){fx('atk',{mi});hurt(Math.ceil(n/2),`${m.n}的攻击（证据已齐、等待复核，伤害减半）`,190)}return}
  if(k==='atk'){const ra=B.rally&&B.rallyBy!==m?B.rally:0;fx('atk',{mi});hurt((m.boss&&indep?n*2:n)+ra,`${m.n}的攻击`+(m.boss&&indep?'（独立性受损，翻倍）':'')+(ra?`（同伙施压 +${ra}）`:''),190)}
  else if(k==='wp'||k==='mx'||k==='audit')queueRv(m,k);
  else if(k==='press'){B.disc.push('curse_time');log(`${m.n}施压：牌堆加入“时间紧迫”。`);fx('press',{mi})}
@@ -1313,7 +1314,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.d
  const evn=m.got&&!m.boss&&ng?`<div class="evn">${m.got.map((g,ix)=>g?`<span class="chip good">✓ ${names?names[ix]:g}</span>`:'').join('')}</div>`:'';
  const kind=m.boss?' boss':m.elite?' elite':m.flaw?' flaw':'';
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon mon2${kind}${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
- ${stamp}<div class="stage">${m.dead?'':quiet(m)?'<span class="intentb it-wait" title="证据已齐，等待复核，不再行动">⏳ 待复核</span>':`<span class="intentb it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}<div class="spr">${spr(m.sp,pal,m.boss||m.elite?6:5)}</div><i class="shadow"></i></div>
+ ${stamp}<div class="stage">${m.dead?'':quiet(m)?(intentK(m)==='atk'?`<span class="intentb it-atk" title="证据已齐、等待复核：攻击减半，其他行动暂停">⏳ 攻击 ${Math.ceil(+m.intents[m.ti%m.intents.length].replace(/\D/g,'')/2)}</span>`:'<span class="intentb it-wait" title="证据已齐、等待复核：本回合不行动">⏳ 待复核</span>'):`<span class="intentb it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}<div class="spr">${spr(m.sp,pal,m.boss||m.elite?6:5)}</div><i class="shadow"></i></div>
  <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · 抽查底稿':(CYC[m.cy]===m.acct?'':CYC[m.cy]+' · ')+m.acct+' · '+asr}</div></div>
  ${ev}${evn}${tags.length?`<div class="row tags">${tags.join('')}</div>`:''}${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div>`}</${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,MAPN-1)]}</span>
