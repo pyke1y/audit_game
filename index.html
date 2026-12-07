@@ -73,7 +73,8 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05}h2{font-size:26px;line-height
 .node b{display:block;font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:17px}
 .node.now{border-color:var(--accent);cursor:pointer}.node.now:hover{background:var(--panel2)}
 .node.done{opacity:.55}.node.picked{background:var(--panel2);opacity:1}.node.later{opacity:.5}
-.wmap{width:clamp(300px,calc((100svh - 175px) * .6),100%);margin:0 auto;background:var(--ground);transition:background-color .8s;border:3px solid var(--line);border-radius:24px;overflow:hidden}
+:root{--mapw:clamp(300px,calc((100svh - 175px) * .6),100%)}
+.wmap{width:var(--mapw);margin:0 auto;background:var(--ground);transition:background-color .8s;border:3px solid var(--line);border-radius:24px;overflow:hidden}
 .wmap svg{display:block;width:100%;height:auto}
 .wmap text{font-family:"ZCOOL KuaiLe",-apple-system,"PingFang SC",sans-serif}
 .mnode{cursor:default}.mnode.now{cursor:pointer}
@@ -328,7 +329,10 @@ td.n{text-align:right;white-space:nowrap}
 .asstpop{position:fixed;z-index:61;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:asin .25s ease-out}.asstpop .asspr{display:block;width:76px;height:76px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 0 0 3px #bfe3f5,0 6px 14px rgba(60,50,80,.28)}.asstpop .asspr img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.asstpop.nod .asspr{animation:nod .5s ease-in-out 2}.asstpop.scratch .asspr{animation:scr .35s ease-in-out 3}
 .asstpop .assay{background:#fff;border:3px solid #7c86a6;border-radius:14px 14px 14px 4px;padding:5px 10px;font-size:13px;color:#3a2f45;max-width:210px;line-height:1.35;margin-bottom:22px;box-shadow:0 3px 0 #7c86a6}
 @keyframes asin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes nod{50%{transform:translateY(4px)}}@keyframes scr{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
-.focusbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 auto 8px;width:clamp(300px,calc((100svh - 175px) * .6),100%);font-size:13px}.scbox{border-left:4px solid #e3b34c;background:#fff8e6;margin:6px 0 10px}
+.focusbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 auto 8px;width:var(--mapw);font-size:13px}.scbox{border-left:4px solid #e3b34c;background:#fff8e6;margin:6px 0 10px}
+.choices{width:var(--mapw);margin:0 auto 10px;display:flex;flex-direction:column;gap:6px}
+.chc{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 3px 0 var(--line);transition:transform .12s}
+.chc:hover{transform:translateY(-2px);border-color:var(--accent)}.chc.big{border-color:#e2604c}.chc .chi{flex:none;width:40px;height:40px;border-radius:12px;background:var(--panel2);display:grid;place-items:center}.chc .cht{line-height:1.45}.chc .chip{margin:3px 4px 0 0}
 .banner.egg{background:linear-gradient(90deg,#d4a017,#e3b34c);color:#3a2a00}
 .hero-rec{text-align:center;color:var(--soft);font-size:13px;margin:10px 0 0}
 .hero-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
@@ -609,8 +613,27 @@ const EVENTS=[
   {l:'直接发表无法表示意见',fx:{rep:-3},r:'过早下结论：应先另择日期监盘。声誉 −3。'}],
   e:'因不可预见的情况无法在盘点现场监盘时，注册会计师应当另择日期实施监盘，并对间隔期内发生的交易实施审计程序。',b:'审计准则第1311号（特定项目审计证据）'}];
 
-const LAYERS=[['case'],['case','event'],['shop','case'],['elite'],['case','train'],['rest','shop'],['boss']];
-const NODE={case:['普通案件','1–2 只怪物'],event:['随机事件','职业道德选择'],train:['培训','答题学新卡'],elite:['高风险案件','必经 · 必掉遗物'],shop:['商店','买卡、整改底稿'],rest:['休整','恢复或复习'],boss:['监管检查','抽查本局底稿']};
+const MAPN=10,ELITE_L=5;
+const NODE={case:['普通案件','1–2 只怪物','案件'],event:['随机事件','职业道德选择','事件'],train:['培训','答题学新卡','培训'],elite:['高风险案件','带舞弊风险的精英怪 · 必掉遗物','高风险案件'],shop:['商店','买卡、整改底稿','商店'],rest:['休整','恢复或复习','休整'],boss:['监管检查','抽查本局底稿','监管检查'],
+ rush:['加急项目','回合数 −2，审计费 ×2','加急'],accept:['客户承接评估','先评估客户，再决定接不接','承接评估'],interim:['预审','期中测试一个循环的内部控制','预审'],eqcr:['项目质量复核','免费整改底稿或强化一张卡','质量复核'],partner:['合伙人谈话','三选一遗物','合伙人']};
+function genMap(){const L=[];let partner=false;
+ for(let li=0;li<MAPN;li++){let ks;
+  if(li===0)ks=Array(2+R(2)).fill('case');
+  else if(li===ELITE_L)ks=['elite'];
+  else if(li===MAPN-1)ks=['boss'];
+  else if(li===MAPN-2)ks=shuffle(['rest','shop','eqcr']);
+  else{const n=3+(Math.random()<.5?1:0),W=li<ELITE_L?{case:40,rush:9,accept:9,event:12,train:10,shop:li>=2?9:0,interim:li>=2?11:0}:{case:30,rush:8,accept:8,event:11,train:9,shop:9,interim:9,eqcr:8,partner:partner?0:8};
+   const E=Object.entries(W).filter(x=>x[1]>0);ks=[];
+   for(let j=0;j<n;j++){let k=E[wpick(E.map(x=>x[1]))][0];if(k!=='case'&&ks.includes(k))k='case';if(k==='partner'){if(partner)k='case';else partner=true}ks.push(k)}
+   if(!ks.some(k=>k==='case'||k==='rush'||k==='accept'))ks[R(n)]='case'}
+  L.push(ks.map((k,j)=>({k,j,to:[],dx:Math.round(rnd(-9,9))})))}
+ for(let li=0;li<MAPN-1;li++){const A=L[li],N=L[li+1];let i=0,j=0;A[0].to.push(0);
+  while(i<A.length-1||j<N.length-1){const r=Math.random();if(i<A.length-1&&(j>=N.length-1||r<.33))i++;else if(j<N.length-1&&(i>=A.length-1||r<.66))j++;else{i++;j++}if(!A[i].to.includes(j))A[i].to.push(j)}}
+ L.forEach((ly,li)=>ly.forEach(n=>{if(['case','rush','accept'].includes(n.k))n.cs=genCase(n.k==='accept'?'accept':'case',li)}));
+ return L}
+function avail(){if(!S.map)return[];const li=S.layer;if(li>=MAPN)return[];return li===0?S.map[0].map((n,j)=>j):S.map[li-1][S.path[li-1]].to}
+function riskOf(cs){return Math.min(3,1+(cs.mons.some(m=>m.fraud)?1:0)+((cs.lim||['gc','repr','first'].includes(cs.sc))?1:0)+(cs.acc?1:0))}
+function feeEst(cs,k){const n=new Set(cs.mons.filter(m=>!m.dis).map(m=>m.ev)).size;let f=30+15*n;if(k==='rush')f*=2;if(k==='accept')f=Math.round(f*1.5);return f}
 const CLIENTS=['青松','海川','明远','金桥','瑞丰','北辰','星河','长宁','云帆','嘉禾'];
 const INDS=['连锁超市','食品加工厂','电子元件厂','家具制造商','服装批发商','医疗器械经销商'];
 
@@ -988,11 +1011,17 @@ const FIX={s02:['conf_ar'],s03:['subseq'],s04:['terms'],s06:['cutoff'],s08:['an_
 Object.assign(FIX,{d01:['vouch','trace'],d02:['vouch'],d04:['vouch'],d06:['terms'],d07:['terms'],d13:['vouch']});
 function methName(k){for(const c of Object.values(CARD))if(c.m){const x=c.m.find(y=>y.k===k);if(x)return c.n+' → '+x.n}return k}
 /* ========== 一局 ========== */
-function newRun(){if(typeof AUTO!=='undefined'&&AUTO){AUTO=false;clearTimeout(autoT)}UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,hz:[],hzFixed:[],seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};{const ks=Object.keys(SCN),st=stats(),a=ks[wpick(ks.map(x=>1+3*wrongRate(st['S:'+x])))];let b;do{b=pick(ks)}while(b===a);S.focus=[a,b]}B=null;render()}
+function newRun(){if(typeof AUTO!=='undefined'&&AUTO){AUTO=false;clearTimeout(autoT)}UI={scrollMap:true};S={rep:30,max:30,fee:0,deck:START.slice(),relics:[],layer:0,path:[],cases:0,opOk:0,qOk:0,qAll:0,problems:[],wrongs:[],wpBad:[],wpSeen:[],usedWp:[],usedMx:[],mxBad:0,hz:[],hzFixed:[],seen:{sales:0,purchase:0,inventory:0},usedQ:[],usedEv:[],t0:Date.now(),screen:'map'};{const ks=Object.keys(SCN),st=stats(),a=ks[wpick(ks.map(x=>1+3*wrongRate(st['S:'+x])))];let b;do{b=pick(ks)}while(b===a);S.focus=[a,b]}S.pre={};S.map=genMap();B=null;render()}
 function go(s){S.screen=s;render()}
 function nextLayer(){S.layer++;B=null;UI={scrollMap:true};go('map')}
-function enter(kind){S.path[S.layer]=kind;UI={};
- if(kind==='case'||kind==='elite')startBattle(genCase(kind));
+function enterNode(i){const n=S.map[S.layer][i];if(!n||!avail().includes(i))return;S.path[S.layer]=i;UI={};const kind=n.k;
+ if(kind==='case')startBattle(n.cs);
+ else if(kind==='rush'){n.cs.rush=true;startBattle(n.cs)}
+ else if(kind==='accept'){UI.acc=n.cs;go('accept')}
+ else if(kind==='elite')startBattle(genCase('elite'));
+ else if(kind==='interim'){UI.pre={};go('interim')}
+ else if(kind==='eqcr'){UI.eq={};go('eqcr')}
+ else if(kind==='partner'){const rl=shuffle(Object.keys(RELIC).filter(x=>!S.relics.includes(x))).slice(0,3);if(!rl.length){addFee(40);UI.rw={title:'合伙人谈话',cards:[],note:'遗物已经全部拿到，合伙人给你发了 40 审计费奖金。'}}else UI.rw={title:'合伙人谈话',relics:rl,cards:[]};go('reward')}
  else if(kind==='event'){const left=EVENTS.map((e,i)=>i).filter(i=>!S.usedEv.includes(i));const i=left.length?pick(left):R(EVENTS.length);S.usedEv.push(i);UI.ev=i;go('event')}
  else if(kind==='train')go('train');
  else if(kind==='shop'){UI.shop=genShop();go('shop')}
@@ -1024,19 +1053,20 @@ function scFacts(cs){if(!cs.sc)return'';let t='';
  if(cs.sc==='gc')t=`被审计单位连续两年亏损，流动负债高于流动资产。经评估，运用持续经营假设适当，但存在重大不确定性；财务报表附注<b>${cs.gc.adq?'已充分披露':'没有充分披露'}</b>这一重大不确定性。`;
  if(cs.sc==='repr')t=cs.repr?'管理层<b>拒绝签署</b>针对财务报表编制责任和所提供信息完整性的书面声明。':'管理层起初不愿签署书面声明，经沟通后<b>已签署</b>，内容完整。';
  return`<div class="exp small scbox"><b>案件情境 · ${SCN[cs.sc].n}</b><br>${t}</div>`}
-function genCase(kind){const P=Math.round(rnd(30,120))*100,pct=5,M=Math.round(P*pct/100/10)*10;
+function genCase(kind,li){if(li==null)li=S.layer;const P=Math.round(rnd(30,120))*100,pct=5,M=Math.round(P*pct/100/10)*10;
  const low=kind==='elite'||Math.random()<.5,pmPct=low?50:75,pmWhy=kind==='elite'?'项目总体风险较高':low?pick(['首次接受委托','以前年度审计调整较多','存在值得关注的内部控制缺陷']):pick(['连续审计，以前年度审计调整较少','项目总体风险为低到中等']);
  const cs={client:pick(CLIENTS)+pick(INDS),P,pct,M,PM:Math.round(M*pmPct/100/10)*10,pmPct,pmWhy,T:Math.max(1,Math.round(M*.05)),elite:kind==='elite'};
  const cyc=Object.keys(S.seen).sort((a,b)=>S.seen[a]-S.seen[b]||Math.random()-.5)[0];S.seen[cyc]++;cs.cyc=cyc;
  const ids=[];
  if(kind==='elite'){ids.push('override');ids.push(pick(POOL[cyc]))}
  else{const first=pick(POOL[cyc]);ids.push(first);
-  if(S.layer===0||Math.random()<.5)ids.push(DIS[cyc]);
+  if(li===0||Math.random()<.5)ids.push(DIS[cyc]);
   else{const oc=pick(Object.keys(POOL));const opts=POOL[oc].filter(x=>x!==first&&x!=='fake_ar');ids.push(pick(opts))}}
  cs.mons=ids.map(id=>mkMon(id,cs));
+ if(kind==='accept'){cs.acc=true;const ex=POOL[cyc].filter(x=>!ids.includes(x)&&x!=='fake_ar');if(ex.length)cs.mons.push(mkMon(pick(ex),cs));cs.accF=shuffle(['近三年两次更换会计师事务所，更换原因说明含糊','管理层要求在 20 天内出具审计报告','审计收费明显低于同类项目的市场水平','财务总监一年内换了三任','主要股东近期涉及多起诉讼']).slice(0,2)}
  addScenario(cs);const cand=cs.mons.filter(m=>LIMIT_ON[m.id]);if(cand.length&&Math.random()<.4){const m=pick(cand);cs.lim={ev:m.ev,type:LIMIT_ON[m.id],ok:Math.random()<.5,done:false}}
  return cs}
-function startBattle(cs){B={cs,mons:cs.mons,lim:cs.lim||null,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:5+(cs.elite?1:0)+(has('calendar')?1:0),hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,ctrl:{},ctrlRoll:{sales:Math.random()<.6,purchase:Math.random()<.6,inventory:Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};startTurn();S.screen='battle';render()}
+function startBattle(cs){B={cs,mons:cs.mons,lim:cs.lim||null,draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:Math.max(3,5+(cs.elite?1:0)+(has('calendar')?1:0)-(cs.rush?2:0)),hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,ctrl:{},ctrlRoll:{sales:S.pre&&S.pre.sales?S.pre.sales==='ok':Math.random()<.6,purchase:S.pre&&S.pre.purchase?S.pre.purchase==='ok':Math.random()<.6,inventory:S.pre&&S.pre.inventory?S.pre.inventory==='ok':Math.random()<.6},adj:.4,skeptic:false,firstSubst:true,boss:false,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:['案件开始：先用风险评估程序了解风险，再选择应对程序。']};Object.entries(S.pre||{}).forEach(([cy,v])=>{B.ctrl[cy]=v});startTurn();S.screen='battle';render()}
 function startBoss(){const hp=18+5*S.problems.length;const m={id:'boss',n:'监管检查官',cy:'general',acct:'抽查底稿',asr:'—',hp,max:hp,sh:0,sp:'lens',boss:true,intents:['atk2','lock','atk3','lock','atk3'],ti:0,rev:true,dead:false,hit:0,clue:`抽查本局底稿：意见问题底稿 ${S.problems.length} 份（每份风险值 +5）。你签字的问题底稿会变成问题底稿怪，全部整改前打不掉最后 1 点。底稿要同时有外部证据、直接获取的证据和分析程序，否则打不掉最后 1 点。`};
  const fl=S.hz.slice(-3).map((h,k)=>{const w=WP.find(x=>x.id===h.id);return{id:'flaw',n:'问题底稿怪',cy:w.cy==='general'?'purchase':w.cy,acct:'问题底稿',asr:'待整改',hp:SW,max:SW,sh:0,sp:'flaw',flaw:w.id,hz:h,slots:[FIX[w.id]||['vouch']],got:[null],intents:['atk1'],ti:0,rev:true,dead:false,hit:0,trait:'',clue:`${h.client}的底稿（已签字）：${w.t} 检查发现这份底稿有问题，要用恰当的程序补做。`}});
  B={cs:{client:'年度监管检查',P:0,M:0,mons:[m,...fl],boss:true},mons:[m,...fl],draw:shuffle(S.deck.slice()),disc:[],hand:[],round:1,limit:8,hours:3,sel:null,locked:null,lockNext:null,destroyNext:0,bchain:{ext:false,direct:false,ana:false},ctrl:{},ctrlRoll:{},adj:0,skeptic:false,firstSubst:true,boss:true,dbl:false,pend:[],rvLog:[],miss:[],rally:0,wpq:[],wph:[],wpLog:[],mxLog:[],logs:[fl.length?`监管检查开始：检查官翻出了 ${fl.length} 份你签字的问题底稿，必须先整改。`:'监管检查开始：底稿要同时包含外部证据、直接获取的证据和分析程序。']};startTurn();S.screen='battle';render()}
@@ -1202,7 +1232,7 @@ function toReport(){if(S.screen!=='battle')return;flushWp();(B.mons||[]).forEach
 function submitReport(){const r=UI.rep;if(!r.reason||!r.op&&r.op!==0){r.err='请先选择理由和意见类型。';render();return}
  const J=judge(B.cs),opOk=r.op===J.op,secOk=!J.secAsk||(J.op===3?!r.kam:(!!r.gc===J.secGC&&(!J.kamReq||!!r.kam))),rs0=J.reasons.includes(r.reason),rsOk=rs0&&secOk,found=J.its.filter(it=>it.done&&!it.lim).length;
  statRec('R:'+J.reasons[0],'审计意见：'+REASONS[J.reasons[0]],opOk&&rs0);if(B.cs.sc)statRec('S:'+B.cs.sc,'案件情境：'+SCN[B.cs.sc].n,opOk&&rsOk);
- let fee=10+15*found,rep=0;if(opOk&&rsOk){fee+=20;rep=3}else if(opOk){fee+=10}else{rep=-(has('qc')?5:10)}
+ let fee=10+15*found,rep=0;if(opOk&&rsOk){fee+=20;rep=3}else if(opOk){fee+=10}else{rep=-(has('qc')?5:10)}if(B.cs.rush)fee*=2;if(B.cs.acc)fee=Math.round(fee*1.5);
  addFee(fee);if(rep>0)heal(rep);else if(rep<0)hurt(-rep,'审计意见错误',700);S.cases++;fx('stamp',{txt:opOk&&rsOk?'判断正确':opOk?'理由有误':'意见错误',color:opOk&&rsOk?'#2f8a5b':opOk?'#c98a12':'#c0413a'});if(opOk)S.opOk++;
  if(!(opOk&&rsOk))S.problems.push({cy:B.cs.cyc,client:B.cs.client,chose:OPS[r.op],right:OPS[J.op]});
  r.res={J,opOk,rsOk,rs0,secOk,fee,rep};render()}
@@ -1281,9 +1311,9 @@ function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.d
  ${stamp}<div class="stage">${m.dead?'':`<span class="intentb it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}<div class="spr">${spr(m.sp,pal,m.boss||m.elite?6:5)}</div><i class="shadow"></i></div>
  <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · 抽查底稿':(CYC[m.cy]===m.acct?'':CYC[m.cy]+' · ')+m.acct+' · '+asr}</div></div>
  ${ev}${evn}${tags.length?`<div class="row tags">${tags.join('')}</div>`:''}${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div>`}</${pickable?'button':'div'}>`}
-function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,6)]}</span>
+function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,MAPN-1)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
- <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,LAYERS.length)}/${LAYERS.length}</span>
+ <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,MAPN)}/${MAPN}</span>
  ${S.relics.map(r=>`<span class="chip rl" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}${S.relics.length?`<button class="chip rlc" data-a="view" data-v="deck" title="${S.relics.map(r=>RELIC[r].n).join('、')}">遗物 ${S.relics.length}</button>`:''}${AUTO?'<button class="chip autochip" data-a="autooff" title="点击停止自动">自动中</button>':''}<span class="sp"></span>
  <button class="btn sm" data-a="view" data-v="deck" aria-label="查看卡组">卡组 ${S.deck.length}</button><button class="btn sm" data-a="view" data-v="help">规则</button></div>`}
 
@@ -1292,16 +1322,16 @@ function render(){const _t=performance.now(),_r=document.documentElement.style;[
  if(sc!=='end')h+=topHTML();
  if(sc==='map')h+=mapHTML();else if(sc==='battle')h+=battleHTML();else if(sc==='report')h+=reportHTML();
  else if(sc==='reward')h+=rewardHTML();else if(sc==='event')h+=eventHTML();else if(sc==='train')h+=trainHTML();
- else if(sc==='shop')h+=shopHTML();else if(sc==='rest')h+=restHTML();else if(sc==='end')h+=endHTML();
+ else if(sc==='shop')h+=shopHTML();else if(sc==='rest')h+=restHTML();else if(sc==='accept')h+=acceptHTML();else if(sc==='interim')h+=interimHTML();else if(sc==='eqcr')h+=eqcrHTML();else if(sc==='end')h+=endHTML();
  if(UI.view)h+=viewHTML();if(UI.pick&&B)h+=pickHTML();if(UI.dec&&B)h+=decHTML();if(UI.modal)h+=qHTML();if(UI.rv&&B)h+=rvHTML();const hs=[...app.querySelectorAll('.hand')].map(e=>e.scrollLeft);app.innerHTML=h;app.querySelectorAll('.hand').forEach((e,k)=>{if(hs[k])e.scrollLeft=hs[k]});if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
  S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false;m.pipSeen=m.got?m.got.map((g,ix)=>g?(m.pr&&m.pr[ix]?'pd':'ok'):null):null});B.deal=false;B.lastHours=B.hours}runFX();
  const f=app.querySelector('.overlay .opt,.overlay .btn.main');if(f&&UI.modal)f.focus({preventScroll:true})}
 function titleHTML(){const rec=store.get('auditYearBest');
  const front=[['slime','sales'],['doc','purchase'],['coin','sales'],['clock','purchase'],['box','inventory'],['ghost','inventory']];
- return`<div class="hero"><div class="hero-sky"><div class="hero-head"><span class="hero-badge">CPA《审计》 · 卡牌肉鸽</span><h1 class="logo">审计年度</h1><p class="hero-tag">你是项目经理。一年七站，派助理取证、复核底稿、识破管理层的说法，<br>最后撑过年末的监管检查。</p></div>
+ return`<div class="hero"><div class="hero-sky"><div class="hero-head"><span class="hero-badge">CPA《审计》 · 卡牌肉鸽</span><h1 class="logo">审计年度</h1><p class="hero-tag">你是项目经理。一年十站，派助理取证、复核底稿、识破管理层的说法，<br>最后撑过年末的监管检查。</p></div>
  <div class="hero-stage"><div class="hero-boss"><div class="hb exec">${spr('exec','elite',9)}<span>凌驾之眼</span></div><div class="hb insp">${spr('insp','boss',9)}<span>监管检查官</span></div></div>
  <div class="hero-front">${front.map(([k,p],n)=>`<span class="hf" style="--d:${n*.25}s">${spr(k,p,4.5)}</span>`).join('')}</div><div class="hero-ground"></div></div></div>
- <div class="hero-body"><div class="hero-feat"><span><b>3</b> 大循环</span><span><b>${WP_BASE}+</b> 份助理底稿</span><span><b>10</b> 种管理层说法</span><span><b>7</b> 站年度地图</span></div>
+ <div class="hero-body"><div class="hero-feat"><span><b>3</b> 大循环</span><span><b>${WP_BASE}+</b> 份助理底稿</span><span><b>10</b> 种管理层说法</span><span><b>10</b> 站随机地图</span></div>
  <div class="hero-cta"><button class="btn main big" data-a="start">开始审计年度</button><button class="btn" data-a="view" data-v="help">规则</button></div>
  ${rec?`<p class="hero-rec">已玩 <b>${rec.runs}</b> 局 · 通过监管检查 <b>${rec.wins}</b> 次</p>`:''}
  ${(()=>{const t=dayNote();return t?`<p class="hero-day">📅 ${t}</p>`:''})()}
@@ -1310,6 +1340,11 @@ function titleHTML(){const rec=store.get('auditYearBest');
  <p class="note">题目与解析为依据现行审计准则和 CPA《审计》教材原创改编，每题标注依据；请以当年教材为准。</p></div></div>`+(UI.view?viewHTML():'')}
 /* 地图：一条贯穿审计年度的蜿蜒道路 */
 const MICON={
+ rush:{rows:[".....oo...","....obo...","...obbo...","..obbo....",".obbbbbo..","....obbo..","...obbo...","..obbo....","..obo.....","..oo......"],p:{o:'#b0601a',b:'#ffd166'}},
+ accept:{rows:["..oooooo..",".obbbbbbo.","obbwwwwbbo","obbbbbwbbo","obbbbwwbbo","obbbwwbbbo","obbbbbbbbo","obbbwwbbbo",".obbbbbbo.","..oooooo.."],p:{o:'#6b4fa0',b:'#cdb8f0',w:'#fffaf3'}},
+ interim:{rows:["...oooo...",".oooooooo.",".obbbbbbo.",".obbbbbwo.",".obbbbwbo.",".owbbwbbo.",".obwwbbbo.",".obbbbbbo.",".obbbbbbo.",".oooooooo."],p:{o:'#2f6f8f',b:'#bfe3f5',w:'#2f6f8f'}},
+ eqcr:{rows:["...oooo...","...obbo...","...obbo...","....oo....","..oooooo..",".obbbbbbo.","oooooooooo","owwwwwwwwo","oooooooooo",".........."],p:{o:'#8f2f3a',b:'#e2604c',w:'#f6c2bc'}},
+ partner:{rows:["....oo....","...obbo...","...obbo...","ooobbbbooo","obbbbbbbbo",".obbbbbbo.","..obbbbo..",".obboobbo.",".obo..obo.",".oo....oo."],p:{o:'#a8780c',b:'#ffd166'}},
  case:{rows:[".ooo......","obbbo.....","oooooooooo","obbbbbbbbo","obbbbbbbbo","obwwwwwwbo","obbbbbbbbo","obbbbbbbbo","oooooooooo",".........."],p:{o:'#8a5f2c',b:'#f8d99c',w:'#fffaf3'}},
  elite:{rows:[".ooo......","obbbo.....","oooooooooo","obbbwwbbbo","obbbwwbbbo","obbbwwbbbo","obbbbbbbbo","obbbwwbbbo","oooooooooo",".........."],p:{o:'#8f2f3a',b:'#f28b82',w:'#fffaf3'}},
  event:{rows:["..oooooo..",".obbbbbbo.","obbwwwwbbo","obwwbbwwbo","obbbbbwwbo","obbbwwwbbo","obbbwwbbbo",".obbbbbbo.","..obwwbo..","...oooo..."],p:{o:'#5b4690',b:'#d8c6f7',w:'#fffaf3'}},
@@ -1320,8 +1355,8 @@ const MICON={
 const DECO={plant:{rows:["...oo...","..obbo..",".obbbbo.","..obbo..","...oo...","..oooo..",".ossso..","..ooo..."],p:{o:'#3f7a55',b:'#9fd9a9',s:'#d9a066'}},
  papers:{rows:["oooooo..","owwwwo..","owkkwoo.","owwwwwo.","owkkkwo.","owwwwwo.","ooooooo.","........"],p:{o:'#b9a48c',w:'#fffaf3',k:'#c9b8a4'}}};
 function pix(rows,P,x,y,size){const n=rows.length,u=size/n;let h='';rows.forEach((r,yy)=>[...r].forEach((c,xx)=>{if(P[c])h+=`<rect x="${(x+xx*u+u*.05).toFixed(1)}" y="${(y+yy*u+u*.05).toFixed(1)}" width="${(u*.9).toFixed(1)}" height="${(u*.9).toFixed(1)}" rx="${(u*.35).toFixed(1)}" fill="${P[c]}"/>`}));return h}
-const MONTH=['1 月','3 月','5 月','7 月','9 月','11 月','年末'];
-const SEASON_AT=['winter','spring','spring','summer','autumn','autumn','winter'];
+const MONTH=['1 月','2 月','3 月','4 月','6 月','7 月','9 月','10 月','11 月','年末'];
+const SEASON_AT=['winter','winter','spring','spring','summer','summer','autumn','autumn','autumn','winter'];
 const SEASON={winter:{n:'冬',deco:'pine',pc:['#c6d8ee','#ffffff','#a9c4e6'],mode:'fall'},spring:{n:'春',deco:'sakura',pc:['#f6b3c5','#f9cdd8','#ee95ae'],mode:'fall'},summer:{n:'夏',deco:'sun',pc:['#ffe08a','#fff2b8','#b9e6a8'],mode:'up'},autumn:{n:'秋',deco:'maple',pc:['#e8874a','#d9a12a','#c95a2a'],mode:'fall'}};
 const SDECO={pine:{rows:["...oo...","..obbo..",".obwbbo.","..obbo..",".obbbwo.","obbbbbbo","oooooooo","...ss..."],p:{o:'#3f6f5a',b:'#8fc7a8',w:'#ffffff',s:'#a07850'}},
  sakura:{rows:["...oo...",".o.bb.o.","obbbbbbo",".bbyybb.",".bbyybb.","obbbbbbo",".o.bb.o.","...oo..."],p:{o:'#e88aa5',b:'#f8c4d2',y:'#f4c95d'}},
@@ -1333,43 +1368,37 @@ function applySeason(){const se=curSeason();if(se===shownSeason)return;const fir
  const box=document.getElementById('season');box.innerHTML='';if(!RM){const sd=SEASON[se];for(let i=0;i<16;i++){const d=document.createElement('i');d.className='pt'+(sd.mode==='up'?' up':'');const sz=4+R(7);
   Object.assign(d.style,{left:R(100)+'%',width:sz+'px',height:(sd.mode==='up'?sz:sz*.8)+'px',background:sd.pc[i%3],animationDuration:(10+R(9))+'s',animationDelay:(-R(18))+'s'});
   d.style.setProperty('--dx',(R(160)-80)+'px');d.style.setProperty('--rot',(R(540)-270)+'deg');box.appendChild(d)}}
- if(!first&&S)fx('banner',{txt:`${SEASON[se].n}天来了 · ${MONTH[Math.min(S.layer,6)]}`,cls:'turn',delay:200})}
+ if(!first&&S)fx('banner',{txt:`${SEASON[se].n}天来了 · ${MONTH[Math.min(S.layer,MAPN-1)]}`,cls:'turn',delay:200})}
 function seasonIcon(px){const d=SDECO[SEASON[curSeason()].deco];return`<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" aria-hidden="true">${pix(d.rows,d.p,0,0,px)}</svg>`}
-function mapLayout(){const N=LAYERS.length,W=360,H=600,r=22,amp=34,fork=80,cx=200;
- return{W,H,r,st:LAYERS.map((ly,i)=>{const y=540-i*((540-62)/(N-1)),x=cx+Math.sin(i*1.1+.4)*amp;return ly.map((k,j)=>({k,y,x:ly.length>1?x+(j?fork:-fork):x,sx:x}))})}}
+function mapLayout(){const W=360,H=860,r=19,top=58,bot=800;
+ return{W,H,r,st:S.map.map((ly,i)=>{const y=bot-i*((bot-top)/(MAPN-1)),n=ly.length;return ly.map((nd,j)=>({k:nd.k,j,y,x:n===1?205:Math.round(70+(j+.5)*270/n+nd.dx),to:nd.to}))})}}
 function road(a,b){const my=(a.y+b.y)/2;return`M${a.x} ${a.y}C${a.x} ${my},${b.x} ${my},${b.x} ${b.y}`}
-function mapHTML(){const L=mapLayout(),{W,H,r}=L;let roads='',done='',next='',nodes='',deco='',ruler='';const se=curSeason(),sd=SDECO[SEASON[se].deco];
- // 装饰
- for(let i=0;i<L.st.length-1;i++){const a=L.st[i][0],b=L.st[i+1][0],y=(a.y+b.y)/2-11,right=(a.sx+b.sx)/2<200;const sz=i%2?18:24;
-  deco+=pix(sd.rows,sd.p,right?W-22-sz:30,y,sz)}
- // 道路
- for(let i=0;i<L.st.length-1;i++)for(const a of L.st[i])for(const b of L.st[i+1]){const d=road(a,b);
-  roads+=`<path d="${d}" fill="none" class="rd" stroke-width="16" stroke-linecap="round"/>`;
-  const chosenA=i<S.layer&&S.path[i]===a.k,chosenB=i+1<S.layer&&S.path[i+1]===b.k;
-  if(chosenA&&chosenB)done+=`<path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/>`;
-  else if(chosenA&&i+1===S.layer)next+=`<path class="road-next" d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="4" stroke-linecap="round"/>`}
- // 节点
- L.st.forEach((ly,li)=>ly.forEach(n=>{const now=li===S.layer,past=li<S.layer,picked=past&&S.path[li]===n.k,ic=MICON[n.k],big=n.k==='elite'||n.k==='boss',r=L.r+(big?5:0);
-  const op=now||picked?1:past?.35:.6;const fill=picked?'tk picked':'tk';
-  nodes+=`<g class="mnode${now?' now':''}" ${now?`data-a="enter" data-k="${n.k}" role="button" tabindex="0" aria-label="前往${NODE[n.k][0]}：${NODE[n.k][1]}"`:''} opacity="${op}">
-  ${big&&!past?`<circle cx="${n.x}" cy="${n.y}" r="${r+8}" fill="none" stroke="${n.k==='elite'?'#e2604c':'#2f7a66'}" stroke-width="2.5" stroke-dasharray="3 6" opacity=".75"/>`:''}${now?`<circle class="halo" cx="${n.x}" cy="${n.y}" r="${r+4}" fill="none" style="stroke:var(--accent)" stroke-width="3"/>`:''}
-  <g class="tok"><circle cx="${n.x}" cy="${n.y}" r="${r}" class="${fill}${now||picked?' hot':''}" stroke-width="${now?4:3}"/>
-  ${pix(ic.rows,ic.p,n.x-r*.6,n.y-r*.6,r*1.2)}
-  ${picked?`<circle cx="${n.x+r*.75}" cy="${n.y-r*.75}" r="8" fill="#2f8a5b"/><path d="M${n.x+r*.75-3.6} ${n.y-r*.75}l2.6 2.6l4.6-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}</g>
-  <text x="${n.x}" y="${n.y+r+15}" text-anchor="middle" font-size="13" class="ti">${NODE[n.k][0]}${n.k==='elite'?' · 必经':''}</text>
-  ${now&&!big?`<text x="${n.x}" y="${n.y+r+29}" text-anchor="middle" font-size="11" class="ts2">${NODE[n.k][1]}</text>`:''}</g>`}));
- // 时间轴（左侧，从下往上）
- const rx=14;ruler+=`<line x1="${rx}" y1="${L.st[L.st.length-1][0].y}" x2="${rx}" y2="${L.st[0][0].y}" class="rl" stroke-width="3" stroke-linecap="round"/>`;
- L.st.forEach((ly,i)=>{const y=ly[0].y;ruler+=`<circle cx="${rx}" cy="${y}" r="${i===S.layer?5.5:3.5}" class="${i<=S.layer?'rdot on':'rdot'}"/><text x="${rx+9}" y="${y-8}" font-size="12" class="ts2">${MONTH[i]}</text>`});
- // 当前位置旗帜
- const cur=L.st[Math.min(S.layer,L.st.length-1)];
- const pinX=cur[0].x+(cur[0].k==='elite'||cur[0].k==='boss'?L.r+20:L.r+14),pinY=cur[0].y-L.r+2;
- const pin=`<g class="pin" style="fill:var(--accent)"><path d="M${pinX} ${pinY+10}l-7-10h14z"/><circle cx="${pinX}" cy="${pinY-1}" r="8"/><circle cx="${pinX}" cy="${pinY-1}" r="3.2" fill="#fff"/></g>`;
- return`<div class="row" style="justify-content:space-between;margin:0 auto 8px;width:clamp(300px,calc((100svh - 175px) * .6),100%)"><h2>审计年度路线</h2><span class="small muted">从下往上前进</span></div>${S.focus?`<div class="focusbar">本年度客户特点：${S.focus.map(k=>`<span class="chip gold">${SCN[k].n}</span>`).join('')}<span class="small muted">部分案件会遇到</span></div>`:''}
- <div class="wmap"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="审计年度路线图">
- ${deco}${roads}${done}${next}${ruler}${nodes}${S.layer<LAYERS.length&&cur.length===1?pin:''}</svg></div>
- <p class="small muted" style="margin:8px auto 0;width:clamp(300px,calc((100svh - 175px) * .6),100%)">7 月必经高风险案件（带舞弊风险的精英怪，必掉遗物）；年末是监管检查。</p>`}
-
+function nodeInfo(n){const cs=n.cs;if(!cs)return'';return`${cs.client} · ${CYC[cs.cyc]}`}
+function choiceHTML(){const av=avail();if(!av.length)return'';const ly=S.map[S.layer];
+ return`<div class="choices"><div class="small muted" style="margin-bottom:6px">${MONTH[S.layer]} · 选择下一站（${av.length} 条路）</div>${av.map(j=>{const n=ly[j],ic=MICON[n.k],cs=n.cs;
+  const chips=[];if(cs){if(cs.sc&&SCN[cs.sc].chip)chips.push(`<span class="chip gold">${SCN[cs.sc].chip}</span>`);const rk=riskOf(cs);chips.push(`<span class="chip ${rk>=3?'bad':''}">风险 ${'★'.repeat(rk)}${'☆'.repeat(3-rk)}</span>`);chips.push(`<span class="chip">审计费约 ${feeEst(cs,n.k)}</span>`)}
+  return`<button class="chc${n.k==='elite'||n.k==='boss'?' big':''}" data-a="enter" data-k="${n.k}" data-i="${j}"><span class="chi"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">${pix(ic.rows,ic.p,2,2,30)}</svg></span><span class="cht"><b>${NODE[n.k][0]}</b> <span class="small muted">${NODE[n.k][1]}</span>${cs?`<br><span class="small">${nodeInfo(n)}</span>`:''}${chips.length?`<br>${chips.join('')}`:''}</span></button>`}).join('')}</div>`}
+function mapHTML(){const L=mapLayout(),{W,H,r}=L,av=avail();let roads='',done='',next='',nodes='',deco='',ruler='';const se=curSeason(),sd=SDECO[SEASON[se].deco];
+ for(let i=0;i<L.st.length-1;i++){const y=(L.st[i][0].y+L.st[i+1][0].y)/2-10;deco+=pix(sd.rows,sd.p,i%2?W-26:40,y,16)}
+ for(let i=0;i<L.st.length-1;i++)for(const a of L.st[i])for(const bj of a.to){const b=L.st[i+1][bj],d=road(a,b);
+  roads+=`<path d="${d}" fill="none" class="rd" stroke-width="11" stroke-linecap="round"/>`;
+  const chosenA=i<S.layer&&S.path[i]===a.j,chosenB=i+1<S.layer&&S.path[i+1]===b.j;
+  if(chosenA&&chosenB)done+=`<path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="2 8"/>`;
+  else if(chosenA&&i+1===S.layer)next+=`<path class="road-next" d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="3.5" stroke-linecap="round"/>`}
+ L.st.forEach((ly,li)=>ly.forEach(n=>{const now=li===S.layer&&av.includes(n.j),past=li<S.layer,picked=past&&S.path[li]===n.j,ic=MICON[n.k],big=n.k==='elite'||n.k==='boss',rr=r+(big?5:0);
+  const op=now||picked?1:past?.3:li===S.layer?.35:.62;
+  nodes+=`<g class="mnode${now?' now':''}" ${now?`data-a="enter" data-k="${n.k}" data-i="${n.j}" role="button" tabindex="0" aria-label="前往${NODE[n.k][0]}：${NODE[n.k][1]}"`:''} opacity="${op}">
+  ${big&&!past?`<circle cx="${n.x}" cy="${n.y}" r="${rr+7}" fill="none" stroke="${n.k==='elite'?'#e2604c':'#2f7a66'}" stroke-width="2.5" stroke-dasharray="3 6" opacity=".75"/>`:''}${now?`<circle class="halo" cx="${n.x}" cy="${n.y}" r="${rr+4}" fill="none" style="stroke:var(--accent)" stroke-width="3"/>`:''}
+  <g class="tok"><circle cx="${n.x}" cy="${n.y}" r="${rr}" class="${picked?'tk picked':'tk'}${now||picked?' hot':''}" stroke-width="${now?3.5:2.5}"/>
+  ${pix(ic.rows,ic.p,n.x-rr*.6,n.y-rr*.6,rr*1.2)}
+  ${picked?`<circle cx="${n.x+rr*.75}" cy="${n.y-rr*.75}" r="7" fill="#2f8a5b"/><path d="M${n.x+rr*.75-3.2} ${n.y-rr*.75}l2.3 2.3l4.1-4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:''}</g>
+  <text x="${n.x}" y="${n.y+rr+13}" text-anchor="middle" font-size="11.5" class="ti">${NODE[n.k][2]}${n.k==='elite'?' · 必经':''}</text></g>`}));
+ const rx=14;ruler+=`<line x1="${rx}" y1="${L.st[MAPN-1][0].y}" x2="${rx}" y2="${L.st[0][0].y}" class="rl" stroke-width="3" stroke-linecap="round"/>`;
+ L.st.forEach((ly,i)=>{const y=ly[0].y;ruler+=`<circle cx="${rx}" cy="${y}" r="${i===S.layer?5.5:3.5}" class="${i<=S.layer?'rdot on':'rdot'}"/><text x="${rx+8}" y="${y-7}" font-size="11" class="ts2">${MONTH[i]}</text>`});
+ return`<div class="row" style="justify-content:space-between;margin:0 auto 8px;width:var(--mapw)"><h2>审计年度路线</h2><span class="small muted">从下往上 · 路线可以交叉选择</span></div>${S.focus?`<div class="focusbar">本年度客户特点：${S.focus.map(k=>`<span class="chip gold">${SCN[k].n}</span>`).join('')}<span class="small muted">部分案件会遇到</span></div>`:''}
+ ${choiceHTML()}
+ <div class="wmap"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="审计年度路线图">${deco}${roads}${done}${next}${ruler}${nodes}</svg></div>
+ <p class="small muted" style="margin:8px auto 0;width:var(--mapw)">7 月必经高风险案件（带舞弊风险的精英怪，必掉遗物）；11 月可以休整、购物或质量复核；年末是监管检查。</p>`}
 function fanOf(i,n){const c0=(n-1)/2,d=i-c0,st=n>1?Math.min(innerWidth<560?2.2:4.5,(innerWidth<560?9:18)/(n-1)):0;return`--fan:translateY(${(d*d*3.5).toFixed(1)}px) rotate(${(d*st).toFixed(1)}deg);`}
 function wpCardHTML(j,n){const c=B.wph[j],m=B.mons[c.mi];return`<button class="card wpc${UI.wsel===j?' sel':''}${B.deal?' deal':''}" style="--cc:#2f7fae;--cd:#1f5f86;${fanOf(j,n)}" data-a="wpcard" data-i="${j}" aria-label="助理底稿，${m?m.acct:''}"><span class="gem">底</span><div class="art"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">${pix(IICON.wp.r,{o:'#2f7fae'},0,0,30)}</svg></div><div class="cn">助理底稿</div><div class="sh">${c.k?CARD[Object.keys(CARD).find(x=>CARD[x].m&&CARD[x].m.some(y=>y.k===c.k))].n:''}${m?' · '+m.acct:''}</div></button>`}
 function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null,nw=B.wph?B.wph.length:0,nh=B.hand.length+nw;
@@ -1385,7 +1414,7 @@ function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=
   else acts=`<div class="small muted" style="margin:6px 0 4px">选择目标（也可以直接点上方的怪物）</div><div class="tgts">${al.map(m=>{const pal=m.boss?'boss':m.elite?'elite':m.cy;return`<button class="tgtc" data-a="tgt" data-i="${B.mons.indexOf(m)}"><span class="tsp">${spr(m.sp,pal,3)}</span><span class="tnm"><b>${m.n}</b><small>${m.boss?'监管检查 · 风险值 '+Math.max(0,m.hp)+'/'+m.max:m.acct+' · '+(m.rev?m.asr:'？')+' · 证据 '+m.got.filter(Boolean).length+'/'+m.got.length}</small></span></button>`}).join('')}</div>`;
   det=`<div class="cdetail" style="--cc:${cc}"><div class="cdh"><span class="gem2">${c.ty==='curse'?'×':cost}</span><span class="cdi">${cardIcon(k,22)}</span><div class="cdt"><b>${c.n}${upg(sel)?'+':''}</b> <span class="small muted">${TYN[c.ty]}${c.m&&c.m.length>1?' · '+c.m.length+' 种做法':''}</span></div><button class="xbtn" data-a="cancel" aria-label="取消选择">×</button></div><div class="small cdd">${c.d}</div>${acts}</div>`}
  return`<div class="bwrap"><div class="case"><span class="scene">${cs.boss?'监管检查':cs.elite?'高风险案件':'审计现场'}</span><h2>${cs.boss?'年度监管检查':cs.client}</h2>${cs.boss?'':`<span class="chip pl">税前利润 ${fmt(cs.P)} 万</span><span class="chip">重要性 ${fmt(cs.M)} 万</span>`}
- <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}${cs.sc&&SCN[cs.sc].chip?`<span class="chip gold">${SCN[cs.sc].chip}</span>`:''}</div>
+ <span class="chip">回合 ${B.round}/${B.limit}</span>${cs.elite?'<span class="chip bad">高风险</span>':''}${cs.sc&&SCN[cs.sc].chip?`<span class="chip gold">${SCN[cs.sc].chip}</span>`:''}${cs.rush?'<span class="chip bad">加急 · 审计费×2</span>':''}${cs.acc?'<span class="chip bad">高风险客户 · 审计费×1.5</span>':''}</div>
  <div class="field"><div class="mons${B.mons.length===1?' one':''}">${B.mons.map(monHTML).join('')}</div></div>
  <div class="log" aria-live="polite">${B.logs.map(l=>`<div>${l}</div>`).join('')}</div>
  <div class="tray">${det}<div class="hand bh" style="--n:${Math.max(nh,1)}">${(B.wph||[]).map((c,j)=>wpCardHTML(j,nh)).join('')+B.hand.map((id,i)=>cardHTML(id,i,{inBattle:true,m:one,sel:B.sel===i,deal:B.deal?i+nw:null,fan:{i:i+nw,n:nh},no:cardOf(id).ty==='curse'||costOf(id,one)>B.hours})).join('')||'<p class="muted">没有手牌了，结束回合吧。</p>'}</div>
@@ -1432,6 +1461,7 @@ function reportHTML(){const cs=B.cs,r=UI.rep,its=items(cs),dis=cs.mons.filter(m=
  return h}
 function rewardHTML(){const rw=UI.rw;let h=`<div class="panel"><h2>${rw.title||'案件奖励'}</h2>`;
  if(rw.relics&&!rw.relicDone){h+=`<h3>选择一个遗物</h3><div class="grid3">${rw.relics.map(k=>`<button class="opt" data-a="relic" data-k="${k}"><b>${RELIC[k].n}</b><br><span class="small muted">${RELIC[k].d}</span></button>`).join('')}</div>`}
+ else if(!rw.cards.length){h+=`${rw.note?`<p>${rw.note}</p>`:''}<div class="row actbar"><button class="btn main" data-a="next">继续</button></div>`}
  else{h+=`<p class="muted small">选一张卡加入卡组，或者跳过以保持卡组精简。</p><div class="hand">${rw.cards.map((id,i)=>cardHTML(id,i,{act:'take'})).join('')}</div><div class="row actbar"><button class="btn" data-a="skip">跳过</button></div>`}
  return h+'</div>'}
 function eventHTML(){const e=EVENTS[UI.ev];let h=`<div class="panel"><h2>${e.t}</h2><p style="font-size:16px">${e.s}</p>`;
@@ -1453,6 +1483,20 @@ function shopHTML(){const sh=UI.shop,pr=n=>`<span class="${S.fee<n?'bad':'gold'}
  <button class="opt" data-a="rm" ${sh.removed?'disabled':''}><b>移除一张卡 · ${pr(PRICE.rm)}</b><br><span class="small muted">${sh.removed?'已使用':'让卡组更有针对性'}</span></button></div>
  <p class="small muted">价格显示为红色的项目，目前审计费不够。</p><p class="err shopmsg" aria-live="polite"></p>
  <div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="next">离开商店</button></div>`;return h+'</div>'}
+
+function acceptHTML(){const cs=UI.acc;if(UI.accDone)return`<div class="panel"><h2>客户承接评估</h2><p>${UI.accDone}</p><div class="row actbar"><button class="btn main" data-a="next">继续</button></div></div>`;
+ return`<div class="panel"><h2>客户承接评估</h2><p><b>${cs.client}</b>（${CYC[cs.cyc]}）希望委托你审计本年度财务报表。初步了解到：</p><ul>${cs.accF.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="grid2"><button class="opt" data-a="accyes"><b>接受委托</b><br><span class="small muted">进入案件：比普通案件多 1 只风险怪物，审计费 ×1.5</span></button><button class="opt" data-a="accno"><b>拒绝委托</b><br><span class="small muted">不进入案件，声誉 +3</span></button></div>
+ <p class="small muted" style="margin-top:10px">接受客户关系和具体业务之前，会计师事务所需要考虑客户的诚信、自身的专业胜任能力和独立性等因素（《会计师事务所质量管理准则第5101号》：客户关系和具体业务的接受与保持）。</p></div>`}
+function interimHTML(){const p=UI.pre;if(p.done)return`<div class="panel"><h2>预审</h2><p>${p.done}</p><p class="small muted">依据：在期中获取控制运行有效性的审计证据后，注册会计师还需要获取这些控制在剩余期间发生重大变化的审计证据（审计准则第1231号）。游戏中假设助理已完成这部分工作。</p><div class="row actbar"><button class="btn main" data-a="next">继续</button></div></div>`;
+ return`<div class="panel"><h2>预审（期中审计）</h2><p>选择一个循环，在期中了解并测试它的内部控制。测试结果会延续到本局之后这个循环的所有案件。</p><div class="grid3">${['sales','purchase','inventory'].map(cy=>`<button class="opt" data-a="pre" data-k="${cy}" ${S.pre[cy]?'disabled':''}><b>${CYC[cy]}</b><br><span class="small muted">${S.pre[cy]?'已测试：'+(S.pre[cy]==='ok'?'控制有效':'控制无效'):'约 7 成概率控制有效'}</span></button>`).join('')}</div>
+ <p class="small muted" style="margin-top:8px">控制有效：之后该循环案件的实质性程序工时 −1（舞弊风险除外）。控制无效：只能依靠实质性程序。</p><div class="row actbar"><button class="btn" data-a="next">跳过</button></div></div>`}
+function eqcrHTML(){const q=UI.eq;if(q.done)return`<div class="panel"><h2>项目质量复核</h2><p>${q.done}</p><div class="row actbar"><button class="btn main" data-a="next">继续</button></div></div>`;
+ if(q.up){const ok=S.deck.map((id,i)=>[id,i]).filter(([id])=>!upg(id)&&CARD[cid(id)].ty!=='curse'&&CARD[cid(id)].c>0);return`<div class="panel"><h2>项目质量复核</h2><h3>选择要强化的卡：强化后工时 −1</h3><div class="hand">${ok.map(([id,i])=>cardHTML(id,i,{act:'eqdo'})).join('')||'<p class="muted">没有可以强化的卡。</p>'}</div><div class="row actbar"><button class="btn" data-a="equpx">返回</button></div></div>`}
+ return`<div class="panel"><h2>项目质量复核</h2><p>项目质量复核人员客观评价项目组作出的重大判断，以及据此得出的结论。选一项（免费）：</p><div class="grid2">
+ <button class="opt" data-a="eqfix" ${S.hz.length?'':'disabled'}><b>复核已签字的底稿</b><br><span class="small muted">${S.hz.length?`整改 1 份问题底稿（当前隐患 ${S.hz.length} 份）`:'目前没有发现问题底稿'}</span></button>
+ <button class="opt" data-a="equp"><b>复核工作方法</b><br><span class="small muted">强化一张卡（工时 −1）</span></button></div>
+ <p class="small muted" style="margin-top:8px">依据：《会计师事务所质量管理准则第5102号——项目质量复核》。</p><div class="row actbar"><button class="btn" data-a="next">离开</button></div></div>`}
 function restHTML(){const hasC=S.deck.includes('curse_indep');if(UI.restDone)return`<div class="panel"><h2>休整</h2><p>${UI.restDone}</p><div class="row actbar"><button class="btn main" data-a="next">继续</button></div></div>`;
  return`<div class="panel"><h2>休整</h2><p>年末的监管检查快到了，选一种方式调整状态。</p><div class="grid3">
  <button class="opt" data-a="rest"><b>好好休息</b><br><span class="small muted">恢复 9 点声誉</span></button>
@@ -1524,7 +1568,7 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(a==='decopt'&&UI.dec){decPick(i);return}
  if(a==='decclose'&&UI.dec){decClose();return}
  if(UI.modal||UI.pick||UI.dec)return;
- if(a==='enter')enter(k);
+ if(a==='enter')enterNode(i);
  else if(a==='card'){UI.wsel=null;clickCard(i)}
  else if(a==='wpcard'&&B&&!B.over&&!B.busy){B.sel=null;UI.wsel=UI.wsel===i?null:i;render()}
  else if(a==='wcancel'){UI.wsel=null;render()}
@@ -1544,6 +1588,14 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
   nextLayer()}
  else if(a==='evopt'){const o=EVENTS[UI.ev].ops[i];UI.evPicked=i;if(o.fx.fee)addFee(o.fx.fee);if(o.fx.rep>0)heal(o.fx.rep);if(o.fx.rep<0){S.rep=Math.max(0,S.rep+o.fx.rep);fx('hurt',{n:-o.fx.rep})}if(o.fx.curse){S.deck.push('curse_indep');fx('banner',{txt:'获得诅咒：独立性受损',cls:'turn',delay:200})}render()}
  else if(a==='next'){if(S.rep<=0){end(false,'声誉归零');return}nextLayer()}
+ else if(a==='accyes'){const cs=UI.acc;UI={};startBattle(cs)}
+ else if(a==='accno'){heal(3);UI.accDone='你拒绝了这项委托。谨慎承接，声誉 +3。';render()}
+ else if(a==='pre'){const ok=Math.random()<.7;S.pre[k]=ok?'ok':'bad';UI.pre.done=`${CYC[k]}：控制${ok?'运行有效。之后这个循环的案件，实质性程序工时 −1（舞弊风险除外）':'运行无效，之后这个循环只能依靠实质性程序'}。`;render()}
+ else if(a==='eqfix'){const h=S.hz.shift();if(h){S.hzFixed.push(h.id);const w=WP.find(x=>x.id===h.id);UI.eq.done=`复核发现并整改了一份问题底稿：${w.r[w.a]}。`;fx('banner',{txt:'问题底稿已整改',cls:'skill'})}render()}
+ else if(a==='equp'){UI.eq.up=true;render()}
+ else if(a==='equpx'){UI.eq.up=false;render()}
+ else if(a==='eqdo'){S.deck[i]+='+';UI.eq.done=`强化：${cardOf(S.deck[i]).n}+`;fx('banner',{txt:'强化：'+cardOf(S.deck[i]).n+'+',cls:'turn'});render()}
+
  else if(a==='trainq')ask(pickQ(['sales','purchase','inventory','general']),ok=>{if(ok){UI.rw={cards:threeCards(),train:true,title:'培训：选择一张新卡'};S.screen='reward'}else nextLayer()},'培训考核');
  else if(a==='buy'){const x=UI.shop.cards[i];if(x.sold)return;if(!canPay(el,PRICE.card))return;S.fee-=PRICE.card;x.sold=true;S.deck.push(x.id);fx('banner',{txt:'购入：'+cardOf(x.id).n+(upg(x.id)?'+':''),cls:'turn'});render()}
  else if(a==='buyrelic'){if(!canPay(el,PRICE.relic))return;S.fee-=PRICE.relic;UI.shop.relicSold=true;S.relics.push(UI.shop.relic);fx('banner',{txt:'获得遗物：'+RELIC[UI.shop.relic].n,cls:'skill'});render()}
@@ -1597,6 +1649,9 @@ function autoStep(){const q=x=>app.querySelector(x),tap=x=>{const el=q(x);if(el)
   tap('[data-a=next]');return}
  if(sc==='rest'){if(UI.restDone)tap('[data-a=next]');else tap('[data-a=rest]');return}
  if(sc==='train'){tap('[data-a=trainq]');return}
+ if(sc==='accept'){tap('[data-a=accyes]')||tap('[data-a=next]');return}
+ if(sc==='interim'){tap('[data-a=pre]:not([disabled])')||tap('[data-a=next]');return}
+ if(sc==='eqcr'){if(UI.eq.up){tap('[data-a=eqdo]')||tap('[data-a=equpx]');return}tap('[data-a=eqfix]:not([disabled])')||(UI.eq.done?tap('[data-a=next]'):tap('[data-a=equp]'));return}
  tap('[data-a=next]')}
 let logoTaps=[];app.addEventListener('click',e=>{
  if(!S&&e.target.closest('.hero .logo')){const now=Date.now();logoTaps=logoTaps.filter(t=>now-t<2500);logoTaps.push(now);if(logoTaps.length>=5){logoTaps=[];fx('stamp',{txt:'无保留意见',color:'#2f8a5b'});egg('logo');render()}return}
