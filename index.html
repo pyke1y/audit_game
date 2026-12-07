@@ -341,7 +341,7 @@ td.n{text-align:right;white-space:nowrap}
 .mon2 .sub{font-size:11.5px!important;color:var(--soft)}
 .mon2 .evd{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
 .mon2 .pip{width:18px;height:18px;border-radius:6px;border:2.5px solid #c9b9a8;background:var(--panel);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
-.mon2 .pip.on{background:#3f9c6a;border-color:#2f7a52;animation:pop .35s}
+.mon2 .pip.on{background:#3f9c6a;border-color:#2f7a52}.mon2 .pip.new{animation:pop .35s}
 .mon2 .evt{font-size:12px;font-weight:700;color:var(--soft);margin-left:2px}
 .mon2 .evn{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
 .mon2 .evn .chip{font-size:10.5px}
@@ -371,6 +371,16 @@ td.n{text-align:right;white-space:nowrap}
 .mon2.flaw .stage{background:repeating-linear-gradient(45deg,#fde3e0 0 8px,#fbeeec 8px 16px)}
 .chip.autochip{flex:none;white-space:nowrap;border:0;font:inherit;font-size:12px;font-weight:700;background:#3f9c6a;color:#fff;cursor:pointer;animation:pulse 1.6s infinite}
 .top .stat[title="声誉"]{cursor:default;-webkit-tap-highlight-color:transparent;user-select:none}
+
+/* 循环动画相位锁定：重绘不从头播放 */
+.mon:not(.dead) .spr svg{animation-delay:var(--ph24,0ms)}
+.mon.pick{animation-delay:var(--ph10,0ms)}
+.mnode.now .tok,.node.now,.halo{animation-delay:var(--ph16,0ms)}
+.road-next{animation-delay:var(--ph10,0ms)}
+.pin{animation-delay:var(--ph12,0ms)}
+.chip.autochip{animation-delay:var(--ph16,0ms)}
+.hb.exec svg{animation-delay:var(--ph32,0ms)}.hb.insp svg{animation-delay:calc(1.6s + var(--ph32,0ms))}
+.hf svg{animation-delay:calc(var(--d) + var(--ph16,0ms))}
 </style>
 </head>
 <body>
@@ -1116,7 +1126,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.d
  const ng=m.got?m.got.filter(Boolean).length:0;
  const names=m.elite&&m.slots?m.slots.map(sl=>ECHAIN[{je:'je',es_bias:'bias',unusual:'unusual'}[sl[0]]]):null;
  const ev=m.boss?`<div class="hpw"><div class="hpb" role="img" aria-label="风险值 ${Math.max(0,m.hp)}/${m.max}"><i style="width:${(m.shown??m.hp)/m.max*100}%" data-to="${Math.max(0,m.hp)/m.max*100}%"></i><span class="hpn">风险值 ${Math.max(0,m.hp)} / ${m.max}</span></div></div>`
-  :`<div class="evd" role="img" aria-label="已取得证据 ${ng}/${m.got.length}">${m.got.map((g,ix)=>`<span class="pip${g?' on':''}" title="${g||(names?names[ix]:'待取得')}">${g?'✓':''}</span>`).join('')}<span class="evt">${m.lim?'无法取得证据':names?'准则程序 '+ng+' / '+m.got.length:'证据 '+ng+' / '+m.got.length}</span></div>`;
+  :`<div class="evd" role="img" aria-label="已取得证据 ${ng}/${m.got.length}">${m.got.map((g,ix)=>`<span class="pip${g?' on':''}${g&&!(m.pipSeen&&m.pipSeen[ix])?' new':''}" title="${g||(names?names[ix]:'待取得')}">${g?'✓':''}</span>`).join('')}<span class="evt">${m.lim?'无法取得证据':names?'准则程序 '+ng+' / '+m.got.length:'证据 '+ng+' / '+m.got.length}</span></div>`;
  const evn=m.got&&!m.boss&&ng?`<div class="evn">${m.got.map((g,ix)=>g?`<span class="chip good">✓ ${names?names[ix]:g}</span>`:'').join('')}</div>`:'';
  const kind=m.boss?' boss':m.elite?' elite':m.flaw?' flaw':'';
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon mon2${kind}${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
@@ -1129,14 +1139,14 @@ function topHTML(){return`<div class="top"><span class="fun ttl" style="font-siz
  ${S.relics.map(r=>`<span class="chip rl" title="${RELIC[r].d}">${RELIC[r].n}</span>`).join('')}${S.relics.length?`<button class="chip rlc" data-a="view" data-v="deck" title="${S.relics.map(r=>RELIC[r].n).join('、')}">遗物 ${S.relics.length}</button>`:''}${AUTO?'<button class="chip autochip" data-a="autooff" title="点击停止自动">自动中</button>':''}<span class="sp"></span>
  <button class="btn sm" data-a="view" data-v="deck" aria-label="查看卡组">卡组 ${S.deck.length}</button><button class="btn sm" data-a="view" data-v="help">规则</button></div>`}
 
-function render(){if(S&&S.screen!==lastScr){if(lastScr!==null){FXG++;fxL.querySelectorAll('.banner,.fl,.bigstamp,.ghost,.bit,.ring').forEach(e=>e.remove())}lastScr=S.screen}applySeason();{const sc=S&&B&&(S.screen==='battle'||S.screen==='report')?(B.boss?'boss':B.cs.elite?'elite':'case'):'';if(sc)document.documentElement.dataset.scene=sc;else delete document.documentElement.dataset.scene}if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
+function render(){const _t=performance.now(),_r=document.documentElement.style;[[24,2400],[16,1600],[12,1200],[10,1000],[32,3200]].forEach(([k,d])=>_r.setProperty('--ph'+k,-(_t%d).toFixed(0)+'ms'));if(S&&S.screen!==lastScr){if(lastScr!==null){FXG++;fxL.querySelectorAll('.banner,.fl,.bigstamp,.ghost,.bit,.ring').forEach(e=>e.remove())}lastScr=S.screen}applySeason();{const sc=S&&B&&(S.screen==='battle'||S.screen==='report')?(B.boss?'boss':B.cs.elite?'elite':'case'):'';if(sc)document.documentElement.dataset.scene=sc;else delete document.documentElement.dataset.scene}if(!S){app.innerHTML=titleHTML();runFX();return}let h='';
  const sc=S.screen;
  if(sc!=='end')h+=topHTML();
  if(sc==='map')h+=mapHTML();else if(sc==='battle')h+=battleHTML();else if(sc==='report')h+=reportHTML();
  else if(sc==='reward')h+=rewardHTML();else if(sc==='event')h+=eventHTML();else if(sc==='train')h+=trainHTML();
  else if(sc==='shop')h+=shopHTML();else if(sc==='rest')h+=restHTML();else if(sc==='end')h+=endHTML();
  if(UI.view)h+=viewHTML();if(UI.pick&&B)h+=pickHTML();if(UI.dec&&B)h+=decHTML();if(UI.modal)h+=qHTML();if(UI.rv&&B)h+=rvHTML();const hs=[...app.querySelectorAll('.hand')].map(e=>e.scrollLeft);app.innerHTML=h;app.querySelectorAll('.hand').forEach((e,k)=>{if(hs[k])e.scrollLeft=hs[k]});if(UI.scrollMap&&S.screen==='map'){UI.scrollMap=false;const n=app.querySelector('.mnode.now');if(n){const rc=n.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+rc.top-innerHeight*.55),behavior:RM?'auto':'smooth'})}}
- S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false});B.deal=false;B.lastHours=B.hours}runFX();
+ S.shownRep=S.rep;if(B){B.mons.forEach(m=>{m.shown=Math.max(0,m.hp);m.fresh=m.spawned=m.flip=false;m.pipSeen=m.got?m.got.map(Boolean):null});B.deal=false;B.lastHours=B.hours}runFX();
  const f=app.querySelector('.overlay .opt,.overlay .btn.main');if(f&&UI.modal)f.focus({preventScroll:true})}
 function titleHTML(){const rec=store.get('auditYearBest');
  const front=[['slime','sales'],['doc','purchase'],['coin','sales'],['clock','purchase'],['box','inventory'],['ghost','inventory']];
