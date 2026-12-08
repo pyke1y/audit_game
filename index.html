@@ -336,6 +336,10 @@ td.n{text-align:right;white-space:nowrap}
 .chc:hover{transform:translateY(-2px);border-color:var(--accent)}.chc.big{border-color:#e2604c}.chc .chi{flex:none;width:40px;height:40px;border-radius:12px;background:var(--panel2);display:grid;place-items:center}.chc .cht{line-height:1.45}.chc .chip{margin:3px 4px 0 0}
 .hint{box-shadow:0 0 0 3px #2fbf71,0 0 16px 4px rgba(47,191,113,.55)!important;border-color:#2fbf71!important}
 .hintbad{box-shadow:0 0 0 3px #e2604c,0 0 14px 3px rgba(226,96,76,.5)!important;border-color:#e2604c!important}.hintchip{background:#2fbf71!important}
+.kw{display:inline-block;background:var(--panel2);border-radius:8px;padding:1px 6px;margin:2px 3px 0 0;font-size:11.5px;line-height:1.5}
+.scd{background:#fff8e6;border-left:4px solid #e3b34c;border-radius:10px;padding:6px 10px;margin:6px 0}.scd summary{cursor:pointer;font-size:13.5px;font-weight:600}.scd div{margin-top:4px}
+.exd{margin-top:8px}.exd summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}.resl{font-size:16px;margin:4px 0}.resd{display:block;font-size:13px;margin-top:4px}
+.wpl{display:flex;flex-direction:column;gap:5px;margin:6px 0}.wpln{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px 9px;font:inherit;font-size:13px;color:inherit;cursor:pointer;line-height:1.45}.wpln:hover{border-color:#e2604c}.wpln.okd{opacity:.55;cursor:default;border-style:dashed}
 .banner.egg{background:linear-gradient(90deg,#d4a017,#e3b34c);color:#3a2a00}
 .hero-rec{text-align:center;color:var(--soft);font-size:13px;margin:10px 0 0}
 .hero-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
@@ -1036,7 +1040,7 @@ function genTpl(T,k,cy){const w=CYW[cy]||CYW.sales,c={k,cy,w,n1:8+R(15),n2:2+R(3
  const els=T.el.map(e=>Array.isArray(e)?pick(e):e),st=stats();let bad=-1;
  if(Math.random()<.5)bad=wpick(els.map(e=>1+3*wrongRate(st['T:'+T.id+':'+e.id])));
  const id='T'+(++TPLN)+'_'+T.id;
- WP.push({id,cy,tpl:T.id,t:T.intro(c)+els.map((e,i)=>`<br>${'①②③④'[i]} ${(i===bad?e.bad:e.ok)(c)}`).join(''),ok:bad<0,a:0,
+ WP.push({id,cy,tpl:T.id,intro:T.intro(c),lines:els.map((e,i)=>(i===bad?e.bad:e.ok)(c)),bad,whys:els.map(e=>e.why),t:T.intro(c)+els.map((e,i)=>`<br>${'①②③④'[i]} ${(i===bad?e.bad:e.ok)(c)}`).join(''),ok:bad<0,a:0,
   r:[bad<0?'各项做法都符合要求':els[bad].why],e:bad<0?'这份底稿各项做法都恰当。要点：'+els.map(e=>e.why).join('；')+'。':'其余各项做法恰当。'+els[bad].why+'。',b:T.b,
   sk:'T:'+T.id+':'+(bad<0?'ok':els[bad].id),sl:T.n+'：'+(bad<0?'判断各项都恰当':els[bad].why.split('，')[0])});
  FIX[id]=T.fix(c);return id}
@@ -1072,15 +1076,16 @@ function enterNode(i){const n=S.map[S.layer][i];if(!n||!avail().includes(i))retu
 const SW=4;
 function mkMon(id,cs,parent){const t=MON[id],P=cs.P,M=cs.M,sl=SLOTS[id]||[];const hp0=SW*sl.length;
  const m={id,n:t.n,cy:t.cy,acct:t.acct,asr:t.asr,hp:hp0,max:hp0,sh:0,sp:t.sp,fraud:!!t.fraud,dis:!!t.dis,elite:!!t.elite,global:!!t.global,trait:t.trait||'',intents:t.intents,spawn:t.spawn,clue:t.clue,ti:t.elite?0:R(t.intents.length),rev:!!t.elite,dead:false,hit:0,slots:sl,got:sl.map(()=>null),accts:ACCTS[id]||[t.acct]};
- if(parent){m.ev=parent.ev;m.mis=parent.mis;m.exp=parent.exp;m.share=parent.share;m.nat=parent.nat;m.clue=fillClue(m.clue,m);return m}
+ if(parent){m.ev=parent.ev;m.mis=parent.mis;m.exp=parent.exp;m.share=parent.share;m.nat=parent.nat;m._v=parent._v;m.clue=fillClue(m.clue,m);m.kw=(KW[id]||[]).map(x=>fillClue(x,m));return m}
  m.ev=(cs.evSeq=(cs.evSeq||0)+1);
  if(m.dis){m.mis=0;m.exp=Math.round(M*rnd(1.2,2.5)/10)*10}
  else if(m.global){m.mis=Math.round(P*rnd(.55,.75)/10)*10;m.exp=m.mis}
  else{const r=Math.random();m.mis=r<.15?Math.max(1,Math.round(M*rnd(.01,.04))):r<.45?Math.round(M*rnd(.2,.8)/10)*10:Math.round(M*rnd(1.2,3)/10)*10;m.exp=Math.max(Math.round(M*rnd(1.2,3)/10)*10,Math.round(m.mis*1.2/10)*10);
   if(m.mis>=cs.T&&m.mis<M&&Math.random()<.35)m.nat='这笔错报使公司的利润刚好达到银行借款合同约定的指标'}
  const bs=m.accts.find(a=>['应收账款','存货','应付账款'].includes(a));if(bs&&!m.global)m.share={a:bs,p:Math.random()<.25?Math.round(rnd(52,70)):Math.round(rnd(8,35))};
- m.clue=fillClue(m.clue,m);return m}
-function fillClue(s,m){const v={mis:()=>fmt(m.mis),exp:()=>fmt(m.exp),d1:()=>24+R(8),d2:()=>3+R(10),g:()=>25+R(31),n3:()=>3+R(4),mo:()=>2+R(5),p30:()=>pick(['近三成','三成多','约四成'])};return(s||'').replace(/\{(\w+)\}/g,(x,k)=>v[k]?v[k]():x)}
+ m.clue=fillClue(m.clue,m);m.kw=(KW[id]||[]).map(x=>fillClue(x,m));return m}
+const KW={fake_rev:['年末一周 {exp} 万','新客户','同一注册地址'],fake_ar:['{exp} 万长期挂账','第三方账户回款'],cutoff_rev:['12/{d1} 发货','次年 1/{d2} 验收','{mis} 万记本年'],bad_debt:['账龄三年以上 {exp} 万','债务人停业','按原比例计提'],promo:['12 月收入 +{g}%','促销','往年同期也涨'],hidden_ap:['次年 1/{d2} 付款 {mis} 万','无年末应付'],fake_pur:['成立 {mo} 个月的供应商','付款 {exp} 万','无入库记录'],cutoff_pur:['12/{d1} 已入库 {mis} 万','发票次年到','未入账'],equip:['设备 {exp} 万','审批齐全','单据齐全'],ghost_inv:['B 库区不让进','账面 {exp} 万','盘点表涂改'],npv_inv:['已停产 {exp} 万','售价低于成本','未计提跌价'],consign:['代销商品 {mis} 万','计入公司存货'],season:['存货 +{g}%','春节备货','往年同期规律'],rpt:['新客户 {exp} 万','毛利率偏高','董事长亲属'],cash_short:['库存现金 {mis} 万','白条抵库'],fake_bank:['存款 {exp} 万','自制对账单','日期对不上'],pledged:['定期存款 {mis} 万','已质押','附注称可随时支取'],recon_old:['未达 {mis} 万','银行已付企业未付','挂了 {mo} 个月'],big_loan:['存款 +{g}%','长期借款','董事会已批准'],override:['绕过控制','三项必做程序']};
+function fillClue(s,m){m._v=m._v||{};const v={mis:()=>fmt(m.mis),exp:()=>fmt(m.exp),d1:()=>24+R(8),d2:()=>3+R(10),g:()=>25+R(31),n3:()=>3+R(4),mo:()=>2+R(5),p30:()=>pick(['近三成','三成多','约四成'])};return(s||'').replace(/\{(\w+)\}/g,(x,k)=>v[k]?(m._v[k]!=null?m._v[k]:(m._v[k]=v[k]())):x)}
 const LIMIT_ON={fake_rev:'confirm',fake_ar:'confirm',promo:'confirm',hidden_ap:'confirm',consign:'confirm',ghost_inv:'count',season:'count'};
 
 const SCN={listed:{n:'上市公司',chip:'上市公司'},first:{n:'首次承接',chip:'首次承接'},gc:{n:'持续经营疑虑',chip:'持续经营存疑'},repr:{n:'管理层书面声明',chip:''}};
@@ -1093,7 +1098,8 @@ function scFacts(cs){if(!cs.sc)return'';let t='';
  if(cs.sc==='first')t=cs.open.lim?`首次承接：上期财务报表未经审计，${cs.open.acct}期初余额 ${fmt(cs.open.exp)} 万元的相关会计记录不完整，实施替代程序后仍无法获取充分、适当的审计证据。`:`首次承接：上期由前任注册会计师审计。通过查阅前任注册会计师的工作底稿，并对${cs.open.acct}期初余额实施审计程序，已获取充分、适当的审计证据。`;
  if(cs.sc==='gc')t=`被审计单位连续两年亏损，流动负债高于流动资产。经评估，运用持续经营假设适当，但存在重大不确定性；财务报表附注<b>${cs.gc.adq?'已充分披露':'没有充分披露'}</b>这一重大不确定性。`;
  if(cs.sc==='repr')t=cs.repr?'管理层<b>拒绝签署</b>针对财务报表编制责任和所提供信息完整性的书面声明。':'管理层起初不愿签署书面声明，经沟通后<b>已签署</b>，内容完整。';
- return`<div class="exp small scbox"><b>案件情境 · ${SCN[cs.sc].n}</b><br>${t}</div>`}
+ const sh={listed:'上市公司',first:cs.open&&(cs.open.lim?'首次承接 · 期初余额证据不足':'首次承接 · 期初余额已取证'),gc:cs.gc&&('持续经营存疑 · 附注'+(cs.gc.adq?'已充分披露':'未充分披露')),repr:'书面声明 · 管理层'+(cs.repr?'拒签':'已签')}[cs.sc];
+ return`<details class="scd"><summary>📌 ${sh}</summary><div class="small">${t}</div></details>`}
 function genCase(kind,li){if(li==null)li=S.layer;const P=Math.round(rnd(30,120))*100,pct=5,M=Math.round(P*pct/100/10)*10;
  const low=kind==='elite'||Math.random()<.5,pmPct=low?50:75,pmWhy=kind==='elite'?'项目总体风险较高':low?pick(['首次接受委托','以前年度审计调整较多','存在值得关注的内部控制缺陷']):pick(['连续审计，以前年度审计调整较少','项目总体风险为低到中等']);
  const cs={client:pick(CLIENTS)+pick(INDS),P,pct,M,PM:Math.round(M*pmPct/100/10)*10,pmPct,pmWhy,T:Math.max(1,Math.round(M*.05)),elite:kind==='elite'};
@@ -1141,6 +1147,8 @@ function wpRet(j){const c=B.wph[j];if(!c||B.over||B.busy)return;
  const w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];B.wph.splice(j,1);(B.wpr=B.wpr||[]).push({c,ok:w.ok});UI.wsel=null;B.wpLog.push({id:w.id,act:'ret',ok:w.ok,k:c.k});statRec(w.sk||w.id,w.sl||w.t.replace(/<[^>]+>/g,'').slice(0,28),!w.ok);if(!S.wpSeen.includes(w.id))S.wpSeen.push(w.id);
  if(!w.ok){log(`退回：${w.r[w.a]}。助理按复核意见返工，下回合交回。`);fx('asst',{k:'asst2',txt:pick(['啊…确实漏了，我马上返工，下回合交回！','明白，我按复核意见重做，下回合给您。'])})}else{log('这份底稿其实没有问题，退回让助理白白返工了一回合。');fx('asst',{k:'asst2',txt:pick(['这份……我觉得没问题呀？我再核对一遍，下回合交回。','好的，我再查一遍，下回合给您。'])})}
  render()}
+function wpLine(j,i){const c=B.wph[j];if(!c||B.over||B.busy)return;const w=WP.find(x=>x.id===c.id);if(i===w.bad){wpRet(j);return}
+ (c.chk=c.chk||[]).push(i);statRec(w.sk||w.id,w.sl||'',false);fx('asst',{k:'asst2',txt:pick(['这一条我是按要求做的呀…','这条没问题吧？您再看看别的。'])});hurt(1,'复核时误判了没问题的一条');if(S.rep<=0){B.over=true;render();setTimeout(()=>end(false,'声誉归零'),600);return}render()}
 function wpBack(){const L=B.wpr||[];if(!L.length)return;B.wpr=[];L.forEach(({c,ok})=>{const m=B.mons[c.mi];log(`助理交回了返工后的${m?m.acct:''}底稿${ok?'（原稿本来就没有问题）':'，问题已经改正'}。`);wpDone(c,m)})}
 function afterWp(){if(!B.boss&&!alive().length&&!B.over){B.over=true;setTimeout(toReport,500)}}
 function flushWp(){[...(B.wph||[]),...(B.wpq||[])].forEach(c=>{const w=WP.find(x=>x.id===c.id);B.wpLog.push({id:w.id,act:'none',ok:w.ok,k:c.k});if(!w.ok)S.hz.push({id:w.id,client:B.cs.client})});B.wph=[];B.wpq=[]}
@@ -1255,6 +1263,7 @@ function finishTurn(){B.busy=false;B.rally=0;B.rallyBy=null;
 
 /* ========== 审计意见 ========== */
 const OPS=['无保留意见','保留意见','否定意见','无法表示意见'];
+const REASON_S={none:'无重大问题',mis:'错报 · 不广泛',misP:'错报 · 广泛',scope:'受限 · 不广泛',scopeP:'受限 · 广泛',repr:'拒签书面声明'};
 const REASONS={none:'不存在重大错报，也不存在重大的审计范围受限',mis:'存在重大错报，但不具有广泛性',misP:'存在重大且具有广泛性的错报',scope:'无法获取充分适当的审计证据，可能影响重大但不广泛',scopeP:'无法获取充分适当的审计证据，可能影响重大且广泛',repr:'管理层不提供要求的书面声明'};
 function items(cs){const g={};cs.mons.forEach(m=>{if(m.dis||m.boss)return;const it=g[m.ev]||(g[m.ev]={ev:m.ev,names:[],accts:new Set(),mis:m.mis,exp:m.exp,lim:false,done:false,adj:null,share:m.share,nat:m.nat,global:m.global});
   it.names.push(m.n);m.accts.forEach(a=>it.accts.add(a));if(m.lim)it.lim=true;if(m.dead&&!m.lim){it.done=true;if(m.adj!=null)it.adj=m.adj}});
@@ -1355,7 +1364,7 @@ function monHTML(m,i){const pal=m.boss?'boss':m.flaw?'elite':m.elite?'elite':m.d
  return`<${pickable?'button':'div'} data-mi="${i}" class="mon mon2${kind}${pickable?' pick':''}${m.dead?' dead':''}${m.fresh?' fresh':''}${m.spawned?' spawned':''}${m.flip?' flip':''}" ${pickable?`data-a="mon" data-i="${i}" aria-label="选择${m.n}为目标"`:''}>
  ${stamp}<div class="stage">${m.dead?'':quiet(m)?(intentK(m)==='atk'?`<span class="intentb it-atk" title="证据已齐、等待复核：攻击减半，其他行动暂停">⏳ 攻击 ${Math.ceil(+m.intents[m.ti%m.intents.length].replace(/\D/g,'')/2)}</span>`:'<span class="intentb it-wait" title="证据已齐、等待复核：本回合不行动">⏳ 待复核</span>'):`<span class="intentb it-${intentK(m)}" title="下回合：${intentTxt(m)}">${intentIcon(intentK(m))}${intentShort(m)}</span>`}<div class="spr">${spr(m.sp,pal,m.boss||m.elite?6:5)}</div><i class="shadow"></i></div>
  <div class="info"><div class="nm">${m.n}</div><div class="sub">${m.boss?'监管检查 · 抽查底稿':(CYC[m.cy]===m.acct?'':CYC[m.cy]+' · ')+m.acct+' · '+asr}</div></div>
- ${ev}${evn}${tags.length?`<div class="row tags">${tags.join('')}</div>`:''}${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${m.clue}</div>`}</${pickable?'button':'div'}>`}
+ ${ev}${evn}${tags.length?`<div class="row tags">${tags.join('')}</div>`:''}${m.claim&&!m.dead?`<div class="clue claim${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起"><b>管理层说法 · 待佐证</b> ${MX.find(x=>x.id===m.claim).t}${B.skeptic?`<span class="gold">（职业怀疑：可考虑“${CARD[Object.keys(CARD).find(k=>CARD[k].m&&CARD[k].m.some(y=>y.k===MXK[m.claim][0]))].n}”）</span>`:''}</div>`:`<div class="clue${UI.clueOpen&&UI.clueOpen[i]?' open':''}" data-a="clue" data-i="${i}" title="点击展开或收起线索">${UI.clueOpen&&UI.clueOpen[i]||!m.kw||!m.kw.length?m.clue:m.kw.map(x=>`<span class="kw">${x}</span>`).join('')}</div>`}</${pickable?'button':'div'}>`}
 function topHTML(){return`<div class="top"><span class="fun ttl" style="font-size:20px">审计年度</span><span class="season">${seasonIcon(18)}${SEASON[curSeason()].n} · ${MONTH[Math.min(S.layer,MAPN-1)]}</span>
  <span class="stat" title="声誉"><span class="lbl">声誉</span> <span class="bar"><i style="width:${(S.shownRep??S.rep)/S.max*100}%" data-to="${S.rep/S.max*100}%"></i></span> ${S.rep}/${S.max}</span>
  <span class="stat" title="审计费"><span class="lbl">审计费</span><svg class="coin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${pix(MICON.shop.rows,MICON.shop.p,0,0,16)}</svg> <b class="gold">${S.fee}</b></span><span class="stat prog">进度 ${Math.min(S.layer+1,MAPN)}/${MAPN}</span>
@@ -1447,7 +1456,7 @@ function fanOf(i,n){const c0=(n-1)/2,d=i-c0,st=n>1?Math.min(innerWidth<560?2.2:4
 function wpCardHTML(j,n){const c=B.wph[j],m=B.mons[c.mi];return`<button class="card wpc${UI.wsel===j?' sel':''}${B.deal?' deal':''}" style="--cc:#2f7fae;--cd:#1f5f86;${fanOf(j,n)}" data-a="wpcard" data-i="${j}" aria-label="助理底稿，${m?m.acct:''}"><span class="gem">底</span><div class="art"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">${pix(IICON.wp.r,{o:'#2f7fae'},0,0,30)}</svg></div><div class="cn">汇总底稿</div><div class="sh">${m?m.acct:''}</div></button>`}
 function battleHTML(){const cs=B.cs,al=alive(),one=al.length===1?al[0]:null,sel=B.sel!=null?B.hand[B.sel]:null,nw=B.wph?B.wph.length:0,nh=B.hand.length+nw;
  let det='';if(UI.wsel!=null&&B.wph[UI.wsel]){const c=B.wph[UI.wsel],w=WP.find(x=>x.id===c.id),m=B.mons[c.mi];
-  det=`<div class="cdetail" style="--cc:#2f7fae"><div class="cdh"><span class="gem2">底</span><div class="cdt"><b>${c.slot==='all'?'汇总底稿':'助理底稿'}</b> <span class="small muted">${m?m.acct+' · ':''}${c.ks?c.ks.map(k=>(methName(k).split(' → ')[1]||k)).join('、'):c.k?methName(c.k):CYC[w.cy]}</span></div><button class="xbtn" data-a="wcancel" aria-label="取消选择">×</button></div><div class="small cdd">${w.t}</div><div class="acts"><button class="btn main" data-a="wpsign">签字归档</button><button class="btn" data-a="wpret">退回返工 · 下回合交回</button></div></div>`}if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
+  det=`<div class="cdetail" style="--cc:#2f7fae"><div class="cdh"><span class="gem2">底</span><div class="cdt"><b>${c.slot==='all'?'汇总底稿':'助理底稿'}</b> <span class="small muted">${m?m.acct+' · ':''}${c.ks?c.ks.map(k=>(methName(k).split(' → ')[1]||k)).join('、'):c.k?methName(c.k):CYC[w.cy]}</span></div><button class="xbtn" data-a="wcancel" aria-label="取消选择">×</button></div>${w.lines?`<div class="small cdd">${w.intro}</div><div class="wpl">${w.lines.map((t,i)=>{const ck=c.chk&&c.chk.includes(i);return`<button class="wpln${ck?' okd':''}" data-a="wpline" data-i="${i}" ${ck?'disabled':''}><b>${'①②③④'[i]}</b> ${t}${ck?' <span class="good">✓</span>':''}</button>`}).join('')}</div><div class="acts"><button class="btn main" data-a="wpsign">全部没问题 · 签字</button><span class="small muted">点出有问题的一条 · 点错 −1 声誉</span></div>`:`<div class="small cdd">${w.t}</div><div class="acts"><button class="btn main" data-a="wpsign">签字归档</button><button class="btn" data-a="wpret">退回返工 · 下回合交回</button></div>`}</div>`}if(sel){const k=cid(sel),c=CARD[k],cost=costOf(sel,one),locked=B.locked===k,[cc]=CCOL[k];
   let acts='';
   const need=Math.min(...(c.tgt?al:[null]).map(m=>costOf(sel,m)));
   if(c.ty==='curse')acts='<p class="small muted" style="margin:6px 0 0">诅咒卡无法打出。</p>';
@@ -1486,8 +1495,9 @@ const SUBEV=[
  {adj:0,t:a=>`次年 3 月，董事会通过了发行 ${a} 万元公司债券的方案。`},
  {adj:0,t:a=>`次年 1 月，汇率大幅波动，公司外币借款因此产生汇兑损失约 ${a} 万元。`},
  {adj:0,t:a=>`次年 3 月，公司以 ${a} 万元收购了一家子公司。`}];
-function addSub(cs){if(Math.random()>.4)return;const e=pick(SUBEV),a=Math.round(cs.M*rnd(.4,2)/10)*10;cs.sub={adj:e.adj,txt:e.t(a),amt:a,acc:e.acc||[],fix:e.adj?Math.random()<.5:true}}
-function subFacts(cs){const u=cs.sub;if(!u)return'';return`<div class="exp small scbox"><b>期后事项</b>（审计报告日前发现）<br>${u.txt}<br>${u.adj&&u.fix?'管理层已据此调整了年末报表。':'管理层在附注中披露了这一事项，没有调整报表。'}</div>`}
+const SUBS=['诉讼判决赔偿','主要客户破产','发现重复记账','上年销售退回','仓库洪水损失','发行公司债券','汇率大幅波动','收购子公司'];
+function addSub(cs){if(Math.random()>.4)return;const ix=R(SUBEV.length),e=SUBEV[ix],a=Math.round(cs.M*rnd(.4,2)/10)*10;cs.sub={adj:e.adj,txt:e.t(a),s:SUBS[ix]+' '+fmt(a)+' 万',amt:a,acc:e.acc||[],fix:e.adj?Math.random()<.5:true}}
+function subFacts(cs){const u=cs.sub;if(!u)return'';return`<details class="scd"><summary>📅 期后：${u.s} · ${u.adj&&u.fix?'已调整报表':'仅附注披露'}</summary><div class="small">${u.txt}${u.adj&&u.fix?'管理层已据此调整了年末报表。':'管理层在附注中披露了这一事项，没有调整报表。'}</div></details>`}
 function subExplain(cs,r){const u=cs.sub;if(!u)return'';return`<div class="exp small scbox"><b>期后事项</b><ul style="margin:4px 0 0;padding-left:18px"><li>属于<b>${u.adj?'调整事项':'非调整事项'}</b>：${u.adj?'对财务报表日已经存在的情况提供了新的证据，应当调整财务报表':'表明财务报表日后发生的情况，不调整报表金额，应在附注中披露'}。${u.adj&&!u.fix?`管理层没有调整，形成 ${fmt(u.amt)} 万元未更正错报，已计入上面的累积错报。`:''}</li><li>你的判断：${r.subk==null?'未作答':(+r.subk?'调整事项':'非调整事项')}。</li></ul><span class="muted">依据：审计准则第1332号——期后事项 第二条；企业会计准则第29号——资产负债表日后事项</span></div>`}
 function caseReview(){const L=B.wpLog||[],X=B.mxLog||[],M=B.miss||[];if(!L.length&&!X.length&&!M.length)return'';
  const wl=L.map(e=>{const w=WP.find(x=>x.id===e.id);const good=(e.act==='sign'&&e.ok)||(e.act==='ret'&&!e.ok);const act={sign:'签字',ret:'退回',none:'未处理'}[e.act];
@@ -1499,21 +1509,20 @@ function reportHTML(){const cs=B.cs,r=UI.rep,its=items(cs),dis=cs.mons.filter(m=
  const rows=its.filter(it=>!it.sub).map(it=>{let st;if(it.lim)st=`<span class="bad">审计范围受限</span>：无法取得充分适当的证据，涉及金额 ${fmt(it.exp)} 万元`;else st=`错报 ${fmt(it.mis)} 万元，<span class="${it.adj?'good':'bad'}">管理层${it.adj?'已更正':'拒绝更正'}</span>`;
   return`<tr><td><b>事项 ${it.ev}</b>：${it.names.join('、')}<div class="small muted">${factsOf(it,cs)}</div></td><td>${st}</td></tr>`}).join('')+dis.map(m=>`<tr><td>${m.n}<div class="small muted">${m.acct} · ${m.asr}</div></td><td><span class="good">有合理解释，无错报</span></td></tr>`).join('');
  let h=`<div class="panel"><h2>出具审计报告</h2>
- <div class="exp small" style="margin:6px 0 10px"><b>重要性</b>：以经常性业务税前利润 ${fmt(cs.P)} 万元为基准，按 ${cs.pct}% 确定财务报表整体的重要性 <b>${fmt(cs.M)} 万元</b>。<br>实际执行的重要性：${fmt(cs.PM)} 万元（${cs.pmPct}%，因为${cs.pmWhy}）。<br>明显微小错报的临界值：${fmt(cs.T)} 万元。</div>
+ <div class="exp small" style="margin:6px 0 10px">重要性 <b>${fmt(cs.M)} 万</b> <span class="muted">（税前利润 ${fmt(cs.P)} 万 × ${cs.pct}%）</span><br>实际执行 ${fmt(cs.PM)} 万 · 明显微小 ${fmt(cs.T)} 万 <span class="muted">（${cs.pmWhy}）</span></div>
  ${scFacts(cs)}${subFacts(cs)}<table><thead><tr><th>事项</th><th>结果</th></tr></thead><tbody>${rows}</tbody></table>`;
- if(!r.res){h+=`${cs.sub?`<h3 style="margin-top:12px">期后事项属于</h3><div class="grid2">${[[1,'调整事项'],[0,'非调整事项']].map(([v,l])=>`<button class="opt${r.subk!=null&&+r.subk===v?' chosen':''}" data-a="subk" data-k="${v}">${l}</button>`).join('')}</div>`:''}<h3 style="margin-top:12px">1. 判断理由</h3>${Object.entries(REASONS).map(([k,v])=>`<button class="opt${r.reason===k?' chosen':''}" data-a="reason" data-k="${k}">${v}</button>`).join('')}
+ if(!r.res){h+=`${cs.sub?`<h3 style="margin-top:12px">期后事项属于</h3><div class="grid2">${[[1,'调整事项'],[0,'非调整事项']].map(([v,l])=>`<button class="opt${r.subk!=null&&+r.subk===v?' chosen':''}" data-a="subk" data-k="${v}">${l}</button>`).join('')}</div>`:''}<h3 style="margin-top:12px">1. 判断理由</h3><div class="grid2">${Object.entries(REASONS).map(([k,v])=>`<button class="opt${r.reason===k?' chosen':''}" data-a="reason" data-k="${k}" title="${v}">${REASON_S[k]||v}</button>`).join('')}</div>
   <h3 style="margin-top:12px">2. 审计意见类型</h3><div class="grid3">${OPS.map((o,i)=>`<button class="opt${r.op===i?' chosen':''}" data-a="op" data-i="${i}">${o}</button>`).join('')}</div>
-  ${cs.sc==='listed'||cs.sc==='gc'?`<h3 style="margin-top:12px">3. 审计报告中需要增加的部分</h3><div class="grid2"><button class="opt${r.gc?' chosen':''}" data-a="sec" data-k="gc">${r.gc?'☑':'☐'} “与持续经营相关的重大不确定性”部分</button><button class="opt${r.kam?' chosen':''}" data-a="sec" data-k="kam">${r.kam?'☑':'☐'} 关键审计事项部分</button></div>`:''}
+  ${cs.sc==='listed'||cs.sc==='gc'?`<h3 style="margin-top:12px">3. 报告增加的部分</h3><div class="grid2"><button class="opt${r.gc?' chosen':''}" data-a="sec" data-k="gc">${r.gc?'☑':'☐'} 持续经营重大不确定性</button><button class="opt${r.kam?' chosen':''}" data-a="sec" data-k="kam">${r.kam?'☑':'☐'} 关键审计事项</button></div>`:''}
   <div class="err">${r.err}</div><div class="row actbar"><button class="btn main" data-a="submit">提交报告</button></div></div>`}
  else{const{J,opOk,rsOk,rs0,secOk,subOk,fee,rep}=r.res;
   const lines=J.its.map(it=>it.lim?`事项 ${it.ev}：范围受限，涉及 ${fmt(it.exp)} 万元${it.perv?'，影响具有广泛性':''}。`:it.adj?`事项 ${it.ev}：已更正。`:it.mis<J.T?`事项 ${it.ev}：${fmt(it.mis)} 万元低于明显微小临界值，不累积。`:`事项 ${it.ev}：累积 ${fmt(it.mis)} 万元${it.nat?'；虽然低于重要性，但性质上重大（'+it.nat+'）':''}${it.perv?'；影响超出特定项目或涉及报表主要组成部分，具有广泛性':''}。`);
-  h+=`<div class="exp"><h3 class="${opOk&&rsOk?'good':opOk?'gold':'bad'}">${opOk&&rsOk?'判断正确':opOk?(rs0?(subOk===false?'意见类型和理由正确，但期后事项判断不对':'意见类型和理由正确，但报告要增加的部分不对'):'意见类型正确，但理由不对'):'意见类型错误'}</h3>
-  <p>正确答案：<b>${OPS[J.op]}</b>。理由：${J.reasons.map(k=>REASONS[k]).join('；或')}。</p>
-  <ul class="small" style="margin:6px 0;padding-left:18px">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+  h+=`<div class="exp"><h3 class="${opOk&&rsOk?'good':opOk?'gold':'bad'}">${opOk&&rsOk?'判断正确':opOk?(rs0?(subOk===false?'期后事项判断错了':'报告增加的部分错了'):'意见对，理由错了'):'意见类型错了'}</h3>
+  <p class="resl"><b>${OPS[J.op]}</b> · ${J.reasons.map(k=>REASON_S[k]).join(' / ')}<span class="resd">审计费 <b class="gold">+${fee}</b>${rep?` · 声誉 <b class="${rep>0?'good':'bad'}">${rep>0?'+':''}${rep}</b>`:''}</span></p>
+  <details class="exd"><summary>📖 查看解析</summary><ul class="small" style="margin:6px 0;padding-left:18px">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
   <p class="small">累积的未更正错报合计 ${fmt(J.misT)} 万元，重要性 ${fmt(J.M)} 万元${J.natI.length?'；另有性质上重大的错报':''}。</p>
   ${subExplain(B.cs,r)}${scExplain(B.cs,J,r)}<p class="small muted">依据：审计准则第1251号——评价审计过程中识别出的错报；第1502号——在审计报告中发表非无保留意见</p>
-  <p>审计费 +${fee}${rep?`，声誉 ${rep>0?'+':''}${rep}`:''}${!(opOk&&rsOk)?'，这份底稿会被监管检查抽查':''}。</p></div>
-  ${caseReview()}
+  ${!(opOk&&rsOk)?'<p class="small bad">这份底稿会被监管检查抽查。</p>':''}${caseReview()}</details></div>
   <div class="row actbar" style="margin-top:12px"><button class="btn main" data-a="toreward">领取奖励</button></div></div>`}
  return h}
 function rewardHTML(){const rw=UI.rw;let h=`<div class="panel"><h2>${rw.title||'案件奖励'}</h2>`;
@@ -1631,6 +1640,7 @@ app.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  else if(a==='wcancel'){UI.wsel=null;render()}
  else if(a==='wpsign'&&UI.wsel!=null)wpSign(UI.wsel);
  else if(a==='wpret'&&UI.wsel!=null)wpRet(UI.wsel);
+ else if(a==='wpline'&&UI.wsel!=null)wpLine(UI.wsel,i);
  else if(a==='clue'&&B&&B.sel==null){UI.clueOpen=UI.clueOpen||{};UI.clueOpen[i]=!UI.clueOpen[i];render()}
  else if((a==='mon'||a==='tgt'||a==='go'||(a==='clue'&&el.closest('.mon.pick')))&&B.sel!=null){const sc=app.querySelector('.card.sel');UI.flyFrom=sc?sc.getBoundingClientRect():null;goSel(a==='go'?null:i)}
  else if(a==='endturn')endTurn();
@@ -1681,7 +1691,7 @@ function hintDecorate(){if(!HINT||!S)return;const q=x=>app.querySelectorAll(x),o
  if(sc==='battle'&&B&&!B.over){
   if(UI.pick){const p=UI.pick,id=B.hand[p.i],m=B.mons[p.mi];cardOf(id).m.forEach((x,j)=>{if(playVal(id,m,j)>0)on(`[data-a=meth][data-i="${j}"]`)});return}
   (B.wph||[]).forEach((c,j)=>{const w=WP.find(x=>x.id===c.id);on(`[data-a=wpcard][data-i="${j}"]`,w.ok?'hint':'hintbad')});
-  if(UI.wsel!=null&&B.wph[UI.wsel]){const w=WP.find(x=>x.id===B.wph[UI.wsel].id);on(w.ok?'[data-a=wpsign]':'[data-a=wpret]');return}
+  if(UI.wsel!=null&&B.wph[UI.wsel]){const w=WP.find(x=>x.id===B.wph[UI.wsel].id);on(w.ok?'[data-a=wpsign]':w.lines?`[data-a=wpline][data-i="${w.bad}"]`:'[data-a=wpret]');return}
   if(B.sel!=null){const id=B.hand[B.sel];alive().forEach(m=>{if(cardHint(id,m)>0){const mi=B.mons.indexOf(m);on(`.mon[data-mi="${mi}"]`);on(`[data-a=tgt][data-i="${mi}"]`)}});if(!cardOf(id).tgt&&cardHint(id)>0)on('[data-a=go]');return}
   let any=false;B.hand.forEach((id,i)=>{if(cardHint(id)>0){any=true;on(`.hand [data-a=card][data-i="${i}"]`)}});if(!any&&!(B.wph&&B.wph.length))on('[data-a=endturn]');return}
  if(sc==='report'&&UI.rep&&!UI.rep.res){const J=judge(B.cs);on(`[data-a=reason][data-k="${J.reasons[0]}"]`);on(`[data-a=op][data-i="${J.op}"]`);if(J.secGC)on('[data-a=sec][data-k=gc]');if(J.kamReq)on('[data-a=sec][data-k=kam]');if(B.cs.sub)on(`[data-a=subk][data-k="${B.cs.sub.adj}"]`);return}
